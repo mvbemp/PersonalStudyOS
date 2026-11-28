@@ -4,7 +4,7 @@
 //
 // value — "2026-11-28" ko'rinishida yoki null (sana tanlanmagan)
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '@/constants/theme';
 import { displayToISO, isoToDisplay } from '@/lib/dates';
@@ -32,10 +32,13 @@ const NONE = '__none__'; // ChipSelect null qabul qilmaydi, shuning uchun maxsus
 export function DateField({ label, value, onChange, quickOptions }: Props) {
   const [text, setText] = useState(value ? isoToDisplay(value) : '');
 
-  // Tashqaridan (tezkor tugma orqali) o'zgarsa — matnni ham yangilaymiz
-  useEffect(() => {
+  // Tashqaridan (tezkor tugma orqali) o'zgarsa — matnni ham yangilaymiz.
+  // (React tavsiyasi: useEffect o'rniga render paytida oldingi qiymat bilan solishtirish)
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
     setText(value ? isoToDisplay(value) : '');
-  }, [value]);
+  }
 
   const matched = quickOptions.find((o) => o.value === value);
   const chips = quickOptions.map((o) => ({ value: o.value ?? NONE, label: o.label }));
