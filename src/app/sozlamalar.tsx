@@ -1,0 +1,227 @@
+// SOZLAMALAR — profil, AI yordamchi, ma'lumotlarni boshqarish, ilova haqida.
+
+import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ChipSelect } from '@/components/form/ChipSelect';
+import { fieldStyles, TextField } from '@/components/form/TextField';
+import { Button } from '@/components/ui/Button';
+import type { IconName } from '@/constants/modules';
+import { colors, radius, spacing } from '@/constants/theme';
+import { useChatStore } from '@/features/ai/store';
+import { useDocumentsStore } from '@/features/documents/store';
+import { useFinanceStore } from '@/features/finance/store';
+import { sampleLessons } from '@/features/schedule/sampleData';
+import { useScheduleStore } from '@/features/schedule/store';
+import { AI_LANGUAGES, useSettingsStore } from '@/features/settings/store';
+import { useStudyStore } from '@/features/study/store';
+import { confirmAction } from '@/lib/confirm';
+import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
+
+export default function SettingsScreen() {
+  const name = useSettingsStore((s) => s.name);
+  const setName = useSettingsStore((s) => s.setName);
+  const aiLanguage = useSettingsStore((s) => s.aiLanguage);
+  const setAiLanguage = useSettingsStore((s) => s.setAiLanguage);
+
+  // --- AI kaliti ---
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [keyInput, setKeyInput] = useState('');
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    getApiKey().then(setSavedKey);
+  }, []);
+
+  const handleSaveKey = async () => {
+    const key = keyInput.trim();
+    if (key.length < 20 || /\s/.test(key)) {
+      setKeyError('Kalit to‘liq nusxalanmaganga o‘xshaydi. Qaytadan nusxalab joylang.');
+      return;
+    }
+    setSaving(true);
+    await saveApiKey(key);
+    setSavedKey(key);
+    setKeyInput('');
+    setKeyError(null);
+    setSaving(false);
+  };
+
+  const handleDeleteKey = async () => {
+    const ok = await confirmAction({
+      title: 'Kalitni o‘chirish',
+      message: 'AI yordamchi kalit qayta kiritilmaguncha ishlamaydi.',
+      confirmText: 'O‘chirish',
+    });
+    if (ok) {
+      await deleteApiKey();
+      setSavedKey(null);
+    }
+  };
+
+  // --- Ma'lumotlarni tozalash ---
+  const clearSchedule = useScheduleStore((s) => s.clearAll);
+  const clearStudy = useStudyStore((s) => s.clearAll);
+  const clearFinance = useFinanceStore((s) => s.clearAll);
+  const clearDocuments = useDocumentsStore((s) => s.clearAll);
+  const clearChat = useChatStore((s) => s.clearChat);
+
+  const dataActions: { label: string; icon: IconName; message: string; run: () => void }[] = [
+    { label: 'Dars jadvalini tozalash', icon: 'calendar-outline', message: 'Barcha darslar o‘chiriladi.', run: clearSchedule },
+    {
+      label: 'Namuna jadvalni tiklash',
+      icon: 'refresh-outline',
+      message: 'Joriy jadval namuna darslar bilan almashtiriladi.',
+      run: () => useScheduleStore.setState({ lessons: sampleLessons }),
+    },
+    { label: 'Vazifalarni tozalash', icon: 'school-outline', message: 'Barcha vazifalar o‘chiriladi.', run: clearStudy },
+    { label: 'Moliyani tozalash', icon: 'wallet-outline', message: 'Barcha daromad va xarajatlar o‘chiriladi.', run: clearFinance },
+    { label: 'Hujjatlarni tozalash', icon: 'document-text-outline', message: 'Barcha konspektlar va fayllar o‘chiriladi.', run: clearDocuments },
+    { label: 'AI suhbatni tozalash', icon: 'chatbubbles-outline', message: 'AI bilan suhbat tarixi o‘chiriladi.', run: clearChat },
+  ];
+
+  const runDataAction = async (action: (typeof dataActions)[number]) => {
+    const ok = await confirmAction({
+      title: action.label,
+      message: `${action.message} Buni qaytarib bo‘lmaydi.`,
+      confirmText: 'Ha, bajarish',
+    });
+    if (ok) action.run();
+  };
+
+  return (
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* PROFIL */}
+        <Text style={styles.section}>Profil</Text>
+        <View style={styles.card}>
+          <TextField
+            label="Ismingiz"
+            value={name}
+            onChangeText={setName}
+            placeholder="Masalan, Jasur"
+            autoCapitalize="words"
+          />
+          <Text style={styles.hint}>Bosh sahifada sizga ism bilan murojaat qilinadi.</Text>
+        </View>
+
+        {/* AI YORDAMCHI */}
+        <Text style={styles.section}>AI yordamchi</Text>
+        <View style={styles.card}>
+          <View style={styles.keyStatus}>
+            <Ionicons
+              name={savedKey ? 'checkmark-circle' : 'alert-circle-outline'}
+              size={20}
+              color={savedKey ? colors.green : colors.amber}
+            />
+            <Text style={styles.keyStatusText}>
+              {savedKey ? `Ulangan: ${maskApiKey(savedKey)}` : 'API kalit kiritilmagan'}
+            </Text>
+          </View>
+
+          <TextField
+            label={savedKey ? 'Yangi kalit bilan almashtirish' : 'Gemini API kaliti'}
+            value={keyInput}
+            onChangeText={(v) => {
+              setKeyInput(v);
+              setKeyError(null);
+            }}
+            placeholder="Kalitni shu yerga joylang"
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {keyError && <Text style={styles.error}>{keyError}</Text>}
+
+          <Button title="Kalitni saqlash" icon="key-outline" onPress={handleSaveKey} loading={saving} disabled={!keyInput.trim()} />
+          {savedKey && (
+            <Button
+              title="Kalitni o‘chirish"
+              variant="danger"
+              icon="trash-outline"
+              onPress={handleDeleteKey}
+              style={{ marginTop: spacing.sm }}
+            />
+          )}
+
+          <Pressable onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} style={styles.link}>
+            <Ionicons name="open-outline" size={14} color={colors.blue} />
+            <Text style={styles.linkText}>Bepul kalitni qayerdan olaman? (aistudio.google.com)</Text>
+          </Pressable>
+          <Text style={styles.hint}>
+            Kalit faqat shu telefonning himoyalangan xotirasida saqlanadi. Uni hech kimga bermang.
+            Diqqat: bepul tarifda Google suhbat matnlaridan o‘z xizmatlarini yaxshilash uchun
+            foydalanishi mumkin — shaxsiy ma’lumotlarni (parol, pasport va h.k.) yozmang.
+          </Text>
+
+          <Text style={[fieldStyles.label, { marginTop: spacing.md }]}>AI javob tili</Text>
+          <ChipSelect options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} equalWidth />
+        </View>
+
+        {/* MA'LUMOTLAR */}
+        <Text style={styles.section}>Ma’lumotlar</Text>
+        <View style={[styles.card, { paddingVertical: spacing.xs }]}>
+          {dataActions.map((action, i) => (
+            <Pressable
+              key={action.label}
+              onPress={() => runDataAction(action)}
+              style={({ pressed }) => [
+                styles.row,
+                i < dataActions.length - 1 && styles.rowBorder,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <Ionicons name={action.icon} size={20} color={colors.textMuted} />
+              <Text style={styles.rowText}>{action.label}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+          ))}
+        </View>
+        <Text style={styles.hint}>Barcha ma’lumotlar faqat shu telefonda saqlanadi.</Text>
+
+        {/* ILOVA HAQIDA */}
+        <Text style={styles.section}>Ilova haqida</Text>
+        <View style={styles.card}>
+          <View style={styles.aboutRow}>
+            <Text style={styles.rowText}>Personal Study OS</Text>
+            <Text style={styles.muted}>v{Constants.expoConfig?.version ?? '1.0.0'}</Text>
+          </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
+  section: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm },
+  error: { color: colors.red, fontSize: 13, marginTop: -spacing.sm, marginBottom: spacing.sm },
+  keyStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  keyStatusText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
+  linkText: { color: colors.blue, fontSize: 13, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowText: { flex: 1, color: colors.text, fontSize: 15 },
+  aboutRow: { flexDirection: 'row', alignItems: 'center' },
+  muted: { color: colors.textMuted, fontSize: 14 },
+});

@@ -39,3 +39,21 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# ---- Maxfiy ma'lumotlar (Personal Study OS) ----
+# API kalitlar, parollar va imzo sertifikatlari HECH QACHON git'ga tushmasin
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.mobileprovision
+*.cer
+google-services.json
+GoogleService-Info.plist
+credentials.json
+secrets.*
+.pso_*
+
+# Testlar natijasi
+coverage/

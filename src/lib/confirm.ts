@@ -1,0 +1,35 @@
+// "Rostdan ham o'chirasizmi?" kabi tasdiqlash oynasi.
+// Telefonda — tizim oynasi (Alert), brauzerda — window.confirm.
+
+import { Alert, Platform } from 'react-native';
+
+type Options = {
+  title: string;
+  message: string;
+  confirmText?: string;
+  destructive?: boolean; // qizil tugma (o'chirish kabi qaytarib bo'lmaydigan amallar uchun)
+};
+
+export function confirmAction({
+  title,
+  message,
+  confirmText = 'Ha',
+  destructive = true,
+}: Options): Promise<boolean> {
+  if (Platform.OS === 'web') {
+    return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+  }
+
+  return new Promise((resolve) => {
+    Alert.alert(title, message, [
+      { text: 'Bekor qilish', style: 'cancel', onPress: () => resolve(false) },
+      {
+        text: confirmText,
+        style: destructive ? 'destructive' : 'default',
+        onPress: () => resolve(true),
+      },
+    ],
+    // Android: oyna tashqarisiga bosib yopilsa — "yo'q" deb hisoblaymiz
+    { cancelable: true, onDismiss: () => resolve(false) });
+  });
+}
