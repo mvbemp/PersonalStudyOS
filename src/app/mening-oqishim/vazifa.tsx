@@ -13,15 +13,16 @@ import { Button } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore, useTask } from '@/features/study/store';
-import { PRIORITIES, type TaskInput } from '@/features/study/types';
+import { PRIORITIES, TASK_KINDS, type TaskInput } from '@/features/study/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 
 export default function TaskFormScreen() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, kind: kindParam } = useLocalSearchParams<{ id?: string; kind?: string }>();
   const existing = useTask(id);
 
   const addTask = useStudyStore((s) => s.addTask);
@@ -38,6 +39,7 @@ export default function TaskFormScreen() {
 
   const [form, setForm] = useState<TaskInput>(() => ({
     title: existing?.title ?? '',
+    kind: existing?.kind ?? (kindParam === 'imtihon' ? 'imtihon' : 'vazifa'),
     subject: existing?.subject ?? '',
     dueDate: existing ? existing.dueDate : todayISO(),
     priority: existing?.priority ?? 'orta',
@@ -58,11 +60,13 @@ export default function TaskFormScreen() {
       note: form.note.trim(),
     };
     if (!cleaned.title) {
-      setError('Vazifa nomini kiriting');
+      setError(form.kind === 'imtihon' ? 'Imtihon nomini kiriting' : 'Vazifa nomini kiriting');
+      haptics.error();
       return;
     }
     if (existing) updateTask(existing.id, cleaned);
     else addTask(cleaned);
+    haptics.success();
     router.back();
   };
 
@@ -90,13 +94,18 @@ export default function TaskFormScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Stack.Screen options={{ title: existing ? 'Vazifani tahrirlash' : 'Yangi vazifa' }} />
+      <Stack.Screen options={{ title: existing ? (form.kind === 'imtihon' ? 'Imtihonni tahrirlash' : 'Vazifani tahrirlash') : form.kind === 'imtihon' ? 'Yangi imtihon' : 'Yangi vazifa' }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <FieldLabel>Turi</FieldLabel>
+        <View style={styles.block}>
+          <ChipSelect options={TASK_KINDS} value={form.kind ?? 'vazifa'} onChange={(v) => update('kind', v)} equalWidth />
+        </View>
+
         <TextField
-          label="Vazifa"
+          label={form.kind === 'imtihon' ? 'Imtihon' : 'Vazifa'}
           value={form.title}
           onChangeText={(v) => update('title', v)}
-          placeholder="Masalan, Referat yozish"
+          placeholder={form.kind === 'imtihon' ? 'Masalan, Oliy matematika — yakuniy' : 'Masalan, Referat yozish'}
           autoFocus={!existing}
         />
 
@@ -114,7 +123,7 @@ export default function TaskFormScreen() {
         )}
 
         <DateField
-          label="Muddat"
+          label={form.kind === 'imtihon' ? 'Imtihon sanasi' : 'Muddat'}
           value={form.dueDate}
           onChange={(v) => update('dueDate', v)}
           quickOptions={[

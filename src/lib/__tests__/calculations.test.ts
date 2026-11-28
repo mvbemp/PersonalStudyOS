@@ -16,7 +16,7 @@ const lesson = (o: Partial<Lesson>): Lesson => ({
   id: 'l', day: 1, start: '08:30', end: '09:50', subject: 'Fan', room: '', teacher: '', type: 'Seminar', ...o,
 });
 const task = (o: Partial<Task>): Task => ({
-  id: 't', title: 'V', subject: '', dueDate: null, priority: 'orta', note: '', done: false, createdAt: 0, completedAt: null, ...o,
+  id: 't', title: 'V', kind: 'vazifa', subject: '', dueDate: null, priority: 'orta', note: '', done: false, createdAt: 0, completedAt: null, ...o,
 });
 const tx = (o: Partial<Transaction>): Transaction => ({
   id: 'x', type: 'xarajat', amount: 1000, category: 'ovqat', date: '2026-11-28', note: '', createdAt: 0, ...o,

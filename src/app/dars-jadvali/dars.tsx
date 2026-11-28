@@ -26,6 +26,7 @@ import { useLesson, useScheduleStore } from '@/features/schedule/store';
 import { LESSON_TYPES, type LessonInput } from '@/features/schedule/types';
 import { validateLesson, WEEK_DAYS } from '@/features/schedule/utils';
 import { confirmAction } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 
 const dayOptions = WEEK_DAYS.map((d) => ({ value: d.day, label: d.short }));
 const typeOptions = LESSON_TYPES.map((t) => ({ value: t, label: t }));
@@ -72,10 +73,12 @@ export default function LessonFormScreen() {
     const problem = validateLesson(cleaned, lessons, existing?.id);
     if (problem) {
       setError(problem);
+      haptics.error();
       return;
     }
     if (existing) updateLesson(existing.id, cleaned);
     else addLesson(cleaned);
+    haptics.success();
     router.back();
   };
 

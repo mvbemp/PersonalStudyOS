@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +28,7 @@ import {
 } from '@/lib/backup';
 import { authenticate, getBiometricInfo, type BiometricInfo } from '@/lib/biometric';
 import { confirmAction } from '@/lib/confirm';
+import { showError, showInfo } from '@/lib/dialog';
 import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
 
 export default function SettingsScreen() {
@@ -130,10 +131,6 @@ export default function SettingsScreen() {
   };
   useEffect(refreshSnapshot, []);
 
-  const notify = (title: string, message: string) => {
-    if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
-    else Alert.alert(title, message);
-  };
 
   const confirmRestore = async (backup: BackupFile, title: string) => {
     const ok = await confirmAction({
@@ -144,7 +141,7 @@ export default function SettingsScreen() {
     if (!ok) return;
     await restoreBackup(backup);
     refreshSnapshot();
-    notify('Tayyor', 'Ma’lumotlar zaxiradan tiklandi.');
+    showInfo('Tayyor', 'Ma’lumotlar zaxiradan tiklandi.');
   };
 
   const handleExport = async () => {
@@ -152,7 +149,7 @@ export default function SettingsScreen() {
       setBackupBusy(true);
       await exportBackupFile();
     } catch (e) {
-      notify('Xatolik', e instanceof Error ? e.message : 'Zaxira yaratib bo‘lmadi.');
+      showError(e instanceof Error ? e.message : 'Zaxira yaratib bo‘lmadi.');
     } finally {
       setBackupBusy(false);
     }
@@ -163,7 +160,7 @@ export default function SettingsScreen() {
       const backup = await pickBackupFile();
       if (backup) await confirmRestore(backup, 'Fayldan tiklash');
     } catch (e) {
-      notify('Xatolik', e instanceof Error ? e.message : 'Faylni o‘qib bo‘lmadi.');
+      showError(e instanceof Error ? e.message : 'Faylni o‘qib bo‘lmadi.');
     }
   };
 

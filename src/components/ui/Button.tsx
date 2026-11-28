@@ -4,9 +4,12 @@
 //   <FloatingButton title="Qo'shish" onPress={...} />        — ekran pastida suzib turuvchi
 
 import { Ionicons } from '@expo/vector-icons';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
+import { useContext } from 'react';
 import { ActivityIndicator, Pressable, Text, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '@/constants/modules';
+import { haptics } from '@/lib/haptics';
 import { makeStyles, radius, spacing, useColors, type Colors } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger';
@@ -68,14 +71,20 @@ export function FloatingButton({ title, onPress, icon = 'add' }: { title: string
   const styles = useStyles();
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  // Pastki panel ichida bo'lsa, xavfsiz hudud (home indicator) panelning o'zida hisobga olingan
+  const inTabs = useContext(BottomTabBarHeightContext) !== undefined;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
       accessibilityRole="button"
+      accessibilityLabel={title}
       style={({ pressed }) => [
         styles.button,
         styles.floating,
-        { bottom: spacing.md + insets.bottom },
+        { bottom: spacing.md + (inTabs ? 0 : insets.bottom) },
         pressed && { opacity: 0.85 },
       ]}
     >
@@ -99,6 +108,8 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: 15,
     paddingHorizontal: spacing.md,
     minHeight: 52,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0,
   },
   floating: {
     position: 'absolute',
@@ -106,6 +117,10 @@ const useStyles = makeStyles((colors) => ({
     right: spacing.md,
     backgroundColor: colors.blue,
     borderColor: colors.blue,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   floatingText: { color: colors.onAccent },
   text: {

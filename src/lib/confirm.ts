@@ -2,6 +2,7 @@
 // Telefonda — tizim oynasi (Alert), brauzerda — window.confirm.
 
 import { Alert, Platform } from 'react-native';
+import { haptics } from './haptics';
 
 type Options = {
   title: string;
@@ -16,6 +17,7 @@ export function confirmAction({
   confirmText = 'Ha',
   destructive = true,
 }: Options): Promise<boolean> {
+  if (destructive) haptics.warning();
   if (Platform.OS === 'web') {
     return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   }

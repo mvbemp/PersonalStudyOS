@@ -1,0 +1,129 @@
+// PROFIL — shaxsiy kartochka, barcha qo'shimcha bo'limlar va sozlamalarga kirish.
+
+import { useRouter } from 'expo-router';
+import { useMemo } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { ChipSelect } from '@/components/form/ChipSelect';
+import { ListRow, ListSection } from '@/components/ui/ListRow';
+import { useActionLogStore } from '@/features/ai/actionLog';
+import { useDocumentsStore } from '@/features/documents/store';
+import { useScheduleStore } from '@/features/schedule/store';
+import { THEME_MODES, useSettingsStore } from '@/features/settings/store';
+import { useStudyStore } from '@/features/study/store';
+import { makeStyles, radius, spacing, typography } from '@/theme';
+
+export default function ProfileScreen() {
+  const styles = useStyles();
+  const router = useRouter();
+
+  const name = useSettingsStore((s) => s.name.trim());
+  const themeMode = useSettingsStore((s) => s.themeMode);
+  const setThemeMode = useSettingsStore((s) => s.setThemeMode);
+  const biometricLock = useSettingsStore((s) => s.biometricLock);
+
+  const lessonCount = useScheduleStore((s) => s.lessons.length);
+  const tasks = useStudyStore((s) => s.tasks);
+  const notes = useDocumentsStore((s) => s.notes.length);
+  const files = useDocumentsStore((s) => s.files.length);
+  const aiActions = useActionLogStore((s) => s.entries.length);
+
+  const active = useMemo(() => tasks.filter((t) => !t.done).length, [tasks]);
+  const initial = name ? name[0].toUpperCase() : '?';
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      {/* Shaxsiy kartochka */}
+      <View style={styles.hero} accessible accessibilityLabel={`${name || 'Ism kiritilmagan'}. ${lessonCount} ta dars, ${active} ta faol vazifa, ${notes} ta konspekt`}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{initial}</Text>
+        </View>
+        <Text style={styles.name}>{name || 'Ismingizni kiriting'}</Text>
+        <Text style={styles.caption}>Personal Study OS</Text>
+        <View style={styles.stats}>
+          <Stat value={lessonCount} label="dars" />
+          <Stat value={active} label="faol vazifa" />
+          <Stat value={notes} label="konspekt" />
+        </View>
+      </View>
+
+      <ListSection title="Bo‘limlar">
+        <ListRow
+          icon="document-text-outline"
+          tone="amber"
+          title="Hujjatlar"
+          subtitle="Konspektlar va fayllar"
+          value={`${notes + files}`}
+          onPress={() => router.push('/hujjatlar')}
+        />
+        <ListRow icon="search-outline" tone="blue" title="Umumiy qidiruv" subtitle="Darslar, vazifalar, moliya, konspektlar" onPress={() => router.push('/qidiruv')} />
+        <ListRow
+          icon="time-outline"
+          tone="violet"
+          title="AI amallari tarixi"
+          value={aiActions ? `${aiActions}` : undefined}
+          onPress={() => router.push('/ai-tarix')}
+          last
+        />
+      </ListSection>
+
+      <ListSection title="Ko‘rinish">
+        <View style={styles.themePicker}>
+          <ChipSelect options={THEME_MODES} value={themeMode} onChange={setThemeMode} equalWidth />
+        </View>
+      </ListSection>
+
+      <ListSection title="Sozlamalar">
+        <ListRow icon="person-outline" tone="cyan" title="Profil va AI kaliti" onPress={() => router.push('/sozlamalar')} />
+        <ListRow
+          icon="finger-print"
+          tone="green"
+          title="Xavfsizlik"
+          value={biometricLock ? 'Yoqilgan' : 'O‘chiq'}
+          onPress={() => router.push('/sozlamalar')}
+        />
+        <ListRow icon="cloud-outline" tone="pink" title="Zaxira nusxa" subtitle="Ma’lumotlarni saqlash va tiklash" onPress={() => router.push('/sozlamalar')} last />
+      </ListSection>
+    </ScrollView>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((colors) => ({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.md, paddingBottom: spacing.xl },
+  hero: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  avatar: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: colors.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  avatarText: { color: colors.onAccent, fontSize: 32, fontWeight: '800' },
+  name: { ...typography.title2, color: colors.text },
+  caption: { ...typography.footnote, color: colors.textMuted, marginTop: 2 },
+  stats: { flexDirection: 'row', marginTop: spacing.lg, alignSelf: 'stretch' },
+  stat: { flex: 1, alignItems: 'center' },
+  statValue: { ...typography.title3, color: colors.text },
+  statLabel: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
+  themePicker: { padding: spacing.md },
+}));

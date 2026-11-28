@@ -3,9 +3,18 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
-import { persistOptions } from '@/lib/persist';
+import { persistOptions, type Migrations } from '@/lib/persist';
 import { STORAGE_KEYS } from '@/lib/storage';
 import type { Task, TaskInput } from './types';
+
+// Vazifalar ma'lumotlari migratsiyalari
+export const STUDY_MIGRATIONS: Migrations = {
+  // v1 → v2: vazifa turi qo'shildi — eski yozuvlar oddiy "vazifa" bo'ladi
+  2: (s) => ({
+    ...s,
+    tasks: (Array.isArray(s.tasks) ? s.tasks : []).map((t: Record<string, unknown>) => ({ ...t, kind: t.kind ?? 'vazifa' })),
+  }),
+};
 
 type StudyState = {
   tasks: Task[];
@@ -26,12 +35,12 @@ export const useStudyStore = create<StudyState>()(
         set((s) => ({
           tasks: [
             ...s.tasks,
-            { ...input, id: createId(), done: false, createdAt: Date.now(), completedAt: null },
+            { ...input, kind: input.kind ?? 'vazifa', id: createId(), done: false, createdAt: Date.now(), completedAt: null },
           ],
         })),
 
       updateTask: (id, input) =>
-        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...input } : t)) })),
+        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...input, kind: input.kind ?? t.kind } : t)) })),
 
       toggleTask: (id) =>
         set((s) => ({
@@ -44,7 +53,7 @@ export const useStudyStore = create<StudyState>()(
       clearCompleted: () => set((s) => ({ tasks: s.tasks.filter((t) => !t.done) })),
       clearAll: () => set({ tasks: [] }),
     }),
-    persistOptions<StudyState>({ name: STORAGE_KEYS.study, version: 1 }),
+    persistOptions<StudyState>({ name: STORAGE_KEYS.study, version: 2, migrations: STUDY_MIGRATIONS }),
   ),
 );
 

@@ -15,6 +15,7 @@ import { useFinanceStore, useTransaction } from '@/features/finance/store';
 import { categoriesFor, type TransactionInput, type TransactionType } from '@/features/finance/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 import { formatAmountInput, formatNumber, parseAmountInput } from '@/lib/money';
 
 export default function TransactionFormScreen() {
@@ -50,15 +51,18 @@ export default function TransactionFormScreen() {
     const amount = parseAmountInput(amountText);
     if (amount <= 0) {
       setError('Summani kiriting');
+      haptics.error();
       return;
     }
     if (!date) {
       setError('Sanani tanlang');
+      haptics.error();
       return;
     }
     const input: TransactionInput = { type, amount, category, date, note: note.trim() };
     if (existing) updateTransaction(existing.id, input);
     else addTransaction(input);
+    haptics.success();
     router.back();
   };
 

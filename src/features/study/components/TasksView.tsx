@@ -11,11 +11,12 @@ import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { TaskItem } from '@/features/study/components/TaskItem';
 import { useStudyStore } from '@/features/study/store';
 import { groupActiveTasks } from '@/features/study/utils';
+import { saveAutoSnapshot } from '@/lib/backup';
 import { confirmAction } from '@/lib/confirm';
 
 type Tab = 'faol' | 'bajarilgan';
 
-export default function StudyScreen() {
+export function TasksView() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
@@ -40,7 +41,9 @@ export default function StudyScreen() {
       message: `${done.length} ta bajarilgan vazifa o‘chiriladi.`,
       confirmText: 'Tozalash',
     });
-    if (ok) clearCompleted();
+    if (!ok) return;
+    await saveAutoSnapshot('"Bajarilganlarni tozalash" dan oldin');
+    clearCompleted();
   };
 
   return (

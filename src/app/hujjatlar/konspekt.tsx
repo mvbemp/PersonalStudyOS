@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useDocumentsStore, useNote } from '@/features/documents/store';
 import { confirmAction } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 
 export default function NoteScreen() {
   const styles = useStyles();
@@ -32,10 +33,12 @@ export default function NoteScreen() {
     const input = { title: title.trim(), subject: subject.trim(), body: body.trim() };
     if (!input.title) {
       setError('Sarlavha kiriting');
+      haptics.error();
       return;
     }
     if (existing) updateNote(existing.id, input);
     else addNote(input);
+    haptics.success();
     router.back();
   };
 

@@ -32,7 +32,7 @@ export function TodayTasks() {
             </View>
           )}
         </View>
-        <Pressable onPress={() => router.push('/mening-oqishim')} hitSlop={10} style={styles.seeAll}>
+        <Pressable onPress={() => router.push({ pathname: '/reja', params: { view: 'vazifalar' } })} hitSlop={10} style={styles.seeAll}>
           <Text style={styles.seeAllText}>Hammasi</Text>
           <Ionicons name="chevron-forward" size={16} color={colors.blue} />
         </Pressable>

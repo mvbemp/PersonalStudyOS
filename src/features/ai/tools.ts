@@ -83,11 +83,12 @@ export const TOOL_DECLARATIONS = [
   },
   {
     name: 'add_task',
-    description: "Yangi vazifa qo'shadi (uy vazifasi, referat, imtihonga tayyorgarlik va h.k.).",
+    description: "Yangi vazifa yoki imtihon qo'shadi (uy vazifasi, referat, imtihon sanasi va h.k.).",
     parameters: {
       type: 'object',
       properties: {
-        title: { type: 'string', description: 'Vazifa nomi' },
+        title: { type: 'string', description: 'Vazifa yoki imtihon nomi' },
+        kind: { type: 'string', enum: ['vazifa', 'imtihon'], description: 'Imtihon bo\'lsa — imtihon, aks holda vazifa' },
         subject: { type: 'string', description: 'Fan nomi (ixtiyoriy)' },
         due_date: { type: 'string', description: 'Muddat "YYYY-MM-DD". Aytilmasa — bo\'sh qoldir' },
         priority: { type: 'string', enum: PRIORITY_KEYS, description: 'Muhimlik: past, orta, yuqori' },
@@ -270,7 +271,7 @@ export function executeTool(name: string, args: Args): ToolResult {
           response: {
             ok: true,
             tasks: sortTasks(tasks).map((t) => ({
-              id: t.id, title: t.title, subject: t.subject, due_date: t.dueDate,
+              id: t.id, title: t.title, kind: t.kind, subject: t.subject, due_date: t.dueDate,
               priority: t.priority, done: t.done, note: t.note,
             })),
           },
@@ -293,8 +294,9 @@ export function executeTool(name: string, args: Args): ToolResult {
           .getState()
           .tasks.some((t) => !t.done && t.title.toLowerCase() === title.toLowerCase() && t.dueDate === (due || null));
         if (sameTask && args.allow_duplicate !== true) return duplicate(`"${title}" vazifasi`);
-        useStudyStore.getState().addTask({ title, subject: str(args.subject), dueDate: due || null, priority, note: str(args.note) });
-        return { response: { ok: true }, summary: `Vazifa qo‘shildi: ${title}${due ? ` (muddat: ${formatShortDate(due)})` : ''}` };
+        const kind = str(args.kind) === 'imtihon' ? 'imtihon' : 'vazifa';
+        useStudyStore.getState().addTask({ title, kind, subject: str(args.subject), dueDate: due || null, priority, note: str(args.note) });
+        return { response: { ok: true }, summary: `${kind === 'imtihon' ? 'Imtihon' : 'Vazifa'} qo‘shildi: ${title}${due ? ` (muddat: ${formatShortDate(due)})` : ''}` };
       }
 
       case 'complete_task': {

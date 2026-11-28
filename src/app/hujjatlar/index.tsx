@@ -4,7 +4,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
@@ -20,14 +20,10 @@ import {
 import { useDocumentsStore } from '@/features/documents/store';
 import type { StoredFile } from '@/features/documents/types';
 import { confirmAction } from '@/lib/confirm';
+import { showError, showInfo } from '@/lib/dialog';
 import { formatShortDate, toISODate } from '@/lib/dates';
 
 type Tab = 'konspekt' | 'fayl';
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
-  else Alert.alert(title, message);
-}
 
 export default function DocumentsScreen() {
   const styles = useStyles();
@@ -60,7 +56,7 @@ export default function DocumentsScreen() {
 
   const handleAddFiles = async () => {
     if (!filesSupported) {
-      showMessage('Faqat telefonda', 'Fayl qo‘shish telefondagi ilovada ishlaydi.');
+      showInfo('Faqat telefonda', 'Fayl qo‘shish telefondagi ilovada ishlaydi.');
       return;
     }
     try {
@@ -68,7 +64,7 @@ export default function DocumentsScreen() {
       const stored = await pickAndStoreFiles();
       if (stored.length) addFiles(stored);
     } catch {
-      showMessage('Xatolik', 'Faylni saqlab bo‘lmadi. Qaytadan urinib ko‘ring.');
+      showError('Faylni saqlab bo‘lmadi. Qaytadan urinib ko‘ring.');
     } finally {
       setBusy(false);
     }
@@ -76,13 +72,13 @@ export default function DocumentsScreen() {
 
   const handleOpenFile = async (file: StoredFile) => {
     if (!storedFileExists(file)) {
-      showMessage('Fayl topilmadi', 'Bu fayl telefonda yo‘q. Uni ro‘yxatdan o‘chirib, qayta qo‘shing.');
+      showInfo('Fayl topilmadi', 'Bu fayl telefonda yo‘q. Uni ro‘yxatdan o‘chirib, qayta qo‘shing.');
       return;
     }
     try {
       await openStoredFile(file);
     } catch {
-      showMessage('Xatolik', 'Faylni ochib bo‘lmadi.');
+      showError('Faylni ochib bo‘lmadi.');
     }
   };
 

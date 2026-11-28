@@ -4,7 +4,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
@@ -25,6 +26,7 @@ import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { pickImage, type ChatImage } from '@/features/ai/imageService';
 import { DEFAULT_IMAGE_PROMPT, useChatStore, type ChatMessage } from '@/features/ai/store';
 import { confirmAction } from '@/lib/confirm';
+import { showError } from '@/lib/dialog';
 import { getApiKey } from '@/lib/secureKey';
 
 const SUGGESTIONS = [
@@ -77,10 +79,7 @@ export default function AiAssistantScreen() {
     const result = await pickImage(source);
     setPicking(false);
     if (result.ok) setAttachment(result.image);
-    else if (result.error) {
-      if (Platform.OS === 'web') window.alert(result.error);
-      else Alert.alert('Rasm', result.error);
-    }
+    else if (result.error) showError(result.error, 'Rasm');
   };
 
   // 📷 tugmasi: telefonda — kamera yoki galereya tanlovi, brauzerda — fayl tanlash
@@ -99,6 +98,18 @@ export default function AiAssistantScreen() {
 
   const canSend = (Boolean(input.trim()) || Boolean(attachment)) && !pending;
 
+  // Bosh sahifadagi tezkor "Masala rasmi" tugmasi: /ai?rasm=1 — rasm tanlash darhol ochiladi
+  const params = useLocalSearchParams<{ rasm?: string }>();
+  const handledRasm = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (params.rasm && params.rasm !== handledRasm.current && hasKey) {
+      handledRasm.current = params.rasm;
+      router.setParams({ rasm: undefined });
+      handleAttach();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.rasm, hasKey]);
+
   const handleClear = async () => {
     const ok = await confirmAction({
       title: 'Yangi suhbat',
@@ -109,7 +120,7 @@ export default function AiAssistantScreen() {
   };
 
   const header = (
-    <Stack.Screen
+    <Tabs.Screen
       options={{
         title: 'AI yordamchi',
         headerRight: () => (
@@ -230,7 +241,7 @@ export default function AiAssistantScreen() {
       )}
 
       {/* Xabar yozish maydoni */}
-      <View style={[styles.inputBar, { paddingBottom: spacing.sm + insets.bottom }]}>
+      <View style={[styles.inputBar, { paddingBottom: spacing.sm }]}>
         <Pressable
           onPress={handleAttach}
           disabled={pending || picking}

@@ -52,3 +52,18 @@ export function getUrgentTasks(tasks: Task[]): Task[] {
   const today = todayISO();
   return sortTasks(tasks.filter((t) => !t.done && t.dueDate !== null && t.dueDate <= today));
 }
+
+// Eng yaqin (bugun yoki keyinroq) bajarilmagan imtihon
+export function getNextExam(tasks: Task[]): Task | undefined {
+  const today = todayISO();
+  return sortTasks(tasks.filter((t) => t.kind === 'imtihon' && !t.done && t.dueDate !== null && t.dueDate >= today))[0];
+}
+
+// Bugungi progress: bugun bajarilgan vazifalar / (bajarilgan + bugungi va muddati o'tgan bajarilmaganlar)
+export function getDailyTaskProgress(tasks: Task[], now: Date = new Date()): { done: number; total: number } {
+  const today = todayISO();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const doneToday = tasks.filter((t) => t.done && (t.completedAt ?? 0) >= startOfDay).length;
+  const pending = tasks.filter((t) => !t.done && t.dueDate !== null && t.dueDate <= today).length;
+  return { done: doneToday, total: doneToday + pending };
+}

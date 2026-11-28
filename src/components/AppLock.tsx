@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
+import { HomeSkeleton } from '@/components/ui/Skeleton';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useActionLogStore } from '@/features/ai/actionLog';
 import { useChatStore } from '@/features/ai/store';
@@ -104,7 +105,11 @@ export function AppLock({ children }: { children: ReactNode }) {
       {children}
 
       {/* 1. Ma'lumotlar o'qilguncha — bo'sh qatlam (bosishlarni ham to'sadi) */}
-      {!hydrated && <View style={styles.cover} />}
+      {!hydrated && (
+        <View style={styles.cover}>
+          <HomeSkeleton />
+        </View>
+      )}
 
       {/* 3. Fonda — ilovalar oynasida mazmun ko'rinmasin */}
       {privacyCover && (
