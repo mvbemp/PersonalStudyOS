@@ -21,6 +21,7 @@ export const STORAGE_KEYS = {
   aiLog: 'pso.ai-log',
   planner: 'pso.planner',
   focus: 'pso.focus',
+  memory: 'pso.ai-xotira',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

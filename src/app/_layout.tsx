@@ -45,6 +45,9 @@ export default function RootLayout() {
           <Stack.Screen name="statistika" options={{ title: 'O‘qish statistikasi' }} />
           <Stack.Screen name="bildirishnomalar" options={{ title: 'Eslatmalar' }} />
           <Stack.Screen name="ai-tarix" options={{ title: 'AI amallari tarixi' }} />
+          <Stack.Screen name="ai-sozlamalar" options={{ title: 'AI sozlamalari' }} />
+          <Stack.Screen name="ai-suhbatlar" options={{ title: 'Suhbatlar' }} />
+          <Stack.Screen name="ai-xotira" options={{ title: 'AI xotirasi' }} />
 
           <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/dars" options={{ title: 'Dars', presentation: 'modal' }} />

@@ -1,8 +1,10 @@
-// AI YORDAMCHI — chat ekrani.
-// AI xabarlari yonida avatar, pastda xabar yozish maydoni va 📷 rasm tugmasi.
+// AI YORDAMCHI — chat ekrani (AI 2.0).
+// Streaming javob (Markdown, formula, jadval, kod), to'xtatish, qayta yaratish, nusxalash,
+// ovoz chiqarib o'qish, suhbatlar tarixi, model tanlash va AI amallarini bekor qilish.
 // API kalit kiritilmagan bo'lsa — Sozlamalarga yo'naltiruvchi oyna.
 
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
@@ -21,12 +23,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
+import { Markdown } from '@/components/Markdown';
 import { Button } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { pickImage, type ChatImage } from '@/features/ai/imageService';
+import { AUTO, findModel } from '@/features/ai/providers/registry';
+import { hasVoiceFor, speakText, stopSpeaking } from '@/features/ai/speech';
 import { DEFAULT_IMAGE_PROMPT, useChatStore, type ChatMessage } from '@/features/ai/store';
-import { confirmAction } from '@/lib/confirm';
-import { showError } from '@/lib/dialog';
+import { canUndo } from '@/features/ai/tools';
+import { useSettingsStore } from '@/features/settings/store';
+import { showError, showInfo } from '@/lib/dialog';
+import { markdownToPlain } from '@/lib/markdown';
 import { getApiKey } from '@/lib/secureKey';
 
 const SUGGESTIONS = [
@@ -41,10 +48,15 @@ export default function AiAssistantScreen() {
   const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const messages = useChatStore((s) => s.messages);
+  const conversation = useChatStore((s) => s.conversations.find((c) => c.id === s.activeId));
+  const messages = conversation?.messages ?? EMPTY;
   const pending = useChatStore((s) => s.pending);
+  const status = useChatStore((s) => s.status);
   const send = useChatStore((s) => s.send);
-  const clearChat = useChatStore((s) => s.clearChat);
+  const stop = useChatStore((s) => s.stop);
+  const newChat = useChatStore((s) => s.newChat);
+  const aiModel = useSettingsStore((s) => s.aiModel);
+  const modelLabel = aiModel === AUTO ? 'Auto' : (findModel(aiModel)?.label ?? 'Auto');
 
   const [input, setInput] = useState('');
   const [attachment, setAttachment] = useState<ChatImage | null>(null); // yuborishga tayyor rasm
@@ -64,7 +76,7 @@ export default function AiAssistantScreen() {
   useEffect(() => {
     const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
     return () => clearTimeout(t);
-  }, [messages.length, pending]);
+  }, [messages.length, pending, conversation?.id]);
 
   const handleSend = (text: string = input) => {
     if ((!text.trim() && !attachment) || pending) return;
@@ -110,34 +122,40 @@ export default function AiAssistantScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.rasm, hasKey]);
 
-  const handleClear = async () => {
-    const ok = await confirmAction({
-      title: 'Yangi suhbat',
-      message: 'Joriy suhbat o‘chiriladi va yangisi boshlanadi.',
-      confirmText: 'Boshlash',
-    });
-    if (ok) clearChat();
-  };
 
   const header = (
     <Tabs.Screen
       options={{
         title: 'AI yordamchi',
+        headerLeft: () => (
+          <Pressable
+            onPress={() => router.push('/ai-sozlamalar')}
+            style={styles.modelChip}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={`Model: ${modelLabel}. AI sozlamalari`}
+          >
+            <Ionicons name="sparkles" size={13} color={colors.violet} />
+            <Text style={styles.modelChipText} numberOfLines={1}>
+              {modelLabel}
+            </Text>
+          </Pressable>
+        ),
         headerRight: () => (
           <View style={styles.headerButtons}>
+            <Pressable onPress={() => router.push('/ai-suhbatlar')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Suhbatlar tarixi">
+              <Ionicons name="chatbubbles-outline" size={22} color={colors.text} />
+            </Pressable>
             <Pressable
-              onPress={() => router.push('/ai-tarix')}
+              onPress={newChat}
+              disabled={pending || messages.length === 0}
+              style={(pending || messages.length === 0) && { opacity: 0.35 }}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="AI amallari tarixi"
+              accessibilityLabel="Yangi suhbat"
             >
-              <Ionicons name="time-outline" size={22} color={colors.text} />
+              <Ionicons name="create-outline" size={22} color={colors.text} />
             </Pressable>
-            {messages.length > 0 && (
-              <Pressable onPress={handleClear} hitSlop={10} accessibilityRole="button" accessibilityLabel="Yangi suhbat">
-                <Ionicons name="create-outline" size={22} color={colors.text} />
-              </Pressable>
-            )}
           </View>
         ),
       }}
@@ -196,18 +214,16 @@ export default function AiAssistantScreen() {
             </View>
           </View>
         ) : (
-          messages.map((m) => <MessageBubble key={m.id} message={m} onOpenImage={setViewer} />)
-        )}
-
-        {pending && (
-          <View style={styles.aiRow}>
-            <AiAvatar size={32} />
-            <View style={[styles.bubble, styles.aiBubble]}>
-              <Text style={styles.typing}>
-                {messages.at(-1)?.image ? 'Rasmni tahlil qilyapman...' : 'Yozmoqda...'}
-              </Text>
-            </View>
-          </View>
+          messages.map((m, i) => (
+            <MessageBubble
+              key={m.id}
+              message={m}
+              isLast={i === messages.length - 1}
+              status={status}
+              hasImageQuestion={Boolean(messages[i - 1]?.image)}
+              onOpenImage={setViewer}
+            />
+          ))
         )}
       </ScrollView>
 
@@ -261,15 +277,21 @@ export default function AiAssistantScreen() {
           multiline
           maxLength={4000}
         />
-        <Pressable
-          onPress={() => handleSend()}
-          disabled={!canSend}
-          style={[styles.sendButton, !canSend && { opacity: 0.4 }]}
-          accessibilityRole="button"
-          accessibilityLabel="Yuborish"
-        >
-          <Ionicons name="arrow-up" size={22} color={colors.onAccent} />
-        </Pressable>
+        {pending ? (
+          <Pressable onPress={stop} style={[styles.sendButton, styles.stopButton]} accessibilityRole="button" accessibilityLabel="Generatsiyani to‘xtatish">
+            <Ionicons name="stop" size={18} color={colors.onAccent} />
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => handleSend()}
+            disabled={!canSend}
+            style={[styles.sendButton, !canSend && { opacity: 0.4 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Yuborish"
+          >
+            <Ionicons name="arrow-up" size={22} color={colors.onAccent} />
+          </Pressable>
+        )}
       </View>
 
       {/* Rasmni to'liq ekranda ko'rish */}
@@ -287,9 +309,10 @@ export default function AiAssistantScreen() {
 
 const BUBBLE_IMAGE_WIDTH = 230;
 
-function MessageBubble({ message, onOpenImage }: { message: ChatMessage; onOpenImage: (img: ChatImage) => void }) {
+type BubbleProps = { message: ChatMessage; isLast: boolean; status: string | null; hasImageQuestion: boolean; onOpenImage: (img: ChatImage) => void };
+
+function MessageBubble({ message, isLast, status, hasImageQuestion, onOpenImage }: BubbleProps) {
   const styles = useStyles();
-  const colors = useColors();
   if (message.role === 'user') {
     const image = message.image;
     // Rasm izohsiz yuborilgan bo'lsa, standart topshiriq matnini ko'rsatmaymiz
@@ -318,25 +341,111 @@ function MessageBubble({ message, onOpenImage }: { message: ChatMessage; onOpenI
       </View>
     );
   }
+  return <AiBubble message={message} isLast={isLast} status={status} hasImageQuestion={hasImageQuestion} />;
+}
+
+function AiBubble({ message, isLast, status, hasImageQuestion }: Omit<BubbleProps, 'onOpenImage'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const pending = useChatStore((s) => s.pending);
+  const regenerate = useChatStore((s) => s.regenerate);
+  const undo = useChatStore((s) => s.undo);
+  const language = useSettingsStore((s) => s.aiLanguage);
+  const [copied, setCopied] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const streaming = message.status === 'streaming';
+
+  const copy = async () => {
+    await Clipboard.setStringAsync(markdownToPlain(message.text));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const toggleSpeak = async () => {
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    if (!(await hasVoiceFor(language))) {
+      showInfo('Ovoz', 'Telefoningizda bu til uchun ovoz o‘rnatilmagan — tizimning standart ovozi bilan o‘qiladi. Telefon sozlamalari → Matnni nutqqa aylantirish bo‘limidan ovoz qo‘shishingiz mumkin.');
+    }
+    setSpeaking(true);
+    speakText(message.text, language, { onEnd: () => setSpeaking(false) });
+  };
+
+  const handleUndo = (actionId: string) => {
+    if (!undo(message.id, actionId)) showInfo('Bekor qilib bo‘lmaydi', 'Bu amalni endi bekor qilib bo‘lmaydi (ilova qayta ochilgan). Kerak bo‘lsa, tegishli bo‘limda qo‘lda o‘zgartiring.');
+  };
+
   return (
     <View style={styles.aiRow}>
       <AiAvatar size={32} />
       <View style={[styles.bubble, styles.aiBubble, message.isError && styles.errorBubble]}>
-        {message.isError && <Ionicons name="alert-circle" size={16} color={colors.red} style={{ marginBottom: 4 }} />}
-        <Text style={[styles.aiText, message.isError && { color: colors.red }]} selectable>
-          {message.text}
-        </Text>
-        {/* AI bajargan amallar */}
+        {message.isError ? (
+          <View style={styles.errorRow}>
+            <Ionicons name="alert-circle" size={16} color={colors.red} />
+            <Text style={[styles.aiText, styles.flex, { color: colors.red }]} selectable>
+              {message.text}
+            </Text>
+          </View>
+        ) : streaming && !message.text ? (
+          <View style={styles.errorRow}>
+            <ActivityIndicator size="small" color={colors.violet} />
+            <Text style={styles.typing}>{status ?? (hasImageQuestion ? 'Rasmni tahlil qilyapman…' : 'O‘ylayapman…')}</Text>
+          </View>
+        ) : (
+          <Markdown text={message.text} streaming={streaming} />
+        )}
+
+        {/* AI bajargan amallar — "Bekor qilish" bilan */}
         {message.actions?.map((action, i) => (
-          <View key={i} style={styles.action}>
-            <Ionicons name="checkmark-circle" size={15} color={colors.green} />
-            <Text style={styles.actionText}>{action}</Text>
+          <View key={action.id ?? i} style={[styles.action, action.undone && styles.actionUndone]}>
+            <Ionicons name={action.undone ? 'arrow-undo-circle' : 'checkmark-circle'} size={15} color={action.undone ? colors.textMuted : colors.green} />
+            <Text style={[styles.actionText, action.undone && styles.actionTextUndone]}>{action.text}</Text>
+            {action.id && !action.undone && canUndo(action.id) && (
+              <Pressable onPress={() => handleUndo(action.id!)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Bekor qilish: ${action.text}`}>
+                <Text style={styles.undo}>Bekor qilish</Text>
+              </Pressable>
+            )}
+            {action.undone && <Text style={styles.undoneLabel}>bekor qilindi</Text>}
           </View>
         ))}
+
+        {/* Asboblar: nusxalash, ovoz, qayta yaratish, model va token */}
+        {!streaming && (
+          <View style={styles.tools}>
+            {!message.isError && (
+              <>
+                <ToolButton icon={copied ? 'checkmark' : 'copy-outline'} label={copied ? 'Nusxalandi' : 'Nusxalash'} onPress={copy} active={copied} />
+                <ToolButton icon={speaking ? 'stop-circle-outline' : 'volume-high-outline'} label={speaking ? 'To‘xtatish' : 'O‘qish'} onPress={toggleSpeak} active={speaking} />
+              </>
+            )}
+            {isLast && !pending && <ToolButton icon="refresh" label="Qayta" onPress={regenerate} />}
+            {message.model && (
+              <Text style={styles.meta} numberOfLines={1}>
+                {message.model}
+                {message.usage?.total ? ` · ${message.usage.total.toLocaleString('ru-RU')} token` : ''}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
     </View>
   );
 }
+
+function ToolButton({ icon, label, onPress, active }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; active?: boolean }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.toolButton, pressed && { opacity: 0.6 }]} accessibilityRole="button" accessibilityLabel={label}>
+      <Ionicons name={icon} size={15} color={active ? colors.green : colors.textMuted} />
+    </Pressable>
+  );
+}
+
+const EMPTY: ChatMessage[] = [];
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
@@ -358,11 +467,11 @@ const useStyles = makeStyles((colors) => ({
   },
   suggestionText: { color: colors.text, fontSize: 14 },
   userRow: { alignItems: 'flex-end', marginBottom: spacing.md },
-  aiRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginBottom: spacing.md, paddingRight: 40 },
-  bubble: { borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, maxWidth: '85%' },
+  aiRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginBottom: spacing.md, paddingRight: 12 },
+  bubble: { borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 14, maxWidth: '88%' },
   userBubble: { backgroundColor: colors.blue, borderBottomRightRadius: 6 },
   aiBubble: {
-    flexShrink: 1,
+    flex: 1,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -383,6 +492,30 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: spacing.sm,
   },
   actionText: { flex: 1, color: colors.green, fontSize: 13, lineHeight: 18 },
+  actionUndone: { backgroundColor: colors.surfaceLight },
+  actionTextUndone: { color: colors.textMuted, textDecorationLine: 'line-through' },
+  undo: { color: colors.blue, fontSize: 13, fontWeight: '700' },
+  undoneLabel: { color: colors.textMuted, fontSize: 12 },
+  errorRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flex: { flex: 1 },
+  tools: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: spacing.sm, marginLeft: -6 },
+  toolButton: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
+  meta: { flexShrink: 1, color: colors.textMuted, fontSize: 11, marginLeft: spacing.xs },
+  stopButton: { backgroundColor: colors.red },
+  modelChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: spacing.md,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.violet + '1F',
+    borderWidth: 1,
+    borderColor: colors.violet + '55',
+    maxWidth: 120,
+  },
+  modelChipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
   center: { alignItems: 'center', justifyContent: 'center' },
   headerButtons: { flexDirection: 'row', gap: spacing.lg, marginRight: spacing.md },
   photoSuggestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: colors.violet + '66' },

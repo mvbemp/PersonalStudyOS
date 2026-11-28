@@ -15,6 +15,7 @@ const STATUS_STYLE: Record<ActionStatus, { icon: IconName; tone: Tone; label: st
   'rad etildi': { icon: 'hand-left', tone: 'amber', label: 'Siz rad etdingiz' },
   takror: { icon: 'copy', tone: 'cyan', label: 'Takror — bloklandi' },
   xato: { icon: 'alert-circle', tone: 'red', label: 'Bajarilmadi' },
+  'bekor qilindi': { icon: 'arrow-undo-circle', tone: 'textMuted', label: 'Bekor qilindi' },
 };
 
 export default function AiHistoryScreen() {

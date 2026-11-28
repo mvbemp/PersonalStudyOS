@@ -37,11 +37,13 @@ type SettingsState = {
   biometricLock: boolean; // Face ID / barmoq izi bilan qulflash (v2 da qo'shilgan)
   themeMode: ThemeMode; // ko'rinish: tizim bo'yicha / yorug' / qorong'i (v3 da qo'shilgan)
   reminders: ReminderSettings; // eslatmalar (v4 da qo'shilgan)
+  aiModel: string; // 'auto' yoki aniq model id si (v5 da qo'shilgan)
   setName: (name: string) => void;
   setAiLanguage: (lang: AiLanguage) => void;
   setBiometricLock: (enabled: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setReminders: (patch: Partial<ReminderSettings>) => void;
+  setAiModel: (model: string) => void;
 };
 
 // Sozlamalar migratsiyalari
@@ -52,6 +54,8 @@ export const SETTINGS_MIGRATIONS: Migrations = {
   3: (s) => ({ ...s, themeMode: 'system' }),
   // v3 → v4: eslatmalar sozlamasi (o'chiq holda — ruxsat so'ralgandan keyin yoqiladi)
   4: (s) => ({ ...s, reminders: DEFAULT_REMINDERS }),
+  // v4 → v5: AI model tanlovi (standart — Auto Mode)
+  5: (s) => ({ ...s, aiModel: 'auto' }),
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -62,12 +66,14 @@ export const useSettingsStore = create<SettingsState>()(
       biometricLock: false,
       themeMode: 'system',
       reminders: DEFAULT_REMINDERS,
+      aiModel: 'auto',
       setName: (name) => set({ name }),
       setAiLanguage: (aiLanguage) => set({ aiLanguage }),
       setBiometricLock: (biometricLock) => set({ biometricLock }),
       setThemeMode: (themeMode) => set({ themeMode }),
       setReminders: (patch) => set((s) => ({ reminders: { ...s.reminders, ...patch } })),
+      setAiModel: (aiModel) => set({ aiModel }),
     }),
-    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 4, migrations: SETTINGS_MIGRATIONS }),
+    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 5, migrations: SETTINGS_MIGRATIONS }),
   ),
 );

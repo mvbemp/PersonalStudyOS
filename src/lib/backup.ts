@@ -20,6 +20,7 @@ import { useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
 import { useFocusStore } from '@/features/focus/store';
 import { usePlannerStore } from '@/features/planner/store';
+import { useMemoryStore } from '@/features/ai/memory';
 import { todayISO } from './dates';
 import { STORAGE_KEYS } from './storage';
 
@@ -32,6 +33,7 @@ const SECTIONS = {
   settings: useSettingsStore,
   planner: usePlannerStore,
   focus: useFocusStore,
+  memory: useMemoryStore, // AI xotirasi
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

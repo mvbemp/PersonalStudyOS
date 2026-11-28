@@ -11,7 +11,8 @@ export type ActionStatus =
   | 'bajarildi' // amal muvaffaqiyatli bajarildi
   | 'rad etildi' // foydalanuvchi tasdiqlamadi (o'chirish)
   | 'takror' // bir xil amal qayta urinildi — bloklandi
-  | 'xato'; // ilova amalni rad etdi (noto'g'ri ma'lumot, topilmadi va h.k.)
+  | 'xato' // ilova amalni rad etdi (noto'g'ri ma'lumot, topilmadi va h.k.)
+  | 'bekor qilindi'; // foydalanuvchi "Bekor qilish" ni bosdi
 
 export type ActionLogEntry = {
   id: string;

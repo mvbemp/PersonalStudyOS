@@ -9,7 +9,7 @@ import type { Transaction, TransactionInput } from './types';
 
 type FinanceState = {
   transactions: Transaction[];
-  addTransaction: (input: TransactionInput) => void;
+  addTransaction: (input: TransactionInput) => string;
   updateTransaction: (id: string, input: TransactionInput) => void;
   deleteTransaction: (id: string) => void;
   clearAll: () => void;
@@ -19,10 +19,11 @@ export const useFinanceStore = create<FinanceState>()(
   persist(
     (set) => ({
       transactions: [],
-      addTransaction: (input) =>
-        set((s) => ({
-          transactions: [...s.transactions, { ...input, id: createId(), createdAt: Date.now() }],
-        })),
+      addTransaction: (input) => {
+        const id = createId();
+        set((s) => ({ transactions: [...s.transactions, { ...input, id, createdAt: Date.now() }] }));
+        return id;
+      },
       updateTransaction: (id, input) =>
         set((s) => ({
           transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...input } : t)),

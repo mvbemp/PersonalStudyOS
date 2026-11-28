@@ -12,7 +12,7 @@ import type { Note, NoteInput, StoredFile } from './types';
 type DocumentsState = {
   notes: Note[];
   files: StoredFile[];
-  addNote: (input: NoteInput) => void;
+  addNote: (input: NoteInput) => string;
   updateNote: (id: string, input: NoteInput) => void;
   deleteNote: (id: string) => void;
   addFiles: (files: StoredFile[]) => void;
@@ -26,10 +26,11 @@ export const useDocumentsStore = create<DocumentsState>()(
       notes: [],
       files: [],
 
-      addNote: (input) =>
-        set((s) => ({
-          notes: [...s.notes, { ...input, id: createId(), createdAt: Date.now(), updatedAt: Date.now() }],
-        })),
+      addNote: (input) => {
+        const id = createId();
+        set((s) => ({ notes: [...s.notes, { ...input, id, createdAt: Date.now(), updatedAt: Date.now() }] }));
+        return id;
+      },
       updateNote: (id, input) =>
         set((s) => ({
           notes: s.notes.map((n) => (n.id === id ? { ...n, ...input, updatedAt: Date.now() } : n)),

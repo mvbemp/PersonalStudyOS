@@ -41,13 +41,16 @@ describe('Migratsiyalar', () => {
     expect(runMigrations(v1, 1, 2, CHAT_MIGRATIONS)).toEqual({ messages: v1.messages });
   });
 
-  test('chat v1 ma’lumoti haqiqiy store orqali ochilganda xabarlar yo‘qolmaydi', async () => {
+  test('chat v1 ma’lumoti haqiqiy store orqali ochilganda xabarlar yo‘qolmaydi (v3 suhbatlar)', async () => {
     await AsyncStorage.setItem(
       STORAGE_KEYS.chat,
       JSON.stringify({ version: 1, state: { messages: [{ id: 'm', role: 'user', text: 'Eski xabar', createdAt: 1 }], apiHistory: [] } }),
     );
     await useChatStore.persist.rehydrate();
-    expect(useChatStore.getState().messages.map((m) => m.text)).toEqual(['Eski xabar']);
+    const { conversations, activeId } = useChatStore.getState();
+    expect(conversations).toHaveLength(1); // v1 → v2 → v3: bitta suhbatga ko'chdi
+    expect(activeId).toBe(conversations[0].id);
+    expect(conversations[0].messages.map((m) => m.text)).toEqual(['Eski xabar']);
   });
 });
 

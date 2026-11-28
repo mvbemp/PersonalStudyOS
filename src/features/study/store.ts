@@ -18,7 +18,7 @@ export const STUDY_MIGRATIONS: Migrations = {
 
 type StudyState = {
   tasks: Task[];
-  addTask: (input: TaskInput) => void;
+  addTask: (input: TaskInput) => string; // yangi vazifaning id si
   updateTask: (id: string, input: TaskInput) => void;
   toggleTask: (id: string) => void; // bajarildi ↔ bajarilmadi
   deleteTask: (id: string) => void;
@@ -31,13 +31,13 @@ export const useStudyStore = create<StudyState>()(
     (set) => ({
       tasks: [],
 
-      addTask: (input) =>
+      addTask: (input) => {
+        const id = createId();
         set((s) => ({
-          tasks: [
-            ...s.tasks,
-            { ...input, kind: input.kind ?? 'vazifa', id: createId(), done: false, createdAt: Date.now(), completedAt: null },
-          ],
-        })),
+          tasks: [...s.tasks, { ...input, kind: input.kind ?? 'vazifa', id, done: false, createdAt: Date.now(), completedAt: null }],
+        }));
+        return id;
+      },
 
       updateTask: (id, input) =>
         set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...input, kind: input.kind ?? t.kind } : t)) })),

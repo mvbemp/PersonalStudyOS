@@ -23,7 +23,7 @@ type ScheduleState = {
   lessons: Lesson[];
   hasHydrated: boolean; // xotiradan o'qib bo'lindimi? (o'qilguncha ekranda eski ma'lumot chaqnamasligi uchun)
 
-  addLesson: (input: LessonInput) => void;
+  addLesson: (input: LessonInput) => string; // yangi darsning id si
   updateLesson: (id: string, input: LessonInput) => void;
   deleteLesson: (id: string) => void;
   clearAll: () => void;
@@ -35,8 +35,11 @@ export const useScheduleStore = create<ScheduleState>()(
       lessons: sampleLessons, // birinchi ochilishda namuna darslar
       hasHydrated: false,
 
-      addLesson: (input) =>
-        set((state) => ({ lessons: [...state.lessons, { ...input, id: createId() }] })),
+      addLesson: (input) => {
+        const id = createId();
+        set((state) => ({ lessons: [...state.lessons, { ...input, id }] }));
+        return id;
+      },
 
       updateLesson: (id, input) =>
         set((state) => ({

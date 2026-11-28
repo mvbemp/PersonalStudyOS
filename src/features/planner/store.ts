@@ -9,8 +9,8 @@ import type { PlanEvent, PlanEventInput } from './types';
 
 type PlannerState = {
   events: PlanEvent[];
-  addEvent: (input: PlanEventInput) => void;
-  addEvents: (inputs: PlanEventInput[]) => void; // AI rejasi uchun — bir yo'la
+  addEvent: (input: PlanEventInput) => string;
+  addEvents: (inputs: PlanEventInput[]) => string[]; // AI rejasi uchun — bir yo'la
   updateEvent: (id: string, input: PlanEventInput) => void;
   deleteEvent: (id: string) => void;
   clearAll: () => void;
@@ -28,8 +28,16 @@ export const usePlannerStore = create<PlannerState>()(
   persist(
     (set) => ({
       events: [],
-      addEvent: (input) => set((s) => ({ events: [...s.events, make(input)] })),
-      addEvents: (inputs) => set((s) => ({ events: [...s.events, ...inputs.map(make)] })),
+      addEvent: (input) => {
+        const e = make(input);
+        set((s) => ({ events: [...s.events, e] }));
+        return e.id;
+      },
+      addEvents: (inputs) => {
+        const created = inputs.map(make);
+        set((s) => ({ events: [...s.events, ...created] }));
+        return created.map((e) => e.id);
+      },
       updateEvent: (id, input) =>
         set((s) => ({
           events: s.events.map((e) => (e.id === id ? { ...e, ...input, source: e.source, updatedAt: Date.now() } : e)),
