@@ -1,9 +1,9 @@
 // Ro'yxat bo'sh bo'lganda ko'rsatiladigan blok.
 
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { IconName } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 
 type Props = {
   icon: IconName;
@@ -12,6 +12,8 @@ type Props = {
 };
 
 export function EmptyState({ icon, title, text }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.box}>
       <Ionicons name={icon} size={36} color={colors.textMuted} />
@@ -21,7 +23,7 @@ export function EmptyState({ icon, title, text }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -44,4 +46,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 19,
   },
-});
+}));

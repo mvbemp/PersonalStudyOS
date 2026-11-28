@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 // Matn kiritish maydoni: tepasida nom (label), pastida kiritish oynasi.
 // Barcha formalarda bir xil ko'rinish uchun shu komponentdan foydalanamiz.
 
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { type StyleProp, Text, TextInput, type TextInputProps, type TextStyle, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 
 type Props = TextInputProps & {
   label: string;
@@ -10,6 +11,8 @@ type Props = TextInputProps & {
 };
 
 export function TextField({ label, optional, style, ...inputProps }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.field}>
       {label ? (
@@ -28,21 +31,23 @@ export function TextField({ label, optional, style, ...inputProps }: Props) {
   );
 }
 
-export const fieldStyles = StyleSheet.create({
+// Maydon nomi (forma ichidagi kichik sarlavha) — rejimga mos rangda
+export function FieldLabel({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  const styles = useStyles();
+  return <Text style={[styles.label, style]}>{children}</Text>;
+}
+
+const useStyles = makeStyles((colors) => ({
+  field: {
+    flex: 1,
+    marginBottom: spacing.md,
+  },
   label: {
     color: colors.textMuted,
     fontSize: 13,
     fontWeight: '600',
     marginBottom: spacing.sm,
   },
-});
-
-const styles = StyleSheet.create({
-  field: {
-    flex: 1,
-    marginBottom: spacing.md,
-  },
-  label: fieldStyles.label,
   optional: {
     fontWeight: '400',
   },
@@ -56,4 +61,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
   },
-});
+}));

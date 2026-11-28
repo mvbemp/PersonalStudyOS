@@ -3,11 +3,11 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { TaskItem } from '@/features/study/components/TaskItem';
 import { useStudyStore } from '@/features/study/store';
 import { groupActiveTasks } from '@/features/study/utils';
@@ -16,6 +16,8 @@ import { confirmAction } from '@/lib/confirm';
 type Tab = 'faol' | 'bajarilgan';
 
 export default function StudyScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const tasks = useStudyStore((s) => s.tasks);
   const toggleTask = useStudyStore((s) => s.toggleTask);
@@ -127,7 +129,7 @@ export default function StudyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -196,4 +198,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-});
+}));

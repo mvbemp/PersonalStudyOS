@@ -7,10 +7,10 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AiAvatar } from '@/components/AiAvatar';
 import type { StudyModule } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 
 type Props = {
   item: StudyModule;
@@ -19,6 +19,8 @@ type Props = {
 const ICON_SIZE = 52;
 
 export function ModuleCard({ item }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
 
   return (
@@ -31,8 +33,8 @@ export function ModuleCard({ item }: Props) {
       {item.showAiAvatar ? (
         <AiAvatar size={ICON_SIZE} rounded={radius.md} />
       ) : (
-        <View style={[styles.iconWrap, { backgroundColor: item.color + '33' }]}>
-          <Ionicons name={item.icon} size={26} color={item.color} />
+        <View style={[styles.iconWrap, { backgroundColor: colors[item.tone] + '33' }]}>
+          <Ionicons name={item.icon} size={26} color={colors[item.tone]} />
         </View>
       )}
       <View style={styles.titleBox}>
@@ -44,7 +46,7 @@ export function ModuleCard({ item }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     flex: 1,
     alignItems: 'center',
@@ -80,4 +82,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 17,
   },
-});
+}));

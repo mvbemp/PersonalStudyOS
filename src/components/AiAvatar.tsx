@@ -5,8 +5,8 @@
 // expo-image katta rasmni kichraytirganda ham sifatini saqlaydi.
 
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
-import { colors } from '@/constants/theme';
+import { View } from 'react-native';
+import { makeStyles } from '@/theme';
 
 export const aiAvatarSource = require('../../assets/images/ai-avatar.png');
 
@@ -16,6 +16,7 @@ type Props = {
 };
 
 export function AiAvatar({ size = 48, rounded }: Props) {
+  const styles = useStyles();
   const borderRadius = rounded ?? size / 2;
 
   return (
@@ -36,11 +37,11 @@ export function AiAvatar({ size = 48, rounded }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: {
     backgroundColor: colors.violet + '33',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-});
+}));

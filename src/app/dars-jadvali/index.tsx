@@ -5,10 +5,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChipSelect } from '@/components/form/ChipSelect';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { LessonCard } from '@/features/schedule/components/LessonCard';
 import { useScheduleStore } from '@/features/schedule/store';
 import { getDayName, getLessonsForDay, WEEK_DAYS } from '@/features/schedule/utils';
@@ -17,6 +17,8 @@ import { confirmAction } from '@/lib/confirm';
 const dayOptions = WEEK_DAYS.map((d) => ({ value: d.day, label: d.short }));
 
 export default function ScheduleScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -89,14 +91,14 @@ export default function ScheduleScreen() {
         ]}
         accessibilityRole="button"
       >
-        <Ionicons name="add" size={22} color="#FFFFFF" />
+        <Ionicons name="add" size={22} color={colors.onAccent} />
         <Text style={styles.addText}>Dars qo‘shish</Text>
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -163,8 +165,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   addText: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
     fontSize: 16,
     fontWeight: '700',
   },
-});
+}));

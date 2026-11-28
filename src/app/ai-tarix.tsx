@@ -2,22 +2,24 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { IconName } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors, type Tone } from '@/theme';
 import { useActionLogStore, type ActionStatus } from '@/features/ai/actionLog';
 import { confirmAction } from '@/lib/confirm';
 import { formatRelativeDate, toISODate } from '@/lib/dates';
 
-const STATUS_STYLE: Record<ActionStatus, { icon: IconName; color: string; label: string }> = {
-  bajarildi: { icon: 'checkmark-circle', color: colors.green, label: 'Bajarildi' },
-  'rad etildi': { icon: 'hand-left', color: colors.amber, label: 'Siz rad etdingiz' },
-  takror: { icon: 'copy', color: colors.cyan, label: 'Takror — bloklandi' },
-  xato: { icon: 'alert-circle', color: colors.red, label: 'Bajarilmadi' },
+const STATUS_STYLE: Record<ActionStatus, { icon: IconName; tone: Tone; label: string }> = {
+  bajarildi: { icon: 'checkmark-circle', tone: 'green', label: 'Bajarildi' },
+  'rad etildi': { icon: 'hand-left', tone: 'amber', label: 'Siz rad etdingiz' },
+  takror: { icon: 'copy', tone: 'cyan', label: 'Takror — bloklandi' },
+  xato: { icon: 'alert-circle', tone: 'red', label: 'Bajarilmadi' },
 };
 
 export default function AiHistoryScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const entries = useActionLogStore((s) => s.entries);
   const clear = useActionLogStore((s) => s.clear);
 
@@ -55,11 +57,11 @@ export default function AiHistoryScreen() {
             const time = new Date(e.at);
             return (
               <View key={e.id} style={styles.row}>
-                <Ionicons name={st.icon} size={20} color={st.color} style={{ marginTop: 1 }} />
+                <Ionicons name={st.icon} size={20} color={colors[st.tone]} style={{ marginTop: 1 }} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.text}>{e.text}</Text>
                   <Text style={styles.meta}>
-                    <Text style={{ color: st.color }}>{st.label}</Text>
+                    <Text style={{ color: colors[st.tone] }}>{st.label}</Text>
                     {` · ${formatRelativeDate(toISODate(time))}, ${time.toTimeString().slice(0, 5)}`}
                   </Text>
                 </View>
@@ -72,7 +74,7 @@ export default function AiHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl },
   row: {
@@ -87,4 +89,4 @@ const styles = StyleSheet.create({
   },
   text: { color: colors.text, fontSize: 14, lineHeight: 20 },
   meta: { color: colors.textMuted, fontSize: 12, marginTop: 4 },
-});
+}));

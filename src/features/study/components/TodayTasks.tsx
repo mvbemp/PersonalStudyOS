@@ -5,8 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useStudyStore } from '../store';
 import { getUrgentTasks } from '../utils';
 import { TaskItem } from './TaskItem';
@@ -14,6 +14,8 @@ import { TaskItem } from './TaskItem';
 const MAX_VISIBLE = 4;
 
 export function TodayTasks() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const tasks = useStudyStore((s) => s.tasks);
   const toggleTask = useStudyStore((s) => s.toggleTask);
@@ -64,7 +66,7 @@ export function TodayTasks() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   section: { marginBottom: spacing.lg },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -85,4 +87,4 @@ const styles = StyleSheet.create({
   emptyText: { flex: 1, color: colors.textMuted, fontSize: 14 },
   addText: { color: colors.blue, fontSize: 14, fontWeight: '600' },
   more: { color: colors.textMuted, fontSize: 13, paddingVertical: spacing.sm },
-});
+}));

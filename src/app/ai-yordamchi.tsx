@@ -14,7 +14,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -22,7 +21,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { pickImage, type ChatImage } from '@/features/ai/imageService';
 import { DEFAULT_IMAGE_PROMPT, useChatStore, type ChatMessage } from '@/features/ai/store';
 import { confirmAction } from '@/lib/confirm';
@@ -36,6 +35,8 @@ const SUGGESTIONS = [
 ];
 
 export default function AiAssistantScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const messages = useChatStore((s) => s.messages);
@@ -217,7 +218,7 @@ export default function AiAssistantScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Rasmni olib tashlash"
                 >
-                  <Ionicons name="close" size={14} color="#FFFFFF" />
+                  <Ionicons name="close" size={14} color={colors.onAccent} />
                 </Pressable>
               </View>
             )
@@ -256,7 +257,7 @@ export default function AiAssistantScreen() {
           accessibilityRole="button"
           accessibilityLabel="Yuborish"
         >
-          <Ionicons name="arrow-up" size={22} color="#FFFFFF" />
+          <Ionicons name="arrow-up" size={22} color={colors.onAccent} />
         </Pressable>
       </View>
 
@@ -265,7 +266,7 @@ export default function AiAssistantScreen() {
         <Pressable style={styles.viewer} onPress={() => setViewer(null)} accessibilityLabel="Yopish">
           {viewer && <Image source={{ uri: viewer.uri }} style={styles.viewerImage} contentFit="contain" />}
           <View style={[styles.viewerClose, { top: insets.top + spacing.md }]}>
-            <Ionicons name="close" size={26} color="#FFFFFF" />
+            <Ionicons name="close" size={26} color={colors.onAccent} />
           </View>
         </Pressable>
       </Modal>
@@ -276,6 +277,8 @@ export default function AiAssistantScreen() {
 const BUBBLE_IMAGE_WIDTH = 230;
 
 function MessageBubble({ message, onOpenImage }: { message: ChatMessage; onOpenImage: (img: ChatImage) => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   if (message.role === 'user') {
     const image = message.image;
     // Rasm izohsiz yuborilgan bo'lsa, standart topshiriq matnini ko'rsatmaymiz
@@ -324,7 +327,7 @@ function MessageBubble({ message, onOpenImage }: { message: ChatMessage; onOpenI
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   setup: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
   setupTitle: { color: colors.text, fontSize: 22, fontWeight: '800', textAlign: 'center' },
@@ -355,7 +358,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 6,
   },
   errorBubble: { borderColor: colors.red + '55', backgroundColor: colors.red + '14' },
-  userText: { color: '#FFFFFF', fontSize: 15, lineHeight: 21 },
+  userText: { color: colors.onAccent, fontSize: 15, lineHeight: 21 },
   aiText: { color: colors.text, fontSize: 15, lineHeight: 22 },
   typing: { color: colors.textMuted, fontSize: 14, fontStyle: 'italic' },
   action: {
@@ -406,7 +409,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.95)', alignItems: 'center', justifyContent: 'center' },
+  viewer: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },
   viewerImage: { width: '100%', height: '85%' },
   viewerClose: { position: 'absolute', right: spacing.md },
   inputBar: {
@@ -441,4 +444,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

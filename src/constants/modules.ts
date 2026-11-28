@@ -5,7 +5,7 @@
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 import type { Href } from 'expo-router';
-import { colors } from './theme';
+import type { Tone } from '@/theme/palette';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -13,7 +13,7 @@ export type StudyModule = {
   key: string;
   title: string;
   icon: IconName;
-  color: string;
+  tone: Tone;
   href: Href;
   showAiAvatar?: boolean; // true bo'lsa, ikonka o'rniga AI avatari ko'rsatiladi
 };
@@ -23,7 +23,7 @@ export const modules: StudyModule[] = [
     key: 'ai',
     title: 'AI yordamchi',
     icon: 'sparkles',
-    color: colors.violet,
+    tone: 'violet',
     href: '/ai-yordamchi',
     showAiAvatar: true,
   },
@@ -31,35 +31,35 @@ export const modules: StudyModule[] = [
     key: 'study',
     title: 'Mening o‘qishim',
     icon: 'school',
-    color: colors.blue,
+    tone: 'blue',
     href: '/mening-oqishim',
   },
   {
     key: 'schedule',
     title: 'Dars jadvali',
     icon: 'calendar',
-    color: colors.cyan,
+    tone: 'cyan',
     href: '/dars-jadvali',
   },
   {
     key: 'docs',
     title: 'Hujjatlar',
     icon: 'document-text',
-    color: colors.amber,
+    tone: 'amber',
     href: '/hujjatlar',
   },
   {
     key: 'finance',
     title: 'Mening moliyam',
     icon: 'wallet',
-    color: colors.green,
+    tone: 'green',
     href: '/moliya',
   },
   {
     key: 'settings',
     title: 'Sozlamalar',
     icon: 'settings',
-    color: colors.pink,
+    tone: 'pink',
     href: '/sozlamalar',
   },
 ];

@@ -10,10 +10,10 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useActionLogStore } from '@/features/ai/actionLog';
 import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
@@ -49,6 +49,8 @@ function useAllHydrated(): boolean {
 }
 
 export function AppLock({ children }: { children: ReactNode }) {
+  const styles = useStyles();
+  const colors = useColors();
   const hydrated = useAllHydrated();
   const enabled = useSettingsStore((s) => s.biometricLock);
   const [unlocked, setUnlocked] = useState(false);
@@ -125,11 +127,11 @@ export function AppLock({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.background },
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.background, zIndex: 100 },
   center: { alignItems: 'center', justifyContent: 'center' },
   lock: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
   title: { color: colors.text, fontSize: 22, fontWeight: '800', marginTop: spacing.sm },
   text: { color: colors.textMuted, fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: spacing.lg },
-});
+}));

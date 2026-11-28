@@ -1,8 +1,8 @@
 // Bir nechta variantdan bittasini tanlash (tugmachalar ko'rinishida).
 // Masalan: hafta kuni yoki dars turi.
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, spacing } from '@/theme';
 
 type Option<T> = {
   value: T;
@@ -22,6 +22,7 @@ export function ChipSelect<T extends string | number>({
   onChange,
   equalWidth,
 }: Props<T>) {
+  const styles = useStyles();
   return (
     <View style={[styles.row, !equalWidth && styles.wrap]}>
       {options.map((option) => {
@@ -42,7 +43,7 @@ export function ChipSelect<T extends string | number>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -73,6 +74,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelSelected: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
   },
-});
+}));

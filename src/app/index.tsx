@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModuleCard } from '@/components/ModuleCard';
 import { TodaySchedule } from '@/features/schedule/components/TodaySchedule';
@@ -11,10 +11,12 @@ import { useSettingsStore } from '@/features/settings/store';
 import { TodayTasks } from '@/features/study/components/TodayTasks';
 import { formatUzbekDate, getGreeting } from '@/lib/dates';
 import { modules } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useNow } from '@/hooks/useNow';
 
 export default function HomeScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const now = useNow(); // vaqt o'z-o'zidan yangilanib turadi
   const router = useRouter(); // ekranlar orasida o'tish uchun
   const name = useSettingsStore((s) => s.name.trim());
@@ -91,7 +93,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   safe: {
     flex: 1,
     backgroundColor: colors.background,
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   heroLabel: {
-    color: 'rgba(255,255,255,0.75)',
+    color: colors.onAccentMuted,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1,
@@ -140,13 +142,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   heroTitle: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
     fontSize: 22,
     fontWeight: '800',
     marginBottom: spacing.sm,
   },
   heroText: {
-    color: 'rgba(255,255,255,0.85)',
+    color: colors.onAccentMuted,
     fontSize: 14,
     lineHeight: 20,
     marginBottom: spacing.md,
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.onAccent,
     borderRadius: 999,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
@@ -177,4 +179,4 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.md,
   },
-});
+}));

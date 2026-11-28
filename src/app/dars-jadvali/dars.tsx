@@ -15,14 +15,13 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
-import { fieldStyles, TextField } from '@/components/form/TextField';
+import { FieldLabel, TextField } from '@/components/form/TextField';
 import { TimeField } from '@/components/form/TimeField';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useLesson, useScheduleStore } from '@/features/schedule/store';
 import { LESSON_TYPES, type LessonInput } from '@/features/schedule/types';
 import { validateLesson, WEEK_DAYS } from '@/features/schedule/utils';
@@ -32,6 +31,8 @@ const dayOptions = WEEK_DAYS.map((d) => ({ value: d.day, label: d.short }));
 const typeOptions = LESSON_TYPES.map((t) => ({ value: t, label: t }));
 
 export default function LessonFormScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; day?: string }>();
 
@@ -119,7 +120,7 @@ export default function LessonFormScreen() {
           returnKeyType="next"
         />
 
-        <Text style={fieldStyles.label}>Hafta kuni</Text>
+        <FieldLabel>Hafta kuni</FieldLabel>
         <View style={styles.block}>
           <ChipSelect
             options={dayOptions}
@@ -134,7 +135,7 @@ export default function LessonFormScreen() {
           <TimeField label="Tugashi" value={form.end} onChange={(v) => update('end', v)} />
         </View>
 
-        <Text style={fieldStyles.label}>Dars turi</Text>
+        <FieldLabel>Dars turi</FieldLabel>
         <View style={styles.block}>
           <ChipSelect options={typeOptions} value={form.type} onChange={(v) => update('type', v)} />
         </View>
@@ -184,7 +185,7 @@ export default function LessonFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   saveText: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -253,4 +254,4 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-});
+}));

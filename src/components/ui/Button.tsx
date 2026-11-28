@@ -4,10 +4,10 @@
 //   <FloatingButton title="Qo'shish" onPress={...} />        — ekran pastida suzib turuvchi
 
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, Text, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors, type Colors } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -21,14 +21,21 @@ type Props = {
   style?: ViewStyle;
 };
 
-const variantStyles: Record<Variant, { bg: string; border: string; text: string }> = {
-  primary: { bg: colors.blue, border: colors.blue, text: '#FFFFFF' },
-  secondary: { bg: colors.surface, border: colors.border, text: colors.text },
-  danger: { bg: 'transparent', border: colors.red + '55', text: colors.red },
-};
+function variantColors(variant: Variant, colors: Colors) {
+  switch (variant) {
+    case 'primary':
+      return { bg: colors.blue, border: colors.blue, text: colors.onAccent };
+    case 'secondary':
+      return { bg: colors.surface, border: colors.border, text: colors.text };
+    case 'danger':
+      return { bg: 'transparent', border: colors.red + '55', text: colors.red };
+  }
+}
 
 export function Button({ title, onPress, variant = 'primary', icon, loading, disabled, style }: Props) {
-  const v = variantStyles[variant];
+  const styles = useStyles();
+  const colors = useColors();
+  const v = variantColors(variant, colors);
   const inactive = disabled || loading;
 
   return (
@@ -58,6 +65,8 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
 }
 
 export function FloatingButton({ title, onPress, icon = 'add' }: { title: string; onPress: () => void; icon?: IconName }) {
+  const styles = useStyles();
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   return (
     <Pressable
@@ -70,8 +79,8 @@ export function FloatingButton({ title, onPress, icon = 'add' }: { title: string
         pressed && { opacity: 0.85 },
       ]}
     >
-      <Ionicons name={icon} size={22} color="#FFFFFF" />
-      <Text style={[styles.text, { color: '#FFFFFF' }]}>{title}</Text>
+      <Ionicons name={icon} size={22} color={colors.onAccent} />
+      <Text style={[styles.text, styles.floatingText]}>{title}</Text>
     </Pressable>
   );
 }
@@ -79,7 +88,7 @@ export function FloatingButton({ title, onPress, icon = 'add' }: { title: string
 // Ro'yxat ostida suzuvchi tugma uchun qoldiriladigan bo'sh joy
 export const FLOATING_BUTTON_SPACE = 120;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -98,8 +107,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blue,
     borderColor: colors.blue,
   },
+  floatingText: { color: colors.onAccent },
   text: {
     fontSize: 16,
     fontWeight: '700',
   },
-});
+}));

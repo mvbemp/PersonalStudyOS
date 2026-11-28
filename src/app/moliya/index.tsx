@@ -4,10 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { TransactionItem } from '@/features/finance/components/TransactionItem';
 import { useFinanceStore } from '@/features/finance/store';
 import {
@@ -22,6 +22,8 @@ import { formatMonthYear, formatRelativeDate } from '@/lib/dates';
 import { formatMoney, formatNumber } from '@/lib/money';
 
 export default function FinanceScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const transactions = useFinanceStore((s) => s.transactions);
 
@@ -106,14 +108,14 @@ export default function FinanceScreen() {
               return (
                 <View key={category.key} style={styles.catRow}>
                   <View style={styles.catHeader}>
-                    <Ionicons name={category.icon} size={15} color={category.color} />
+                    <Ionicons name={category.icon} size={15} color={colors[category.tone]} />
                     <Text style={styles.catLabel}>{category.label}</Text>
                     <Text style={styles.catValue}>
                       {formatNumber(total)} · {Math.round(share * 100)}%
                     </Text>
                   </View>
                   <View style={styles.track}>
-                    <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: category.color }]} />
+                    <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: colors[category.tone] }]} />
                   </View>
                 </View>
               );
@@ -145,7 +147,7 @@ export default function FinanceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md },
   balance: {
@@ -153,8 +155,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },
-  balanceLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 14, fontWeight: '600' },
-  balanceValue: { color: '#FFFFFF', fontSize: 32, fontWeight: '800', marginTop: 4, marginBottom: spacing.md },
+  balanceLabel: { color: colors.onAccentMuted, fontSize: 14, fontWeight: '600' },
+  balanceValue: { color: colors.onAccent, fontSize: 32, fontWeight: '800', marginTop: 4, marginBottom: spacing.md },
   quickRow: { flexDirection: 'row', gap: spacing.sm },
   quick: {
     flex: 1,
@@ -162,11 +164,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(10,15,30,0.35)',
+    backgroundColor: colors.glass,
     borderRadius: radius.md,
     paddingVertical: 10,
   },
-  quickText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  quickText: { color: colors.onAccent, fontSize: 14, fontWeight: '700' },
   monthRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -209,4 +211,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 4,
   },
-});
+}));

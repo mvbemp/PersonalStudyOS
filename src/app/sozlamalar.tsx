@@ -4,12 +4,12 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
-import { fieldStyles, TextField } from '@/components/form/TextField';
+import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import type { IconName } from '@/constants/modules';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
 import { useFinanceStore } from '@/features/finance/store';
@@ -31,6 +31,8 @@ import { confirmAction } from '@/lib/confirm';
 import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
 
 export default function SettingsScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const name = useSettingsStore((s) => s.name);
   const setName = useSettingsStore((s) => s.setName);
@@ -258,7 +260,7 @@ export default function SettingsScreen() {
             <Text style={styles.linkText}>AI amallari tarixi</Text>
           </Pressable>
 
-          <Text style={[fieldStyles.label, { marginTop: spacing.md }]}>AI javob tili</Text>
+          <FieldLabel style={{ marginTop: spacing.md }}>AI javob tili</FieldLabel>
           <ChipSelect options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} equalWidth />
         </View>
 
@@ -328,7 +330,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   section: {
@@ -361,4 +363,4 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, color: colors.text, fontSize: 15 },
   aboutRow: { flexDirection: 'row', alignItems: 'center' },
   muted: { color: colors.textMuted, fontSize: 14 },
-});
+}));

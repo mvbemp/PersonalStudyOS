@@ -6,8 +6,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useScheduleStore } from '../store';
 import type { Lesson } from '../types';
 import { formatDuration, getLessonStatus, getLessonsForDay, toMinutes } from '../utils';
@@ -17,6 +17,8 @@ type Props = {
 };
 
 export function TodaySchedule({ now }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const lessons = useScheduleStore((s) => s.lessons);
   const hasHydrated = useScheduleStore((s) => s.hasHydrated);
   const today = now.getDay();
@@ -91,6 +93,8 @@ type RowProps = {
 };
 
 function LessonRow({ lesson, nowMinutes, isNext, isLast }: RowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const status = getLessonStatus(lesson, nowMinutes);
   const isNow = status === 'hozir';
   const isDone = status === 'tugadi';
@@ -164,7 +168,7 @@ function LessonRow({ lesson, nowMinutes, isNext, isLast }: RowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   section: {
     marginBottom: spacing.lg,
   },
@@ -280,7 +284,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   statusText: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -338,4 +342,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.md,
   },
-});
+}));

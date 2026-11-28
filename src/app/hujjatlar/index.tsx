@@ -4,11 +4,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import {
   fileIcon,
   filesSupported,
@@ -30,6 +30,8 @@ function showMessage(title: string, message: string) {
 }
 
 export default function DocumentsScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const notes = useDocumentsStore((s) => s.notes);
   const files = useDocumentsStore((s) => s.files);
@@ -212,7 +214,7 @@ export default function DocumentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md },
   search: {
@@ -258,4 +260,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   noticeText: { color: colors.amber, fontSize: 13, flex: 1 },
-});
+}));

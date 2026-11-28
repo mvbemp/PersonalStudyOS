@@ -1,8 +1,8 @@
 // Bitta daromad/xarajat qatori.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { formatNumber } from '@/lib/money';
 import { getCategory, type Transaction } from '../types';
 
@@ -12,6 +12,8 @@ type Props = {
 };
 
 export function TransactionItem({ transaction: t, onPress }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const category = getCategory(t.category);
   const isIncome = t.type === 'daromad';
 
@@ -22,8 +24,8 @@ export function TransactionItem({ transaction: t, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={`${category.label}, ${formatNumber(t.amount)} so‘m. Tahrirlash`}
     >
-      <View style={[styles.icon, { backgroundColor: category.color + '26' }]}>
-        <Ionicons name={category.icon} size={20} color={category.color} />
+      <View style={[styles.icon, { backgroundColor: colors[category.tone] + '26' }]}>
+        <Ionicons name={category.icon} size={20} color={colors[category.tone]} />
       </View>
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={1}>
@@ -43,7 +45,7 @@ export function TransactionItem({ transaction: t, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
   },
-});
+}));

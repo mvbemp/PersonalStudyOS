@@ -2,8 +2,8 @@
 // Bosilganda — tahrirlash ekrani ochiladi.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import type { Lesson } from '../types';
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
 };
 
 export function LessonCard({ lesson, onPress }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   // Xona va o'qituvchi ixtiyoriy — borini " · " bilan birlashtiramiz
   const meta = [lesson.room, lesson.teacher].filter(Boolean).join(' · ');
 
@@ -48,7 +50,7 @@ export function LessonCard({ lesson, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -105,4 +107,4 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
-});
+}));

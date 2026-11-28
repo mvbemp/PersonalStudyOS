@@ -5,11 +5,11 @@
 // value — "2026-11-28" ko'rinishida yoki null (sana tanlanmagan)
 
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing } from '@/constants/theme';
+import { Text, View } from 'react-native';
+import { makeStyles, spacing } from '@/theme';
 import { displayToISO, isoToDisplay } from '@/lib/dates';
 import { ChipSelect } from './ChipSelect';
-import { fieldStyles, TextField } from './TextField';
+import { FieldLabel, TextField } from './TextField';
 
 export type QuickDate = { label: string; value: string | null };
 
@@ -30,6 +30,7 @@ function maskDateInput(text: string): string {
 const NONE = '__none__'; // ChipSelect null qabul qilmaydi, shuning uchun maxsus belgi
 
 export function DateField({ label, value, onChange, quickOptions }: Props) {
+  const styles = useStyles();
   const [text, setText] = useState(value ? isoToDisplay(value) : '');
 
   // Tashqaridan (tezkor tugma orqali) o'zgarsa — matnni ham yangilaymiz.
@@ -56,7 +57,7 @@ export function DateField({ label, value, onChange, quickOptions }: Props) {
 
   return (
     <View style={styles.field}>
-      <Text style={fieldStyles.label}>{label}</Text>
+      <FieldLabel>{label}</FieldLabel>
       <ChipSelect
         options={chips}
         value={matched ? (matched.value ?? NONE) : ''}
@@ -76,7 +77,7 @@ export function DateField({ label, value, onChange, quickOptions }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   field: {
     marginBottom: spacing.sm,
   },
@@ -86,4 +87,4 @@ const styles = StyleSheet.create({
     marginTop: -spacing.sm,
     marginBottom: spacing.sm,
   },
-});
+}));

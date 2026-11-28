@@ -2,15 +2,25 @@
 // Bu yerda barcha ekranlar uchun umumiy sozlamalar: qorong'i fon, sarlavha uslubi.
 // AppLock — biometrik qulf yoqilgan bo'lsa, ilova mazmunini Face ID ortiga yashiradi.
 
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppLock } from '@/components/AppLock';
-import { colors } from '@/constants/theme';
+import { useColors, useScheme } from '@/theme';
 
 export default function RootLayout() {
+  const colors = useColors();
+  const scheme = useScheme();
+
+  // Navigatsiya (sarlavha, orqa fon) ham tanlangan rejim ranglarida bo'lsin
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.text, border: colors.border, primary: colors.blue },
+  };
+
   return (
-    <>
-      <StatusBar style="light" />
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <AppLock>
         <Stack
           screenOptions={{
@@ -41,6 +51,6 @@ export default function RootLayout() {
           <Stack.Screen name="sozlamalar" options={{ title: 'Sozlamalar' }} />
         </Stack>
       </AppLock>
-    </>
+    </ThemeProvider>
   );
 }

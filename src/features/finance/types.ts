@@ -1,7 +1,7 @@
 // MENING MOLIYAM — ma'lumot turlari va kategoriyalar.
 
 import type { IconName } from '@/constants/modules';
-import { colors } from '@/constants/theme';
+import type { Tone } from '@/theme/palette';
 
 export type TransactionType = 'daromad' | 'xarajat';
 
@@ -21,25 +21,25 @@ export type Category = {
   key: string;
   label: string;
   icon: IconName;
-  color: string;
+  tone: Tone; // rang ohangi — haqiqiy rang rejimga qarab olinadi
 };
 
 export const EXPENSE_CATEGORIES: Category[] = [
-  { key: 'ovqat', label: 'Ovqat', icon: 'fast-food-outline', color: colors.amber },
-  { key: 'transport', label: 'Transport', icon: 'bus-outline', color: colors.cyan },
-  { key: 'oqish', label: 'O‘qish', icon: 'book-outline', color: colors.blue },
-  { key: 'ijara', label: 'Ijara', icon: 'home-outline', color: colors.violet },
-  { key: 'aloqa', label: 'Aloqa', icon: 'phone-portrait-outline', color: colors.green },
-  { key: 'kiyim', label: 'Kiyim', icon: 'shirt-outline', color: colors.pink },
-  { key: 'dam', label: 'Dam olish', icon: 'game-controller-outline', color: '#A3E635' },
-  { key: 'boshqa', label: 'Boshqa', icon: 'ellipsis-horizontal-circle-outline', color: colors.textMuted },
+  { key: 'ovqat', label: 'Ovqat', icon: 'fast-food-outline', tone: 'amber' },
+  { key: 'transport', label: 'Transport', icon: 'bus-outline', tone: 'cyan' },
+  { key: 'oqish', label: 'O‘qish', icon: 'book-outline', tone: 'blue' },
+  { key: 'ijara', label: 'Ijara', icon: 'home-outline', tone: 'violet' },
+  { key: 'aloqa', label: 'Aloqa', icon: 'phone-portrait-outline', tone: 'green' },
+  { key: 'kiyim', label: 'Kiyim', icon: 'shirt-outline', tone: 'pink' },
+  { key: 'dam', label: 'Dam olish', icon: 'game-controller-outline', tone: 'lime' },
+  { key: 'boshqa', label: 'Boshqa', icon: 'ellipsis-horizontal-circle-outline', tone: 'textMuted' },
 ];
 
 export const INCOME_CATEGORIES: Category[] = [
-  { key: 'stipendiya', label: 'Stipendiya', icon: 'school-outline', color: colors.blue },
-  { key: 'ish', label: 'Ish haqi', icon: 'briefcase-outline', color: colors.green },
-  { key: 'oila', label: 'Oiladan', icon: 'heart-outline', color: colors.pink },
-  { key: 'boshqa_d', label: 'Boshqa', icon: 'ellipsis-horizontal-circle-outline', color: colors.textMuted },
+  { key: 'stipendiya', label: 'Stipendiya', icon: 'school-outline', tone: 'blue' },
+  { key: 'ish', label: 'Ish haqi', icon: 'briefcase-outline', tone: 'green' },
+  { key: 'oila', label: 'Oiladan', icon: 'heart-outline', tone: 'pink' },
+  { key: 'boshqa_d', label: 'Boshqa', icon: 'ellipsis-horizontal-circle-outline', tone: 'textMuted' },
 ];
 
 const ALL = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];

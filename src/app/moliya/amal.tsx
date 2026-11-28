@@ -5,12 +5,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
-import { fieldStyles, TextField } from '@/components/form/TextField';
+import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useFinanceStore, useTransaction } from '@/features/finance/store';
 import { categoriesFor, type TransactionInput, type TransactionType } from '@/features/finance/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
@@ -18,6 +18,8 @@ import { confirmAction } from '@/lib/confirm';
 import { formatAmountInput, formatNumber, parseAmountInput } from '@/lib/money';
 
 export default function TransactionFormScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; type?: string }>();
   const existing = useTransaction(params.id);
@@ -101,7 +103,7 @@ export default function TransactionFormScreen() {
         </View>
 
         {/* Summa — katta shriftda */}
-        <Text style={fieldStyles.label}>Summa</Text>
+        <FieldLabel>Summa</FieldLabel>
         <View style={[styles.amountBox, { borderColor: accent + '66' }]}>
           <TextField
             label=""
@@ -118,7 +120,7 @@ export default function TransactionFormScreen() {
           <Text style={styles.currency}>so‘m</Text>
         </View>
 
-        <Text style={fieldStyles.label}>Kategoriya</Text>
+        <FieldLabel>Kategoriya</FieldLabel>
         <View style={styles.categories}>
           {categories.map((c) => {
             const selected = c.key === category;
@@ -126,11 +128,11 @@ export default function TransactionFormScreen() {
               <Pressable
                 key={c.key}
                 onPress={() => setCategory(c.key)}
-                style={[styles.category, selected && { borderColor: c.color, backgroundColor: c.color + '1F' }]}
+                style={[styles.category, selected && { borderColor: colors[c.tone], backgroundColor: colors[c.tone] + '1F' }]}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
               >
-                <Ionicons name={c.icon} size={22} color={c.color} />
+                <Ionicons name={c.icon} size={22} color={colors[c.tone]} />
                 <Text style={[styles.categoryText, selected && { color: colors.text }]} numberOfLines={1}>
                   {c.label}
                 </Text>
@@ -179,7 +181,7 @@ export default function TransactionFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.textMuted, fontSize: 15 },
@@ -231,4 +233,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   errorText: { flex: 1, color: colors.red, fontSize: 14 },
-});
+}));

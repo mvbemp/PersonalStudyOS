@@ -2,15 +2,15 @@
 // Doirachani bosish — bajarildi/bajarilmadi, qatorni bosish — tahrirlash.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
+import { Pressable, Text, View } from 'react-native';
+import { makeStyles, radius, spacing, useColors, type Tone } from '@/theme';
 import { daysBetween, formatRelativeDate, todayISO } from '@/lib/dates';
 import type { Priority, Task } from '../types';
 
-const priorityColor: Record<Priority, string> = {
-  yuqori: colors.red,
-  orta: colors.amber,
-  past: colors.textMuted,
+const priorityTone: Record<Priority, Tone> = {
+  yuqori: 'red',
+  orta: 'amber',
+  past: 'textMuted',
 };
 
 type Props = {
@@ -21,6 +21,8 @@ type Props = {
 };
 
 export function TaskItem({ task, onToggle, onPress, compact }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const overdue = !task.done && task.dueDate !== null && daysBetween(todayISO(), task.dueDate) < 0;
   const meta = [task.subject, task.dueDate ? formatRelativeDate(task.dueDate) : null]
     .filter(Boolean)
@@ -41,7 +43,7 @@ export function TaskItem({ task, onToggle, onPress, compact }: Props) {
         accessibilityLabel={task.done ? 'Bajarilmagan deb belgilash' : 'Bajarildi deb belgilash'}
         style={[styles.check, task.done && styles.checkDone]}
       >
-        {task.done && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+        {task.done && <Ionicons name="checkmark" size={16} color={colors.onAccent} />}
       </Pressable>
 
       <View style={styles.info}>
@@ -55,12 +57,12 @@ export function TaskItem({ task, onToggle, onPress, compact }: Props) {
         ) : null}
       </View>
 
-      {!task.done && <View style={[styles.priority, { backgroundColor: priorityColor[task.priority] }]} />}
+      {!task.done && <View style={[styles.priority, { backgroundColor: colors[priorityTone[task.priority]] }]} />}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -110,4 +112,4 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
   },
-});
+}));

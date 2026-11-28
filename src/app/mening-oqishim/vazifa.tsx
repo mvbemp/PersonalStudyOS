@@ -5,12 +5,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
-import { fieldStyles, TextField } from '@/components/form/TextField';
+import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
-import { colors, radius, spacing } from '@/constants/theme';
+import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore, useTask } from '@/features/study/store';
 import { PRIORITIES, type TaskInput } from '@/features/study/types';
@@ -18,6 +18,8 @@ import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 
 export default function TaskFormScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useTask(id);
@@ -123,7 +125,7 @@ export default function TaskFormScreen() {
           ]}
         />
 
-        <Text style={fieldStyles.label}>Muhimlik darajasi</Text>
+        <FieldLabel>Muhimlik darajasi</FieldLabel>
         <View style={styles.block}>
           <ChipSelect options={PRIORITIES} value={form.priority} onChange={(v) => update('priority', v)} equalWidth />
         </View>
@@ -173,7 +175,7 @@ export default function TaskFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.textMuted, fontSize: 15 },
@@ -191,4 +193,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   errorText: { flex: 1, color: colors.red, fontSize: 14 },
-});
+}));
