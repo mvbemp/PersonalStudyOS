@@ -19,6 +19,8 @@ export const STORAGE_KEYS = {
   chat: 'pso.chat',
   settings: 'pso.settings',
   aiLog: 'pso.ai-log',
+  planner: 'pso.planner',
+  focus: 'pso.focus',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

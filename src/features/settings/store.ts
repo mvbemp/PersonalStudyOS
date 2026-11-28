@@ -9,6 +9,16 @@ import { STORAGE_KEYS } from '@/lib/storage';
 export type AiLanguage = 'uz' | 'ru' | 'en';
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+export type ReminderSettings = {
+  enabled: boolean; // umumiy kalit (ruxsat berilgandagina true bo'ladi)
+  lessonMinutes: number; // darsdan necha daqiqa oldin: 0 (o'chiq), 5, 15, 30, 60
+  tasks: boolean; // vazifa muddati: bir kun oldin va o'sha kuni
+  exams: boolean; // imtihondan 3 kun va 1 kun oldin
+  time: string; // vazifa/imtihon eslatmalari vaqti, "09:00"
+};
+
+export const DEFAULT_REMINDERS: ReminderSettings = { enabled: false, lessonMinutes: 15, tasks: true, exams: true, time: '09:00' };
+
 export const THEME_MODES: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'Avtomatik' },
   { value: 'light', label: 'Yorug‘' },
@@ -26,10 +36,12 @@ type SettingsState = {
   aiLanguage: AiLanguage; // AI qaysi tilda javob beradi (standart — o'zbekcha)
   biometricLock: boolean; // Face ID / barmoq izi bilan qulflash (v2 da qo'shilgan)
   themeMode: ThemeMode; // ko'rinish: tizim bo'yicha / yorug' / qorong'i (v3 da qo'shilgan)
+  reminders: ReminderSettings; // eslatmalar (v4 da qo'shilgan)
   setName: (name: string) => void;
   setAiLanguage: (lang: AiLanguage) => void;
   setBiometricLock: (enabled: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
+  setReminders: (patch: Partial<ReminderSettings>) => void;
 };
 
 // Sozlamalar migratsiyalari
@@ -38,6 +50,8 @@ export const SETTINGS_MIGRATIONS: Migrations = {
   2: (s) => ({ ...s, biometricLock: false }),
   // v2 → v3: ko'rinish rejimi qo'shildi (standart — telefon sozlamasiga mos)
   3: (s) => ({ ...s, themeMode: 'system' }),
+  // v3 → v4: eslatmalar sozlamasi (o'chiq holda — ruxsat so'ralgandan keyin yoqiladi)
+  4: (s) => ({ ...s, reminders: DEFAULT_REMINDERS }),
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -47,11 +61,13 @@ export const useSettingsStore = create<SettingsState>()(
       aiLanguage: 'uz',
       biometricLock: false,
       themeMode: 'system',
+      reminders: DEFAULT_REMINDERS,
       setName: (name) => set({ name }),
       setAiLanguage: (aiLanguage) => set({ aiLanguage }),
       setBiometricLock: (biometricLock) => set({ biometricLock }),
       setThemeMode: (themeMode) => set({ themeMode }),
+      setReminders: (patch) => set((s) => ({ reminders: { ...s.reminders, ...patch } })),
     }),
-    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 3, migrations: SETTINGS_MIGRATIONS }),
+    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 4, migrations: SETTINGS_MIGRATIONS }),
   ),
 );
