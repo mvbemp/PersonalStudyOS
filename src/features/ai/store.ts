@@ -9,7 +9,8 @@ import { useStudyStore } from '@/features/study/store';
 import { sortTasks } from '@/features/study/utils';
 import { createId } from '@/lib/id';
 import { getApiKey } from '@/lib/secureKey';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions, type Migrations } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 import { deleteAllChatImages, type ChatImage } from './imageService';
 import { askGemini, buildDailyContext, type HistoryItem } from './service';
 
@@ -25,6 +26,12 @@ export type ChatMessage = {
 
 // Rasm izohsiz yuborilsa, AI'ga shu topshiriq beriladi
 export const DEFAULT_IMAGE_PROMPT = 'Rasmdagi masala va savollarni tahlil qilib, yechib ber.';
+
+// Chat ma'lumotlari migratsiyalari
+export const CHAT_MIGRATIONS: Migrations = {
+  // v1 → v2: Claude'dan Gemini'ga o'tishda ortiqcha "apiHistory" maydoni olib tashlandi
+  2: (s) => ({ messages: Array.isArray(s.messages) ? s.messages : [] }),
+};
 
 type ChatState = {
   messages: ChatMessage[];
@@ -107,17 +114,12 @@ export const useChatStore = create<ChatState>()(
         set({ messages: [], pending: false });
       },
     }),
-    {
+    persistOptions<ChatState, { messages: ChatMessage[] }>({
       name: STORAGE_KEYS.chat,
-      storage: appStorage,
       version: 2,
-      // Eski (Claude) versiyadagi ortiqcha maydonlarni tashlab yuboramiz
-      migrate: (persisted) => {
-        const old = persisted as { messages?: ChatMessage[] } | undefined;
-        return { messages: old?.messages ?? [] } as ChatState;
-      },
+      migrations: CHAT_MIGRATIONS,
       // "pending" saqlanmaydi: ilova yopilib qolsa, qayta ochilganda "kutilmoqda" bo'lib turmasin
       partialize: (s) => ({ messages: s.messages }),
-    },
+    }),
   ),
 );

@@ -3,7 +3,8 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 
 export type AiLanguage = 'uz' | 'ru' | 'en';
 
@@ -28,6 +29,6 @@ export const useSettingsStore = create<SettingsState>()(
       setName: (name) => set({ name }),
       setAiLanguage: (aiLanguage) => set({ aiLanguage }),
     }),
-    { name: STORAGE_KEYS.settings, storage: appStorage, version: 1 },
+    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 1 }),
   ),
 );

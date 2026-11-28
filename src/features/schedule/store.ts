@@ -14,7 +14,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 import { sampleLessons } from './sampleData';
 import type { Lesson, LessonInput } from './types';
 
@@ -47,16 +48,13 @@ export const useScheduleStore = create<ScheduleState>()(
 
       clearAll: () => set({ lessons: [] }),
     }),
-    {
+    persistOptions<ScheduleState, { lessons: Lesson[] }>({
       name: STORAGE_KEYS.schedule,
-      storage: appStorage,
       version: 1,
       // Faqat darslarni saqlaymiz (hasHydrated — vaqtinchalik belgi, saqlanmaydi)
       partialize: (state) => ({ lessons: state.lessons }),
-      onRehydrateStorage: () => () => {
-        useScheduleStore.setState({ hasHydrated: true });
-      },
-    },
+      onHydrated: () => useScheduleStore.setState({ hasHydrated: true }),
+    }),
   ),
 );
 

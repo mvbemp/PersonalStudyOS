@@ -3,7 +3,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 import type { Transaction, TransactionInput } from './types';
 
 type FinanceState = {
@@ -30,7 +31,7 @@ export const useFinanceStore = create<FinanceState>()(
         set((s) => ({ transactions: s.transactions.filter((t) => t.id !== id) })),
       clearAll: () => set({ transactions: [] }),
     }),
-    { name: STORAGE_KEYS.finance, storage: appStorage, version: 1 },
+    persistOptions<FinanceState>({ name: STORAGE_KEYS.finance, version: 1 }),
   ),
 );
 

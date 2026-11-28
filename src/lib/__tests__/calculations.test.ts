@@ -1,6 +1,8 @@
 // MUHIM HISOB-KITOBLAR TESTLARI
 // Ishga tushirish: npm test
 
+import { describe, expect, test } from '@jest/globals';
+
 import { expensesByCategory, filterByMonth, getBalance, groupByDate, sumByType } from '@/features/finance/utils';
 import type { Transaction } from '@/features/finance/types';
 import type { Lesson } from '@/features/schedule/types';

@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { fieldStyles, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,15 @@ import { sampleLessons } from '@/features/schedule/sampleData';
 import { useScheduleStore } from '@/features/schedule/store';
 import { AI_LANGUAGES, useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
+import {
+  describeBackup,
+  exportBackupFile,
+  getAutoSnapshot,
+  pickBackupFile,
+  restoreBackup,
+  saveAutoSnapshot,
+  type BackupFile,
+} from '@/lib/backup';
 import { confirmAction } from '@/lib/confirm';
 import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
 
@@ -85,10 +94,58 @@ export default function SettingsScreen() {
   const runDataAction = async (action: (typeof dataActions)[number]) => {
     const ok = await confirmAction({
       title: action.label,
-      message: `${action.message} Buni qaytarib bo‘lmaydi.`,
+      message: `${action.message} Oldin avtomatik zaxira olinadi — kerak bo‘lsa, "Avtomatik zaxiradan tiklash" orqali qaytarasiz.`,
       confirmText: 'Ha, bajarish',
     });
-    if (ok) action.run();
+    if (!ok) return;
+    await saveAutoSnapshot(`"${action.label}" dan oldin`); // xato bosilsa ham ma'lumot yo'qolmasin
+    action.run();
+    refreshSnapshot();
+  };
+
+  // --- Zaxira nusxa ---
+  const [snapshot, setSnapshot] = useState<BackupFile | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const refreshSnapshot = () => {
+    getAutoSnapshot().then(setSnapshot);
+  };
+  useEffect(refreshSnapshot, []);
+
+  const notify = (title: string, message: string) => {
+    if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
+    else Alert.alert(title, message);
+  };
+
+  const confirmRestore = async (backup: BackupFile, title: string) => {
+    const ok = await confirmAction({
+      title,
+      message: `${describeBackup(backup)}\n\nJoriy ma’lumotlar shu zaxira bilan almashtiriladi (oldin joriy holatning avtomatik nusxasi olinadi).`,
+      confirmText: 'Tiklash',
+    });
+    if (!ok) return;
+    await restoreBackup(backup);
+    refreshSnapshot();
+    notify('Tayyor', 'Ma’lumotlar zaxiradan tiklandi.');
+  };
+
+  const handleExport = async () => {
+    try {
+      setBackupBusy(true);
+      await exportBackupFile();
+    } catch (e) {
+      notify('Xatolik', e instanceof Error ? e.message : 'Zaxira yaratib bo‘lmadi.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleImport = async () => {
+    try {
+      const backup = await pickBackupFile();
+      if (backup) await confirmRestore(backup, 'Fayldan tiklash');
+    } catch (e) {
+      notify('Xatolik', e instanceof Error ? e.message : 'Faylni o‘qib bo‘lmadi.');
+    }
   };
 
   return (
@@ -160,6 +217,38 @@ export default function SettingsScreen() {
           <ChipSelect options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} equalWidth />
         </View>
 
+        {/* ZAXIRA NUSXA */}
+        <Text style={styles.section}>Zaxira nusxa</Text>
+        <View style={styles.card}>
+          <Text style={styles.backupText}>
+            Telefon almashtirsangiz yoki ilovani qayta o‘rnatsangiz, ma’lumotlar yo‘qolmasligi uchun
+            vaqti-vaqti bilan zaxira faylini saqlab qo‘ying (Telegram, Google Drive va h.k.).
+          </Text>
+          <Button title="Zaxira faylini saqlash" icon="cloud-upload-outline" onPress={handleExport} loading={backupBusy} />
+          <Button
+            title="Fayldan tiklash"
+            icon="cloud-download-outline"
+            variant="secondary"
+            onPress={handleImport}
+            style={{ marginTop: spacing.sm }}
+          />
+          {snapshot && (
+            <Button
+              title="Avtomatik zaxiradan tiklash"
+              icon="time-outline"
+              variant="secondary"
+              onPress={() => confirmRestore(snapshot, 'Avtomatik zaxiradan tiklash')}
+              style={{ marginTop: spacing.sm }}
+            />
+          )}
+          <Text style={styles.hint}>
+            {snapshot
+              ? `Oxirgi avtomatik zaxira: ${snapshot.reason ?? ''} (${new Date(snapshot.createdAt).toLocaleString()})`
+              : 'Har qanday tozalashdan oldin ilova avtomatik zaxira oladi.'}
+            {'\n'}Zaxiraga AI suhbati va fayllarning o‘zi (PDF, rasm) kirmaydi.
+          </Text>
+        </View>
+
         {/* MA'LUMOTLAR */}
         <Text style={styles.section}>Ma’lumotlar</Text>
         <View style={[styles.card, { paddingVertical: spacing.xs }]}>
@@ -213,6 +302,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
   },
+  backupText: { color: colors.text, fontSize: 14, lineHeight: 20, marginBottom: spacing.md },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm },
   error: { color: colors.red, fontSize: 13, marginTop: -spacing.sm, marginBottom: spacing.sm },
   keyStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },

@@ -4,7 +4,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 import { deleteStoredFile } from './fileService';
 import type { Note, NoteInput, StoredFile } from './types';
 
@@ -59,7 +60,7 @@ export const useDocumentsStore = create<DocumentsState>()(
         set({ notes: [], files: [] });
       },
     }),
-    { name: STORAGE_KEYS.documents, storage: appStorage, version: 1 },
+    persistOptions<DocumentsState>({ name: STORAGE_KEYS.documents, version: 1 }),
   ),
 );
 

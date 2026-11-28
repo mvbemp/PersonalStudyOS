@@ -3,7 +3,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
-import { appStorage, STORAGE_KEYS } from '@/lib/storage';
+import { persistOptions } from '@/lib/persist';
+import { STORAGE_KEYS } from '@/lib/storage';
 import type { Task, TaskInput } from './types';
 
 type StudyState = {
@@ -43,7 +44,7 @@ export const useStudyStore = create<StudyState>()(
       clearCompleted: () => set((s) => ({ tasks: s.tasks.filter((t) => !t.done) })),
       clearAll: () => set({ tasks: [] }),
     }),
-    { name: STORAGE_KEYS.study, storage: appStorage, version: 1 },
+    persistOptions<StudyState>({ name: STORAGE_KEYS.study, version: 1 }),
   ),
 );
 
