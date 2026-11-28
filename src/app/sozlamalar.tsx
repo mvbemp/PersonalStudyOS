@@ -104,7 +104,7 @@ export default function SettingsScreen() {
     },
     { label: 'Vazifalarni tozalash', icon: 'school-outline', message: 'Barcha vazifalar o‘chiriladi.', run: clearStudy },
     { label: 'Moliyani tozalash', icon: 'wallet-outline', message: 'Barcha daromad va xarajatlar o‘chiriladi.', run: clearFinance },
-    { label: 'Hujjatlarni tozalash', icon: 'document-text-outline', message: 'Barcha konspektlar va fayllar o‘chiriladi.', run: clearDocuments },
+    { label: 'Hujjatlarni tozalash', icon: 'document-text-outline', message: 'Barcha konspektlar va fayllar o‘chiriladi. Konspektlar zaxiradan qaytadi, lekin fayllarning o‘zi (PDF, rasm) butunlay o‘chadi.', run: clearDocuments },
     { label: 'AI suhbatni tozalash', icon: 'chatbubbles-outline', message: 'AI bilan suhbat tarixi o‘chiriladi.', run: clearChat },
   ];
 
