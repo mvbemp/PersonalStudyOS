@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { fieldStyles, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -26,6 +26,7 @@ import {
   saveAutoSnapshot,
   type BackupFile,
 } from '@/lib/backup';
+import { authenticate, getBiometricInfo, type BiometricInfo } from '@/lib/biometric';
 import { confirmAction } from '@/lib/confirm';
 import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
 
@@ -35,6 +36,20 @@ export default function SettingsScreen() {
   const setName = useSettingsStore((s) => s.setName);
   const aiLanguage = useSettingsStore((s) => s.aiLanguage);
   const setAiLanguage = useSettingsStore((s) => s.setAiLanguage);
+
+  // --- Biometrik qulf ---
+  const biometricLock = useSettingsStore((s) => s.biometricLock);
+  const setBiometricLock = useSettingsStore((s) => s.setBiometricLock);
+  const [bio, setBio] = useState<BiometricInfo | null>(null);
+  useEffect(() => {
+    getBiometricInfo().then(setBio);
+  }, []);
+
+  const toggleBiometric = async (next: boolean) => {
+    // Yoqish ham, o'chirish ham egasining o'zi tomonidan tasdiqlanishi kerak
+    const ok = await authenticate(next ? 'Qulfni yoqish uchun tasdiqlang' : 'Qulfni o‘chirish uchun tasdiqlang');
+    if (ok) setBiometricLock(next);
+  };
 
   // --- AI kaliti ---
   const [savedKey, setSavedKey] = useState<string | null>(null);
@@ -164,6 +179,29 @@ export default function SettingsScreen() {
             autoCapitalize="words"
           />
           <Text style={styles.hint}>Bosh sahifada sizga ism bilan murojaat qilinadi.</Text>
+        </View>
+
+        {/* XAVFSIZLIK */}
+        <Text style={styles.section}>Xavfsizlik</Text>
+        <View style={styles.card}>
+          <View style={styles.switchRow}>
+            <Ionicons name="finger-print" size={22} color={bio?.available ? colors.blue : colors.textMuted} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowText}>{bio?.label ?? 'Biometrika'} bilan qulflash</Text>
+              <Text style={styles.hintInline}>
+                {bio?.available
+                  ? 'Ilova ochilganda va 30 soniyadan ko‘p fonda turgach qaytilganda so‘raladi'
+                  : (bio?.reason ?? 'Tekshirilmoqda...')}
+              </Text>
+            </View>
+            <Switch
+              value={biometricLock}
+              onValueChange={toggleBiometric}
+              disabled={!bio?.available && !biometricLock}
+              trackColor={{ true: colors.blue, false: colors.border }}
+              accessibilityLabel="Biometrik qulf"
+            />
+          </View>
         </View>
 
         {/* AI YORDAMCHI */}
@@ -309,6 +347,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
   },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  hintInline: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 },
   backupText: { color: colors.text, fontSize: 14, lineHeight: 20, marginBottom: spacing.md },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm },
   error: { color: colors.red, fontSize: 13, marginTop: -spacing.sm, marginBottom: spacing.sm },

@@ -35,6 +35,12 @@
           "cameraPermission": "Daftar yoki kitobdagi masalani rasmga olib, AI yordamchiga yuborish uchun kameraga ruxsat kerak.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Ilovani Face ID bilan qulflash va ochish uchun ruxsat kerak."
+        }
       ]
     ],
     "scheme": "personalstudyos",
