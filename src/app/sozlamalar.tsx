@@ -2,6 +2,7 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChipSelect } from '@/components/form/ChipSelect';
@@ -29,6 +30,7 @@ import { confirmAction } from '@/lib/confirm';
 import { deleteApiKey, getApiKey, maskApiKey, saveApiKey } from '@/lib/secureKey';
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const name = useSettingsStore((s) => s.name);
   const setName = useSettingsStore((s) => s.setName);
   const aiLanguage = useSettingsStore((s) => s.aiLanguage);
@@ -212,6 +214,11 @@ export default function SettingsScreen() {
             Diqqat: bepul tarifda Google suhbat matnlaridan o‘z xizmatlarini yaxshilash uchun
             foydalanishi mumkin — shaxsiy ma’lumotlarni (parol, pasport va h.k.) yozmang.
           </Text>
+
+          <Pressable onPress={() => router.push('/ai-tarix')} style={styles.link} accessibilityRole="button">
+            <Ionicons name="time-outline" size={14} color={colors.blue} />
+            <Text style={styles.linkText}>AI amallari tarixi</Text>
+          </Pressable>
 
           <Text style={[fieldStyles.label, { marginTop: spacing.md }]}>AI javob tili</Text>
           <ChipSelect options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} equalWidth />

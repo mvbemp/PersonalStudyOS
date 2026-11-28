@@ -2,11 +2,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useScheduleStore } from '@/features/schedule/store';
-import { getLessonsForDay } from '@/features/schedule/utils';
 import { useSettingsStore } from '@/features/settings/store';
-import { useStudyStore } from '@/features/study/store';
-import { sortTasks } from '@/features/study/utils';
 import { createId } from '@/lib/id';
 import { getApiKey } from '@/lib/secureKey';
 import { persistOptions, type Migrations } from '@/lib/persist';
@@ -81,16 +77,8 @@ export const useChatStore = create<ChatState>()(
           return;
         }
 
-        // Boshqa bo'limlardan bugungi ma'lumotni yig'amiz
-        const { name, aiLanguage } = useSettingsStore.getState();
-        const lessons = useScheduleStore.getState().lessons;
-        const tasks = useStudyStore.getState().tasks;
-        const context = buildDailyContext({
-          name,
-          language: aiLanguage,
-          todayLessons: getLessonsForDay(lessons, new Date().getDay()),
-          activeTasks: sortTasks(tasks.filter((t) => !t.done)),
-        });
+        // Faqat minimal ma'lumot: sana va til (darslar/vazifalar kerak bo'lsa, AI o'zi so'raydi)
+        const context = buildDailyContext({ language: useSettingsStore.getState().aiLanguage });
 
         // Suhbat tarixi: xato xabarlarining matni yuborilmaydi.
         // AI'ning oddiy javobi nima qilinganini o'zi aytadi. Faqat xato bilan tugagan javobda

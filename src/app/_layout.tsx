@@ -21,6 +21,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false, title: 'Bosh sahifa' }} />
         <Stack.Screen name="ai-yordamchi" options={{ title: 'AI yordamchi' }} />
+        <Stack.Screen name="ai-tarix" options={{ title: 'AI amallari tarixi' }} />
 
         <Stack.Screen name="mening-oqishim/index" options={{ title: 'Mening o‘qishim' }} />
         <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />

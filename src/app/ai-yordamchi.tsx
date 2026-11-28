@@ -111,12 +111,23 @@ export default function AiAssistantScreen() {
     <Stack.Screen
       options={{
         title: 'AI yordamchi',
-        headerRight: () =>
-          messages.length > 0 ? (
-            <Pressable onPress={handleClear} hitSlop={10} accessibilityLabel="Yangi suhbat">
-              <Ionicons name="create-outline" size={22} color={colors.text} />
+        headerRight: () => (
+          <View style={styles.headerButtons}>
+            <Pressable
+              onPress={() => router.push('/ai-tarix')}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="AI amallari tarixi"
+            >
+              <Ionicons name="time-outline" size={22} color={colors.text} />
             </Pressable>
-          ) : null,
+            {messages.length > 0 && (
+              <Pressable onPress={handleClear} hitSlop={10} accessibilityRole="button" accessibilityLabel="Yangi suhbat">
+                <Ionicons name="create-outline" size={22} color={colors.text} />
+              </Pressable>
+            )}
+          </View>
+        ),
       }}
     />
   );
@@ -359,6 +370,7 @@ const styles = StyleSheet.create({
   },
   actionText: { flex: 1, color: colors.green, fontSize: 13, lineHeight: 18 },
   center: { alignItems: 'center', justifyContent: 'center' },
+  headerButtons: { flexDirection: 'row', gap: spacing.lg },
   photoSuggestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: colors.violet + '66' },
   bubbleImage: { borderRadius: radius.lg, marginBottom: 6, backgroundColor: colors.surface },
   attachmentBar: {

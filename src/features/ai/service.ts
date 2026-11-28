@@ -8,13 +8,11 @@
 // Hech qanday qo'shimcha kutubxona ishlatilmaydi — oddiy fetch() so'rovi.
 // Hujjat: https://ai.google.dev/api/generate-content
 
-import type { Lesson } from '@/features/schedule/types';
 import type { AiLanguage } from '@/features/settings/store';
-import type { Task } from '@/features/study/types';
-import { getDayName, getLessonStatus } from '@/features/schedule/utils';
-import { addDaysISO, formatRelativeDate, formatUzbekDate, fromISODate, todayISO } from '@/lib/dates';
+import { getDayName } from '@/features/schedule/utils';
+import { addDaysISO, formatUzbekDate, fromISODate, todayISO } from '@/lib/dates';
 import { loadImageBase64, type ChatImage } from './imageService';
-import { executeTool, TOOL_DECLARATIONS } from './tools';
+import { runToolCall, TOOL_DECLARATIONS, type ConfirmFn } from './tools';
 
 // Barqaror (stable), tez va bepul tarifda mavjud model
 const MODEL = 'gemini-3.5-flash-lite';
@@ -60,7 +58,8 @@ Amallar (ilovani boshqarish):
 - O'chirishdan oldin: agar talaba aniq "o'chir" demagan bo'lsa, avval so'rab tasdiqlat.
 - Amaldan keyin nima qilinganini 1–2 gapda ayt. Funksiya xato qaytarsa, sababini tushuntir.
 
-Pastda talabaning bugungi ma'lumotlari bor (sana, darslar va ularning holati, vazifalar). Bugungi darslar haqida so'ralsa — aynan shu ro'yxatga tayan; tugagan darslar ham bugungi darslar hisoblanadi.
+Pastda faqat bugungi sana va javob tili berilgan. Talabaning darslari, vazifalari, moliyasi yoki konspektlari kerak bo'lsa — tegishli funksiyani chaqirib ol (list_lessons, list_tasks, finance_summary, search_notes); kerak bo'lmasa chaqirma.
+Bugungi darslar so'ralsa — list_lessons ni bugungi hafta kuni raqami bilan chaqir; tugagan darslar ham bugungi darslar hisoblanadi.
 Javobingda hech qachon kvadrat qavs ichidagi texnik yozuvlarni yozma.`;
 
 const LANGUAGE_NAMES: Record<AiLanguage, string> = {
@@ -70,15 +69,8 @@ const LANGUAGE_NAMES: Record<AiLanguage, string> = {
 };
 
 type ContextInput = {
-  name: string;
   language: AiLanguage;
-  todayLessons: Lesson[];
-  activeTasks: Task[];
 };
-
-const LESSON_STATUS = { tugadi: 'tugagan', hozir: 'hozir ketmoqda', kutilmoqda: 'hali boshlanmagan' } as const;
-
-const nowMinutes = () => new Date().getHours() * 60 + new Date().getMinutes();
 
 // "ertaga Yakshanba 2026-11-29, Dushanba 2026-11-30, ..." — AI "dushanba", "ertaga" kabi so'zlarni aniq sanaga aylantirishi uchun
 function nextDays(): string {
@@ -88,32 +80,16 @@ function nextDays(): string {
   }).join(', ');
 }
 
-// Talabaning bugungi ma'lumotlari — tizim ko'rsatmasiga qo'shiladi
-export function buildDailyContext({ name, language, todayLessons, activeTasks }: ContextInput): string {
-  const lines = [
+// Har so'rovga qo'shiladigan MINIMAL ma'lumot: faqat sana va til.
+// Darslar, vazifalar, moliya va konspektlar avtomatik YUBORILMAYDI — AI ular kerak bo'lsagina
+// funksiya orqali so'raydi (list_lessons, list_tasks ...). Shunda "Integral nima?" kabi
+// savolga hech qanday shaxsiy ma'lumot ketmaydi.
+export function buildDailyContext({ language }: ContextInput): string {
+  return [
     `Bugun: ${formatUzbekDate(new Date())} (${todayISO()}, hafta kuni raqami: ${new Date().getDay()}), soat ${new Date().toTimeString().slice(0, 5)}. Joriy yil: ${new Date().getFullYear()}.`,
     `Keyingi kunlar sanasi (sanani hisoblashda shundan foydalan): ${nextDays()}.`,
-    name ? `Talabaning ismi: ${name}.` : null,
     `Javob tili: ${LANGUAGE_NAMES[language]} (agar talaba o'zi boshqa tilni so'ramasa).`,
-    todayLessons.length
-      ? `Bugungi darslar (${todayLessons.length} ta; holati hozirgi vaqtga nisbatan):\n${todayLessons
-          .map(
-            (l) =>
-              `• ${l.start}–${l.end} ${l.subject} (${l.type}${l.room ? ', ' + l.room : ''}) — ${LESSON_STATUS[getLessonStatus(l, nowMinutes())]}`,
-          )
-          .join('\n')}`
-      : 'Bugun jadvalda dars yo‘q.',
-    activeTasks.length
-      ? `Bajarilmagan vazifalar:\n${activeTasks
-          .slice(0, 15)
-          .map(
-            (t) =>
-              `• ${t.title}${t.subject ? ` [${t.subject}]` : ''}${t.dueDate ? ` — muddat: ${formatRelativeDate(t.dueDate)}` : ''}`,
-          )
-          .join('\n')}`
-      : 'Bajarilmagan vazifa yo‘q.',
-  ];
-  return lines.filter(Boolean).join('\n');
+  ].join('\n');
 }
 
 // Suhbatdagi bitta xabar (Gemini formati uchun soddalashtirilgan)
@@ -131,7 +107,12 @@ const MAX_TOOL_ROUNDS = 6;
 //
 // Agar AI amal chaqirsa: amal bajariladi, natija qaytariladi va AI qayta so'raladi —
 // to u oddiy matnli javob yozguncha.
-export async function askGemini(apiKey: string, history: HistoryItem[], dailyContext: string): Promise<AskResult> {
+export async function askGemini(
+  apiKey: string,
+  history: HistoryItem[],
+  dailyContext: string,
+  confirm?: ConfirmFn, // o'chirish tasdig'i uchun (testlarda soxtasi beriladi)
+): Promise<AskResult> {
   // Gemini'da AI'ning roli "model" deb ataladi
   const recent = history.slice(-HISTORY_LIMIT);
 
@@ -181,14 +162,14 @@ export async function askGemini(apiKey: string, history: HistoryItem[], dailyCon
       contents.push({ role: 'model', parts });
 
       // 2) Har bir amalni bajaramiz va natijalarni bitta xabarda, o'sha tartibda qaytaramiz
-      const responses = calls.map((p) => {
+      //    (ketma-ket — o'chirish tasdiqlari bir-birining ustiga chiqmasligi uchun)
+      const responses: GeminiPart[] = [];
+      for (const p of calls) {
         const call = p.functionCall!;
-        const { response, summary } = executeTool(call.name, call.args ?? {});
+        const { response, summary } = await runToolCall(call.name, call.args ?? {}, confirm);
         if (summary) actions.push(summary);
-        return {
-          functionResponse: { name: call.name, response, ...(call.id ? { id: call.id } : {}) },
-        };
-      });
+        responses.push({ functionResponse: { name: call.name, response, ...(call.id ? { id: call.id } : {}) } });
+      }
       contents.push({ role: 'user', parts: responses });
       continue; // AI natijalarni ko'rib, javob yozsin
     }
@@ -228,9 +209,10 @@ async function callGemini(
 
   let response: Response;
   try {
-    response = await fetch(`${ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+    // Kalit URL'da EMAS, sarlavhada yuboriladi — URL'lar jurnallarda saqlanib qolishi mumkin
+    response = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
