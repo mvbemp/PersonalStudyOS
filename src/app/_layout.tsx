@@ -5,6 +5,7 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppLock } from '@/components/AppLock';
+import { FinanceSync } from '@/features/finance/FinanceSync';
 import { NotificationSync } from '@/features/planner/NotificationSync';
 import { useColors, useScheme } from '@/theme';
 
@@ -27,6 +28,7 @@ export default function RootLayout() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <AppLock>
         <NotificationSync />
+        <FinanceSync />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: colors.background },
@@ -67,6 +69,14 @@ export default function RootLayout() {
           <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/dars" options={{ title: 'Dars', presentation: 'modal' }} />
           <Stack.Screen name="moliya/amal" options={{ title: 'Yozuv', presentation: 'modal' }} />
+          <Stack.Screen name="moliya/byudjet" options={{ title: 'Byudjet va limitlar' }} />
+          <Stack.Screen name="moliya/jamgarma" options={{ title: 'Jamg‘arma maqsadlari' }} />
+          <Stack.Screen name="moliya/qarzlar" options={{ title: 'Qarzlar' }} />
+          <Stack.Screen name="moliya/takroriy" options={{ title: 'Takrorlanuvchi to‘lovlar' }} />
+          <Stack.Screen name="moliya/kalendar" options={{ title: 'Moliyaviy kalendar' }} />
+          <Stack.Screen name="moliya/qidiruv" options={{ title: 'Qidiruv va eksport' }} />
+          <Stack.Screen name="moliya/tahlil" options={{ title: 'AI moliyaviy tahlil' }} />
+          <Stack.Screen name="moliya/chek" options={{ title: 'Chek rasmi' }} />
 
           <Stack.Screen name="hujjatlar/index" options={{ title: 'Hujjatlar' }} />
           <Stack.Screen name="hujjatlar/konspekt" options={{ title: 'Konspekt' }} />

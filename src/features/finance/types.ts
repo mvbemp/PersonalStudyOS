@@ -5,17 +5,79 @@ import type { Tone } from '@/theme/palette';
 
 export type TransactionType = 'daromad' | 'xarajat';
 
+// Asosiy valyuta — O'zbekiston so'mi. Summalar BUTUN so'mda saqlanadi (tiyinsiz):
+// kasr sonlardagi yaxlitlash xatolari bo'lmaydi, 9 000 000 000 000 000 gacha aniq.
+export const CURRENCY = { code: 'UZS', symbol: 'so‘m' } as const;
+
+export type TransactionSource = 'qolda' | 'ai' | 'chek' | 'takroriy';
+
 export type Transaction = {
   id: string;
   type: TransactionType;
-  amount: number; // so'mda, doim musbat son
+  amount: number; // so'mda, doim musbat BUTUN son
   category: string; // kategoriya kaliti, masalan "ovqat"
   date: string; // "2026-11-28"
   note: string;
   createdAt: number;
+  source?: TransactionSource; // kim/qanday yaratgan (v2)
+  recurringId?: string; // takrorlanuvchi qoidadan yaratilgan bo'lsa (v2)
+  receiptKey?: string; // chekdan — takrorni aniqlash uchun (v2)
 };
 
 export type TransactionInput = Omit<Transaction, 'id' | 'createdAt'>;
+
+// ---------- Smart Finance 2.0 ----------
+
+export type Budget = {
+  monthlyLimit: number | null; // oylik umumiy xarajat chegarasi
+  categoryLimits: Record<string, number>; // kategoriya → oylik limit
+  warnAt: number; // 0.8 — limitning 80% ida ogohlantirish
+};
+
+export type GoalContribution = { id: string; amount: number; date: string }; // manfiy — maqsaddan qaytarib olindi
+export type SavingsGoal = {
+  id: string;
+  title: string;
+  target: number;
+  deadline: string | null;
+  contributions: GoalContribution[];
+  createdAt: number;
+};
+
+export type DebtDirection = 'oldim' | 'berdim'; // oldim — men qarzdorman; berdim — menga qaytarishadi
+export type DebtPayment = { id: string; amount: number; date: string };
+export type Debt = {
+  id: string;
+  direction: DebtDirection;
+  person: string;
+  amount: number;
+  date: string;
+  dueDate: string | null;
+  note: string;
+  payments: DebtPayment[];
+  createdAt: number;
+};
+
+export const FREQUENCIES = [
+  { value: 'kunlik', label: 'Har kuni' },
+  { value: 'haftalik', label: 'Har hafta' },
+  { value: 'oylik', label: 'Har oy' },
+  { value: 'yillik', label: 'Har yil' },
+] as const;
+export type Frequency = (typeof FREQUENCIES)[number]['value'];
+
+export type RecurringRule = {
+  id: string;
+  type: TransactionType;
+  amount: number;
+  category: string;
+  note: string;
+  frequency: Frequency;
+  startDate: string; // birinchi to'lov sanasi
+  endDate: string | null;
+  active: boolean;
+  createdAt: number;
+};
 
 export type Category = {
   key: string;
@@ -52,3 +114,10 @@ export function getCategory(key: string): Category {
 export function categoriesFor(type: TransactionType): Category[] {
   return type === 'xarajat' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 }
+
+export type MonthAnalysis = {
+  summary: string;
+  insights: { title: string; text: string }[];
+  recommendations: { title: string; text: string; saving: number | null }[];
+  at: number;
+};

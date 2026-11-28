@@ -63,7 +63,7 @@ beforeEach(async () => {
   yes.mockClear();
   no.mockClear();
   await AsyncStorage.clear();
-  useFinanceStore.setState({ transactions: [] });
+  useFinanceStore.setState({ transactions: [], aiConsent: false, budget: { monthlyLimit: null, categoryLimits: {}, warnAt: 0.8 } });
   useStudyStore.setState({ tasks: [] });
   useDocumentsStore.setState({ notes: [] });
   usePlannerStore.setState({ events: [] });
@@ -360,7 +360,13 @@ describe('Reja va hisobot', () => {
     add({ type: 'xarajat', amount: 30000, category: 'ovqat', date: todayISO(), note: '' });
     add({ type: 'xarajat', amount: 10000, category: 'transport', date: todayISO(), note: '' });
     add({ type: 'daromad', amount: 100000, category: INCOME, date: todayISO(), note: '' });
-    const r = (await runToolCall('finance_report', { month })).response as any;
+    // Ruxsatsiz — ma'lumot berilmaydi
+    const denied = (await runToolCall('finance_report', { month }, no)).response as any;
+    expect(denied.ok).toBe(false);
+    expect(denied.month_expense).toBeUndefined();
+    // Ruxsat berilsa — saqlanadi va hisobot qaytadi
+    const r = (await runToolCall('finance_report', { month }, yes)).response as any;
+    expect(useFinanceStore.getState().aiConsent).toBe(true);
     expect(r.month_expense).toBe(40000);
     expect(r.month_income).toBe(100000);
     expect(r.expenses_by_category[0]).toMatchObject({ total: 30000, share_percent: 75 });

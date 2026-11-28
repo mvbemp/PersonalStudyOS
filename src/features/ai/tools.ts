@@ -12,6 +12,7 @@
 //     d) Takror himoyasi, amallar tarixi va "Bekor qilish" (undo).
 
 import { useDocumentsStore } from '@/features/documents/store';
+import { budgetStatus, debtSummary, goalPlan, limitWarnings } from '@/features/finance/analytics';
 import { useFinanceStore } from '@/features/finance/store';
 import { categoriesFor, getCategory, type TransactionType } from '@/features/finance/types';
 import { expensesByCategory, filterByMonth, getBalance, sumByType } from '@/features/finance/utils';
@@ -469,9 +470,11 @@ export function executeTool(name: string, args: Args): ToolResult {
           .getState()
           .transactions.some((t) => t.type === type && t.amount === amount && t.category === category && t.date === date && t.note.toLowerCase() === note.toLowerCase() && Date.now() - t.createdAt < DUPLICATE_WINDOW_MS);
         if (sameTx && args.allow_duplicate !== true) return duplicate(`${formatMoney(amount)}lik shu yozuv (yaqinda qo'shilgan)`);
-        const id = useFinanceStore.getState().addTransaction({ type, amount, category, date, note });
+        const before = useFinanceStore.getState().transactions;
+        const id = useFinanceStore.getState().addTransaction({ type, amount, category, date, note, source: 'ai' });
+        const warnings = limitWarnings(before, { type, amount, category, date, note }, useFinanceStore.getState().budget);
         return {
-          response: { ok: true, new_balance: getBalance(useFinanceStore.getState().transactions) },
+          response: { ok: true, ...(useFinanceStore.getState().aiConsent ? { new_balance: getBalance(useFinanceStore.getState().transactions) } : {}), ...(warnings.length ? { budget_warnings: warnings } : {}) },
           summary: `${type === 'xarajat' ? 'Xarajat' : 'Daromad'} yozildi: ${formatMoney(amount)} · ${getCategory(category).label}`,
           undo: () => useFinanceStore.getState().deleteTransaction(id),
         };
@@ -515,6 +518,12 @@ export function executeTool(name: string, args: Args): ToolResult {
             avg_daily_expense: Math.round(expense / Math.max(1, days)),
             biggest_expense: biggest ? { amount: biggest.amount, category: getCategory(biggest.category).label, date: biggest.date, note: biggest.note } : null,
             transactions_count: items.length,
+            budget: (() => {
+              const st = budgetStatus(all, useFinanceStore.getState().budget, month);
+              return { monthly: st.total && { limit: st.total.limit, spent: st.total.spent }, categories: st.categories.map((c) => ({ category: c.label, limit: c.limit, spent: c.spent })) };
+            })(),
+            savings_goals: useFinanceStore.getState().goals.map((g) => ({ title: g.title, ...goalPlan(g, todayISO()) })),
+            debts: debtSummary(useFinanceStore.getState().debts, todayISO()),
           },
         };
       }
@@ -567,6 +576,7 @@ export const READ_ONLY = new Set(['list_lessons', 'list_tasks', 'finance_summary
 export const UNTRUSTED_READS = new Set(['list_tasks', 'finance_summary', 'finance_report', 'search_notes', 'get_day_overview', 'list_plan_events', ...STUDY_UNTRUSTED]);
 // Har doim tasdiq so'raladigan muhim amallar
 export const CONFIRM_TOOLS = new Set(['delete_lesson', 'delete_task', 'delete_transaction', 'update_lesson', 'update_task', 'create_day_plan', 'create_exam_prep_plan', 'remember']);
+export const FINANCE_READS = new Set(['finance_summary', 'finance_report']);
 export const DESTRUCTIVE_TOOLS = new Set(['delete_lesson', 'delete_task', 'delete_transaction']);
 
 // Tasdiq oynasida nima bo'lishini aniq yozish
@@ -657,6 +667,17 @@ export async function runToolCall(name: string, rawArgs: unknown, confirmOrCtx: 
   const args = (rawArgs ?? {}) as Args;
   if (name === 'remember' && !useMemoryStore.getState().enabled) {
     return { response: { ok: false, error: 'Xotira o‘chirilgan — foydalanuvchi ruxsat bermagan. Eslab qolishga urinma.' } };
+  }
+
+  // Moliyaviy ma'lumotni o'qish — alohida ruxsat bilan (Moliya → Sozlamalar)
+  if (FINANCE_READS.has(name) && !useFinanceStore.getState().aiConsent) {
+    const ok = await confirm({
+      title: 'Moliyaviy ma’lumotlar',
+      message: 'AI yordamchi moliyaviy yozuvlaringizni (balans, xarajatlar) ko‘rmoqchi. Ular Google Gemini ga yuboriladi.\n\nBu ruxsat saqlanadi; «Moliya → Sozlamalar» da o‘chirasiz. Ruxsat berasizmi?',
+      confirmText: 'Ruxsat berish',
+    });
+    if (!ok) return { response: { ok: false, error: 'Foydalanuvchi moliyaviy ma’lumotlarni AI ga ko‘rsatishga ruxsat bermadi. Qayta so‘rama.' } };
+    useFinanceStore.getState().setAiConsent(true);
   }
 
   // b) + c) Tasdiq: muhim amal yoki ishonchsiz matndan keyingi har qanday o'zgartirish

@@ -1,6 +1,8 @@
 // DAROMAD / XARAJAT QO'SHISH yoki TAHRIRLASH.
 //   /moliya/amal?type=xarajat → yangi xarajat
 //   /moliya/amal?id=abc       → mavjud yozuvni tahrirlash
+// Himoyalar: summa butun va chegarada; 10 daqiqa ichidagi bir xil yozuv — tasdiq so'raladi;
+// saqlangandan keyin byudjet limitiga yaqinlashsa — ogohlantirish.
 
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,12 +13,15 @@ import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { ensureFinanceConsent, aiCategorize, guessCategory } from '@/features/finance/aiFinance';
+import { findDuplicate, limitWarnings } from '@/features/finance/analytics';
 import { useFinanceStore, useTransaction } from '@/features/finance/store';
 import { categoriesFor, type TransactionInput, type TransactionType } from '@/features/finance/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
-import { formatAmountInput, formatNumber, parseAmountInput } from '@/lib/money';
+import { showInfo } from '@/lib/dialog';
+import { formatAmountInput, formatNumber, isValidAmount, MAX_AMOUNT, parseAmountInput } from '@/lib/money';
 import { closeScreen } from '@/lib/navigation';
 
 export default function TransactionFormScreen() {
@@ -39,19 +44,44 @@ export default function TransactionFormScreen() {
   const [date, setDate] = useState<string | null>(existing?.date ?? todayISO());
   const [note, setNote] = useState(existing?.note ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [categoryTouched, setCategoryTouched] = useState(Boolean(existing));
+  const [aiBusy, setAiBusy] = useState(false);
 
   const categories = categoriesFor(type);
 
   const changeType = (next: TransactionType) => {
     setType(next);
-    setCategory(categoriesFor(next)[0].key); // turi o'zgarsa — kategoriya ham mos bo'lishi kerak
+    setCategory(guessCategory(note, next) ?? categoriesFor(next)[0].key); // turi o'zgarsa — kategoriya ham mos bo'lishi kerak
+    setCategoryTouched(false);
     setError(null);
   };
 
-  const handleSave = () => {
+  // Izohga qarab kategoriya (telefonda, AI'siz) — foydalanuvchi o'zi tanlamagan bo'lsa
+  const changeNote = (v: string) => {
+    setNote(v);
+    if (!categoryTouched) {
+      const guess = guessCategory(v, type);
+      if (guess) setCategory(guess);
+    }
+  };
+
+  const askAi = async () => {
+    if (!note.trim()) return setError('AI kategoriyalashi uchun izoh yozing');
+    if (!(await ensureFinanceConsent())) return;
+    setAiBusy(true);
+    const r = await aiCategorize([{ id: 'x', note, amount: parseAmountInput(amountText), type }]);
+    setAiBusy(false);
+    if (r.ok && r.results.x) {
+      setCategory(r.results.x);
+      setCategoryTouched(true);
+    } else if (!r.ok) setError(r.error);
+    else setError('AI kategoriyani aniqlay olmadi');
+  };
+
+  const handleSave = async () => {
     const amount = parseAmountInput(amountText);
-    if (amount <= 0) {
-      setError('Summani kiriting');
+    if (!isValidAmount(amount)) {
+      setError(amount > MAX_AMOUNT ? 'Summa juda katta' : 'Summani kiriting');
       haptics.error();
       return;
     }
@@ -60,11 +90,26 @@ export default function TransactionFormScreen() {
       haptics.error();
       return;
     }
-    const input: TransactionInput = { type, amount, category, date, note: note.trim() };
+    const input: TransactionInput = { type, amount, category, date, note: note.trim(), ...(existing ? {} : { source: 'qolda' as const }) };
+    const { transactions, budget } = useFinanceStore.getState();
+    if (!existing) {
+      const dup = findDuplicate(transactions, input, Date.now());
+      if (dup) {
+        const ok = await confirmAction({
+          title: 'Takror yozuvga o‘xshaydi',
+          message: `${formatNumber(amount)} so‘mlik xuddi shunday yozuv yaqinda qo‘shilgan. Yana qo‘shilsinmi?`,
+          confirmText: 'Ha, qo‘shish',
+        });
+        if (!ok) return;
+      }
+    }
+    const others = existing ? transactions.filter((t) => t.id !== existing.id) : transactions;
+    const warnings = limitWarnings(others, input, budget);
     if (existing) updateTransaction(existing.id, input);
     else addTransaction(input);
     haptics.success();
     closeScreen(router, '/moliya');
+    if (warnings.length) showInfo('Byudjet ogohlantirishi', warnings.join('\n'));
   };
 
   const handleDelete = async () => {
@@ -131,7 +176,10 @@ export default function TransactionFormScreen() {
             return (
               <Pressable
                 key={c.key}
-                onPress={() => setCategory(c.key)}
+                onPress={() => {
+                  setCategory(c.key);
+                  setCategoryTouched(true);
+                }}
                 style={[styles.category, selected && { borderColor: colors[c.tone], backgroundColor: colors[c.tone] + '1F' }]}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
@@ -159,9 +207,15 @@ export default function TransactionFormScreen() {
           label="Izoh"
           optional
           value={note}
-          onChangeText={setNote}
+          onChangeText={changeNote}
           placeholder={type === 'xarajat' ? 'Masalan, tushlik' : 'Masalan, noyabr stipendiyasi'}
         />
+        {note.trim().length > 2 && (
+          <Pressable onPress={askAi} disabled={aiBusy} style={styles.aiLink} accessibilityRole="button" accessibilityLabel="Kategoriyani AI aniqlasin">
+            <Ionicons name="sparkles-outline" size={14} color={colors.violet} />
+            <Text style={[styles.aiLinkText, { color: colors.violet }]}>{aiBusy ? 'AI aniqlayapti…' : 'Kategoriyani AI aniqlasin'}</Text>
+          </Pressable>
+        )}
 
         {error && (
           <View style={styles.errorBox}>
@@ -225,6 +279,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  aiLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -spacing.sm, marginBottom: spacing.md, minHeight: 32 },
+  aiLinkText: { fontSize: 13, fontWeight: '700' },
   categoryText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
   errorBox: {
     flexDirection: 'row',
