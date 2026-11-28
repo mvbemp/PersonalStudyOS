@@ -4,7 +4,7 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
@@ -70,14 +70,13 @@ export function TasksView() {
         </View>
 
         <View style={styles.tabs}>
-          <ChipSelect
+          <SegmentedControl
             options={[
               { value: 'faol', label: `Faol (${active.length})` },
               { value: 'bajarilgan', label: `Bajarilgan (${done.length})` },
             ]}
             value={tab}
             onChange={setTab}
-            equalWidth
           />
         </View>
 

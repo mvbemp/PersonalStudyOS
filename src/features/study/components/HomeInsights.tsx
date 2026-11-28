@@ -104,16 +104,19 @@ export function NextExam() {
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.caption}>Eng yaqin imtihon</Text>
-        <Text style={styles.examTitle} numberOfLines={1}>
+        <Text style={styles.examTitle} numberOfLines={2}>
           {exam.title}
         </Text>
-        <Text style={styles.muted} numberOfLines={1}>
-          {[exam.subject, formatShortDate(exam.dueDate!)].filter(Boolean).join(' · ')}
-        </Text>
+        <View style={styles.examMeta}>
+          <View style={[styles.badge, { backgroundColor: (urgent ? colors.red : colors.violet) + '1F' }]}>
+            <Text style={[styles.badgeText, { color: urgent ? colors.red : colors.violet }]}>{countdown}</Text>
+          </View>
+          <Text style={[styles.muted, { flex: 1, marginTop: 0 }]} numberOfLines={1}>
+            {[formatShortDate(exam.dueDate!), exam.subject].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
       </View>
-      <View style={[styles.badge, { backgroundColor: (urgent ? colors.red : colors.violet) + '1F' }]}>
-        <Text style={[styles.badgeText, { color: urgent ? colors.red : colors.violet }]}>{countdown}</Text>
-      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -137,6 +140,7 @@ const useStyles = makeStyles((colors) => ({
   metric: { ...typography.footnote, color: colors.textMuted },
   metricValue: { color: colors.text, fontWeight: '700' },
   examCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  examMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6 },
   examEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH + 12 },
   examIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   caption: { ...typography.caption, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4 },

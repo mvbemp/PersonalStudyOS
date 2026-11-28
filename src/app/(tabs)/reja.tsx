@@ -5,10 +5,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ScheduleView } from '@/features/schedule/components/ScheduleView';
 import { TasksView } from '@/features/study/components/TasksView';
-import { makeStyles, spacing } from '@/theme';
+import { makeStyles, readableWidth, spacing } from '@/theme';
 
 type View_ = 'jadval' | 'vazifalar';
 
@@ -27,23 +27,26 @@ export default function PlanScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.switcher}>
-        <ChipSelect
-          options={[
-            { value: 'jadval', label: 'Dars jadvali' },
-            { value: 'vazifalar', label: 'Vazifalar' },
-          ]}
-          value={view}
-          onChange={setView}
-          equalWidth
-        />
+      <View style={styles.inner}>
+        <View style={styles.switcher}>
+          <SegmentedControl
+            options={[
+              { value: 'jadval', label: 'Dars jadvali' },
+              { value: 'vazifalar', label: 'Vazifalar' },
+            ]}
+            value={view}
+            onChange={setView}
+            accessibilityLabel="Reja bo‘limi"
+          />
+        </View>
+        {view === 'jadval' ? <ScheduleView /> : <TasksView />}
       </View>
-      {view === 'jadval' ? <ScheduleView /> : <TasksView />}
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
+  inner: { flex: 1, ...readableWidth },
   switcher: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
 }));

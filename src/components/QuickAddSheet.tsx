@@ -36,7 +36,7 @@ export function QuickAddSheet({ visible, onClose }: Props) {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Yopish" accessibilityRole="button" />
       <View style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]} accessibilityViewIsModal>
         <View style={styles.handle} />
@@ -70,7 +70,7 @@ export function QuickAddSheet({ visible, onClose }: Props) {
 }
 
 const useStyles = makeStyles((colors) => ({
-  backdrop: { flex: 1, backgroundColor: 'transparent' },
+  backdrop: { flex: 1, backgroundColor: colors.dim },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,

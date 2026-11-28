@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
-import { Pressable, Text, View, type ColorValue } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View, type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
@@ -34,7 +35,7 @@ function AiTabButton({ onPress, accessibilityState }: BottomTabBarButtonProps) {
     >
       <LinearGradient colors={[colors.blue, colors.violet]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.aiRing}>
         <View style={styles.aiInner}>
-          <AiAvatar size={46} />
+          <AiAvatar size={42} />
         </View>
       </LinearGradient>
       <Text style={[styles.aiLabel, { color: focused ? colors.violet : colors.textMuted }]}>AI</Text>
@@ -44,14 +45,25 @@ function AiTabButton({ onPress, accessibilityState }: BottomTabBarButtonProps) {
 
 export default function TabsLayout() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // Pastki xavfsiz hudud yo'q qurilmalarda ham yozuvlar kesilmasligi uchun kichik bo'shliq
+  const bottomPad = insets.bottom > 0 ? insets.bottom : 8;
   return (
     <Tabs
       screenListeners={{ tabPress: () => haptics.select() }}
       screenOptions={{
         tabBarActiveTintColor: colors.blue,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: undefined },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 56 + bottomPad,
+          paddingTop: 6,
+          paddingBottom: bottomPad,
+        },
+        // Tor ekranlarda (iPhone SE) "Bosh sahifa" to'liq sig'ishi uchun shrift biroz kichikroq
+        tabBarLabelStyle: { fontSize: width < 360 ? 10 : 11, fontWeight: '600' },
         tabBarHideOnKeyboard: true,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
@@ -62,7 +74,13 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Bosh sahifa', headerShown: false, tabBarIcon: ({ color, focused }) => <TabIcon name="home-outline" active="home" color={color} focused={focused} /> }}
+        options={{
+          title: 'Bosh sahifa',
+          // Juda tor ekranlarda qisqa yozuv; VoiceOver uchun to'liq nom saqlanadi
+          tabBarLabel: width < 360 ? 'Bosh' : 'Bosh sahifa',
+          tabBarAccessibilityLabel: 'Bosh sahifa',
+          headerShown: false,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="home-outline" active="home" color={color} focused={focused} /> }}
       />
       <Tabs.Screen name="reja" options={{ title: 'Reja', tabBarIcon: ({ color, focused }) => <TabIcon name="calendar-outline" active="calendar" color={color} focused={focused} /> }} />
       <Tabs.Screen
@@ -78,11 +96,11 @@ export default function TabsLayout() {
 const useStyles = makeStyles((colors) => ({
   aiWrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-start' },
   aiRing: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     padding: 3,
-    marginTop: -18, // panel ustiga biroz chiqib turadi
+    marginTop: -20, // panel ustiga biroz chiqib turadi (yozuv panel ichida qoladi)
     shadowColor: colors.violet,
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -91,11 +109,11 @@ const useStyles = makeStyles((colors) => ({
   },
   aiInner: {
     flex: 1,
-    borderRadius: 26,
+    borderRadius: 23,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  aiLabel: { ...typography.caption, fontSize: 11, fontWeight: '700', marginTop: 2 },
+  aiLabel: { ...typography.caption, fontSize: 11, fontWeight: '700', marginTop: 1 },
 }));

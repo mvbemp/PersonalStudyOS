@@ -17,7 +17,7 @@ import { TodayTasks } from '@/features/study/components/TodayTasks';
 import { useNow } from '@/hooks/useNow';
 import { formatUzbekDate, getGreeting } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, MIN_TOUCH, radius, readableWidth, spacing, typography, useColors } from '@/theme';
 
 export default function HomeScreen() {
   const styles = useStyles();
@@ -100,7 +100,7 @@ export default function HomeScreen() {
 
 const useStyles = makeStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, paddingBottom: 96 },
+  content: { ...readableWidth, padding: spacing.md, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm, marginBottom: spacing.lg },
   date: { ...typography.subhead, color: colors.textMuted, marginBottom: 2 },
   greeting: { ...typography.largeTitle, color: colors.text },

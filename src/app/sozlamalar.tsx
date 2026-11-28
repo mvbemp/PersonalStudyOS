@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import type { IconName } from '@/constants/modules';
@@ -258,7 +258,7 @@ export default function SettingsScreen() {
           </Pressable>
 
           <FieldLabel style={{ marginTop: spacing.md }}>AI javob tili</FieldLabel>
-          <ChipSelect options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} equalWidth />
+          <SegmentedControl options={AI_LANGUAGES} value={aiLanguage} onChange={setAiLanguage} />
         </View>
 
         {/* ZAXIRA NUSXA */}

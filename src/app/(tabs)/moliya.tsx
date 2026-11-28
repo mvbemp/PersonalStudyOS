@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, useColors, readableWidth } from '@/theme';
 import { TransactionItem } from '@/features/finance/components/TransactionItem';
 import { useFinanceStore } from '@/features/finance/store';
 import {
@@ -149,7 +149,7 @@ export default function FinanceScreen() {
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md },
+  content: { ...readableWidth, padding: spacing.md },
   balance: {
     borderRadius: radius.xl,
     padding: spacing.lg,

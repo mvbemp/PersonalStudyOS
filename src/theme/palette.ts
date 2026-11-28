@@ -19,6 +19,7 @@ export type Colors = {
   onAccentMuted: string; // gradient ustidagi ikkinchi darajali matn
   glass: string; // gradient ustidagi yarim shaffof tugma foni
   scrim: string; // rasmni to'liq ko'rish oynasi foni
+  dim: string; // pastki oyna ochilganda orqa fonni xiralashtirish
   blue: string;
   violet: string;
   cyan: string;
@@ -41,6 +42,7 @@ export const darkColors: Colors = {
   onAccentMuted: 'rgba(255,255,255,0.85)',
   glass: 'rgba(10,15,30,0.30)',
   scrim: 'rgba(0,0,0,0.95)',
+  dim: 'rgba(0,0,0,0.45)',
   blue: '#5B85FF',
   violet: '#9B6CFA',
   cyan: '#22D3EE',
@@ -63,6 +65,7 @@ export const lightColors: Colors = {
   onAccentMuted: 'rgba(255,255,255,0.85)',
   glass: 'rgba(10,15,30,0.30)',
   scrim: 'rgba(0,0,0,0.95)',
+  dim: 'rgba(0,0,0,0.45)',
   blue: '#2F5BEA',
   violet: '#6D3FE0',
   cyan: '#0B7C92',
@@ -97,3 +100,7 @@ export const typography = {
 
 // Apple tavsiyasi: bosiladigan element kamida 44×44 pt
 export const MIN_TOUCH = 44;
+
+// Katta ekranlarda (iPad) matn juda cho'zilib ketmasligi uchun kontent kengligi chegarasi
+export const CONTENT_MAX_WIDTH = 680;
+export const readableWidth = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' } as const;

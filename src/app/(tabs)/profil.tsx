@@ -3,14 +3,14 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
 import { useActionLogStore } from '@/features/ai/actionLog';
 import { useDocumentsStore } from '@/features/documents/store';
 import { useScheduleStore } from '@/features/schedule/store';
 import { THEME_MODES, useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
-import { makeStyles, radius, spacing, typography } from '@/theme';
+import { makeStyles, radius, readableWidth, spacing, typography } from '@/theme';
 
 export default function ProfileScreen() {
   const styles = useStyles();
@@ -68,7 +68,7 @@ export default function ProfileScreen() {
 
       <ListSection title="Ko‘rinish">
         <View style={styles.themePicker}>
-          <ChipSelect options={THEME_MODES} value={themeMode} onChange={setThemeMode} equalWidth />
+          <SegmentedControl options={THEME_MODES} value={themeMode} onChange={setThemeMode} />
         </View>
       </ListSection>
 
@@ -99,7 +99,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, paddingBottom: spacing.xl },
+  content: { ...readableWidth, padding: spacing.md, paddingBottom: spacing.xl },
   hero: {
     alignItems: 'center',
     backgroundColor: colors.surface,

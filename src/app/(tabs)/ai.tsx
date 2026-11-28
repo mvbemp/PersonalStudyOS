@@ -384,7 +384,7 @@ const useStyles = makeStyles((colors) => ({
   },
   actionText: { flex: 1, color: colors.green, fontSize: 13, lineHeight: 18 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  headerButtons: { flexDirection: 'row', gap: spacing.lg },
+  headerButtons: { flexDirection: 'row', gap: spacing.lg, marginRight: spacing.md },
   photoSuggestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: colors.violet + '66' },
   bubbleImage: { borderRadius: radius.lg, marginBottom: 6, backgroundColor: colors.surface },
   attachmentBar: {

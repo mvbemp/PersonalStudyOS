@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
@@ -114,14 +114,13 @@ export default function DocumentsScreen() {
         </View>
 
         <View style={styles.tabs}>
-          <ChipSelect
+          <SegmentedControl
             options={[
               { value: 'konspekt', label: `Konspektlar (${notes.length})` },
               { value: 'fayl', label: `Fayllar (${files.length})` },
             ]}
             value={tab}
             onChange={setTab}
-            equalWidth
           />
         </View>
 

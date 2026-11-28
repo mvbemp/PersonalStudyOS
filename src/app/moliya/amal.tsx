@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { ChipSelect } from '@/components/form/ChipSelect';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -95,14 +95,13 @@ export default function TransactionFormScreen() {
       <Stack.Screen options={{ title: existing ? 'Yozuvni tahrirlash' : 'Yangi yozuv' }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.block}>
-          <ChipSelect
+          <SegmentedControl
             options={[
               { value: 'xarajat', label: 'Xarajat' },
               { value: 'daromad', label: 'Daromad' },
             ]}
             value={type}
             onChange={changeType}
-            equalWidth
           />
         </View>
 
