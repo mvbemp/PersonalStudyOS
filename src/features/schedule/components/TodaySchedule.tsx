@@ -48,7 +48,7 @@ export function TodaySchedule({ now }: Props) {
             </View>
           )}
         </View>
-        <Link href="/reja" asChild>
+        <Link href={{ pathname: '/reja', params: { view: 'jadval' } }} asChild>
           <Pressable hitSlop={10} style={styles.seeAll}>
             <Text style={styles.seeAllText}>Hammasi</Text>
             <Ionicons name="chevron-forward" size={16} color={colors.blue} />

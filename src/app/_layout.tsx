@@ -5,6 +5,7 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppLock } from '@/components/AppLock';
+import { NotificationSync } from '@/features/planner/NotificationSync';
 import { useColors, useScheme } from '@/theme';
 
 // Kutilmagan xato bo'lsa — tushunarli o'zbekcha ekran (Expo Router shu nomdagi eksportni ishlatadi)
@@ -25,6 +26,7 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <AppLock>
+        <NotificationSync />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: colors.background },
@@ -37,6 +39,11 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Orqaga' }} />
           <Stack.Screen name="qidiruv" options={{ title: 'Qidiruv' }} />
+          <Stack.Screen name="rejalar/reja" options={{ title: 'Reja', presentation: 'modal' }} />
+          <Stack.Screen name="rejalar/ai" options={{ title: 'AI kunlik reja' }} />
+          <Stack.Screen name="pomodoro" options={{ title: 'Pomodoro' }} />
+          <Stack.Screen name="statistika" options={{ title: 'O‘qish statistikasi' }} />
+          <Stack.Screen name="bildirishnomalar" options={{ title: 'Eslatmalar' }} />
           <Stack.Screen name="ai-tarix" options={{ title: 'AI amallari tarixi' }} />
 
           <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />

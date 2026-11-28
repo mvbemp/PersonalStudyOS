@@ -18,6 +18,8 @@ import { useFinanceStore } from '@/features/finance/store';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
+import { useFocusStore } from '@/features/focus/store';
+import { usePlannerStore } from '@/features/planner/store';
 import { todayISO } from './dates';
 import { STORAGE_KEYS } from './storage';
 
@@ -28,6 +30,8 @@ const SECTIONS = {
   finance: useFinanceStore,
   documents: useDocumentsStore,
   settings: useSettingsStore,
+  planner: usePlannerStore,
+  focus: useFocusStore,
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

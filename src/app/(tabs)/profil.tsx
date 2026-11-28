@@ -20,6 +20,7 @@ export default function ProfileScreen() {
   const themeMode = useSettingsStore((s) => s.themeMode);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const biometricLock = useSettingsStore((s) => s.biometricLock);
+  const remindersOn = useSettingsStore((s) => s.reminders.enabled);
 
   const lessonCount = useScheduleStore((s) => s.lessons.length);
   const tasks = useStudyStore((s) => s.tasks);
@@ -55,6 +56,8 @@ export default function ProfileScreen() {
           value={`${notes + files}`}
           onPress={() => router.push('/hujjatlar')}
         />
+        <ListRow icon="timer-outline" tone="red" title="Pomodoro" subtitle="Fokus taymeri" onPress={() => router.push('/pomodoro')} />
+        <ListRow icon="stats-chart-outline" tone="green" title="O‘qish statistikasi" onPress={() => router.push('/statistika')} />
         <ListRow icon="search-outline" tone="blue" title="Umumiy qidiruv" subtitle="Darslar, vazifalar, moliya, konspektlar" onPress={() => router.push('/qidiruv')} />
         <ListRow
           icon="time-outline"
@@ -73,6 +76,7 @@ export default function ProfileScreen() {
       </ListSection>
 
       <ListSection title="Sozlamalar">
+        <ListRow icon="notifications-outline" tone="amber" title="Eslatmalar" value={remindersOn ? 'Yoqilgan' : 'O‘chiq'} onPress={() => router.push('/bildirishnomalar')} />
         <ListRow icon="person-outline" tone="cyan" title="Profil va AI kaliti" onPress={() => router.push('/sozlamalar')} />
         <ListRow
           icon="finger-print"

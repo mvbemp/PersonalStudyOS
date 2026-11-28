@@ -27,6 +27,7 @@ import { LESSON_TYPES, type LessonInput } from '@/features/schedule/types';
 import { validateLesson, WEEK_DAYS } from '@/features/schedule/utils';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
+import { closeScreen } from '@/lib/navigation';
 
 const dayOptions = WEEK_DAYS.map((d) => ({ value: d.day, label: d.short }));
 const typeOptions = LESSON_TYPES.map((t) => ({ value: t, label: t }));
@@ -79,7 +80,7 @@ export default function LessonFormScreen() {
     if (existing) updateLesson(existing.id, cleaned);
     else addLesson(cleaned);
     haptics.success();
-    router.back();
+    closeScreen(router, { pathname: '/reja', params: { view: 'jadval' } });
   };
 
   const handleDelete = async () => {
@@ -91,7 +92,7 @@ export default function LessonFormScreen() {
     });
     if (ok) {
       // Avval ekranni yopamiz, keyin o'chiramiz — shunda "Dars topilmadi" chaqnamaydi
-      router.back();
+      closeScreen(router, { pathname: '/reja', params: { view: 'jadval' } });
       deleteLesson(existing.id);
     }
   };

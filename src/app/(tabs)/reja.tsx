@@ -1,21 +1,22 @@
-// REJA — dars jadvali va vazifalar (imtihonlar ham) bitta joyda.
-// Yuqorida almashtirgich: "Jadval" | "Vazifalar".
+// REJA (Smart Planner) — kalendar, dars jadvali va vazifalar bitta joyda.
+// Yuqorida almashtirgich: "Kalendar" | "Jadval" | "Vazifalar".
 //   /reja?view=vazifalar — to'g'ridan-to'g'ri vazifalarni ochadi (Bosh sahifadagi "Hammasi")
 
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { CalendarView } from '@/features/planner/components/CalendarView';
 import { ScheduleView } from '@/features/schedule/components/ScheduleView';
 import { TasksView } from '@/features/study/components/TasksView';
 import { makeStyles, readableWidth, spacing } from '@/theme';
 
-type View_ = 'jadval' | 'vazifalar';
+type View_ = 'kalendar' | 'jadval' | 'vazifalar';
 
 export default function PlanScreen() {
   const styles = useStyles();
   const params = useLocalSearchParams<{ view?: string }>();
-  const requested: View_ = params.view === 'vazifalar' ? 'vazifalar' : 'jadval';
+  const requested: View_ = params.view === 'vazifalar' || params.view === 'jadval' ? params.view : 'kalendar';
 
   // URL'dagi so'rov o'zgarsa (masalan, Bosh sahifadan "Hammasi"), ko'rinish ham almashadi
   const [view, setView] = useState<View_>(requested);
@@ -31,7 +32,8 @@ export default function PlanScreen() {
         <View style={styles.switcher}>
           <SegmentedControl
             options={[
-              { value: 'jadval', label: 'Dars jadvali' },
+              { value: 'kalendar', label: 'Kalendar' },
+              { value: 'jadval', label: 'Jadval' },
               { value: 'vazifalar', label: 'Vazifalar' },
             ]}
             value={view}
@@ -39,7 +41,7 @@ export default function PlanScreen() {
             accessibilityLabel="Reja bo‘limi"
           />
         </View>
-        {view === 'jadval' ? <ScheduleView /> : <TasksView />}
+        {view === 'kalendar' ? <CalendarView /> : view === 'jadval' ? <ScheduleView /> : <TasksView />}
       </View>
     </View>
   );

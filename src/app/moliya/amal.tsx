@@ -17,6 +17,7 @@ import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
 import { formatAmountInput, formatNumber, parseAmountInput } from '@/lib/money';
+import { closeScreen } from '@/lib/navigation';
 
 export default function TransactionFormScreen() {
   const styles = useStyles();
@@ -63,7 +64,7 @@ export default function TransactionFormScreen() {
     if (existing) updateTransaction(existing.id, input);
     else addTransaction(input);
     haptics.success();
-    router.back();
+    closeScreen(router, '/moliya');
   };
 
   const handleDelete = async () => {
@@ -74,7 +75,7 @@ export default function TransactionFormScreen() {
       confirmText: 'O‘chirish',
     });
     if (ok) {
-      router.back();
+      closeScreen(router, '/moliya');
       deleteTransaction(existing.id);
     }
   };

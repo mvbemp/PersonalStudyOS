@@ -17,6 +17,7 @@ import { PRIORITIES, TASK_KINDS, type TaskInput } from '@/features/study/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
+import { closeScreen } from '@/lib/navigation';
 
 export default function TaskFormScreen() {
   const styles = useStyles();
@@ -67,7 +68,7 @@ export default function TaskFormScreen() {
     if (existing) updateTask(existing.id, cleaned);
     else addTask(cleaned);
     haptics.success();
-    router.back();
+    closeScreen(router, { pathname: '/reja', params: { view: 'vazifalar' } });
   };
 
   const handleDelete = async () => {
@@ -78,7 +79,7 @@ export default function TaskFormScreen() {
       confirmText: 'O‘chirish',
     });
     if (ok) {
-      router.back();
+      closeScreen(router, { pathname: '/reja', params: { view: 'vazifalar' } });
       deleteTask(existing.id);
     }
   };
@@ -166,7 +167,7 @@ export default function TaskFormScreen() {
               variant="secondary"
               onPress={() => {
                 toggleTask(existing.id);
-                router.back();
+                closeScreen(router, { pathname: '/reja', params: { view: 'vazifalar' } });
               }}
               style={styles.gap}
             />

@@ -22,6 +22,8 @@ import { useFinanceStore } from '@/features/finance/store';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
+import { useFocusStore } from '@/features/focus/store';
+import { usePlannerStore } from '@/features/planner/store';
 import { authenticate, shouldRelock } from '@/lib/biometric';
 
 // Xotiradan o'qilishi kutiladigan barcha store'lar
@@ -33,6 +35,8 @@ const PERSISTED_STORES = [
   useDocumentsStore,
   useChatStore,
   useActionLogStore,
+  usePlannerStore,
+  useFocusStore,
 ];
 
 const allHydrated = () => PERSISTED_STORES.every((s) => s.persist.hasHydrated());

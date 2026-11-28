@@ -12,6 +12,7 @@ import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { useDocumentsStore, useNote } from '@/features/documents/store';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
+import { closeScreen } from '@/lib/navigation';
 
 export default function NoteScreen() {
   const styles = useStyles();
@@ -39,7 +40,7 @@ export default function NoteScreen() {
     if (existing) updateNote(existing.id, input);
     else addNote(input);
     haptics.success();
-    router.back();
+    closeScreen(router, '/hujjatlar');
   };
 
   const handleDelete = async () => {
@@ -50,7 +51,7 @@ export default function NoteScreen() {
       confirmText: 'O‘chirish',
     });
     if (ok) {
-      router.back();
+      closeScreen(router, '/hujjatlar');
       deleteNote(existing.id);
     }
   };

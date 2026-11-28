@@ -198,6 +198,31 @@ export async function askGemini(
   return { ok: false, error: 'AI juda ko‘p amal bajarishga urindi. Savolni soddaroq yozib ko‘ring.', actions };
 }
 
+// Tuzilgan (JSON) javob so'rash — masalan, AI kunlik reja. Javob berilgan sxemaga mos keladi.
+export async function askGeminiJson<T>(
+  apiKey: string,
+  instruction: string,
+  prompt: string,
+  schema: Record<string, unknown>,
+): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+  const result = await callGemini(apiKey, {
+    systemInstruction: { parts: [{ text: instruction }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseJsonSchema: schema },
+  });
+  if (!result.ok) return result;
+  if (result.data.promptFeedback?.blockReason) return { ok: false, error: 'AI bu so‘rovga javob bermadi.' };
+  const text = (result.data.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? '')
+    .join('');
+  try {
+    return { ok: true, data: JSON.parse(text) as T };
+  } catch {
+    return { ok: false, error: 'AI javobini o‘qib bo‘lmadi. Qaytadan urinib ko‘ring.' };
+  }
+}
+
 // Bitta HTTP so'rov: yuborish, kutish, javobni o'qish, xatolarni tushunarli qilish
 async function callGemini(
   apiKey: string,
