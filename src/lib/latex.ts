@@ -15,6 +15,8 @@ const SYMBOLS: Record<string, string> = {
   mathbb: '', mathrm: '', mathbf: '', text: '', operatorname: '', displaystyle: '', left: '', right: '', big: '', Big: '',
 };
 
+const FUNCTIONS = new Set(['lim', 'sin', 'cos', 'tan', 'cot', 'log', 'ln', 'exp', 'max', 'min', 'quad', 'qquad', 'text', 'mathrm']);
+
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', n: 'ⁿ', i: 'ⁱ', x: 'ˣ', y: 'ʸ', k: 'ᵏ', m: 'ᵐ', a: 'ᵃ', b: 'ᵇ', c: 'ᶜ', d: 'ᵈ', e: 'ᵉ', t: 'ᵗ', '∞': '^∞', '*': '*' };
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎', n: 'ₙ', i: 'ᵢ', x: 'ₓ', k: 'ₖ', m: 'ₘ', a: 'ₐ', e: 'ₑ', o: 'ₒ', t: 'ₜ', j: 'ⱼ' };
 
@@ -80,6 +82,8 @@ export function latexToUnicode(input: string): string {
         out += latexToUnicode(a) + (cmd === 'vec' ? '⃗' : cmd === 'hat' ? '̂' : '̄');
       } else if (cmd in SYMBOLS) {
         out += SYMBOLS[cmd];
+        // LaTeX'da belgidan keyingi bo'sh joy yozilmaydi: \Delta U → ΔU (lekin \sin x — funksiya nomidan keyin qoladi)
+        if (!FUNCTIONS.has(cmd) && s[i] === ' ' && /[A-Za-z]/.test(s[i + 1] ?? '')) i++;
       } else {
         out += cmd; // noma'lum buyruq — nomini yozamiz
       }

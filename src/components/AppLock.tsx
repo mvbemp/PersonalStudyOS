@@ -25,6 +25,7 @@ import { useStudyStore } from '@/features/study/store';
 import { useFocusStore } from '@/features/focus/store';
 import { usePlannerStore } from '@/features/planner/store';
 import { useMemoryStore } from '@/features/ai/memory';
+import { STUDY_CENTER_STORES } from '@/features/studyCenter/stores';
 import { authenticate, shouldRelock } from '@/lib/biometric';
 
 // Xotiradan o'qilishi kutiladigan barcha store'lar
@@ -39,6 +40,7 @@ const PERSISTED_STORES = [
   usePlannerStore,
   useFocusStore,
   useMemoryStore,
+  ...STUDY_CENTER_STORES,
 ];
 
 const allHydrated = () => PERSISTED_STORES.every((s) => s.persist.hasHydrated());

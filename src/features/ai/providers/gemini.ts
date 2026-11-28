@@ -8,7 +8,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { Platform } from 'react-native';
 import { createSSEParser } from '@/lib/sse';
 import { loadImageBase64 } from '../imageService';
-import type { AIProvider, ChatTurn, ProviderState, RoundOptions, RoundResult, ToolCall, TokenUsage } from './types';
+import type { AIProvider, ChatTurn, JsonOptions, JsonResult, ProviderState, RoundOptions, RoundResult, ToolCall, TokenUsage } from './types';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const IMAGE_LIMIT = 2;
@@ -221,17 +221,20 @@ export const geminiProvider: AIProvider = {
     return next;
   },
 
-  async generateJson<T>({ apiKey, model, instruction, prompt, schema }: { apiKey: string; model: string; instruction: string; prompt: string; schema: Record<string, unknown> }) {
+  async generateJson<T>({ apiKey, model, instruction, prompt, schema, attachments, maxOutputTokens, signal }: JsonOptions): Promise<JsonResult<T>> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), attachments?.length ? TIMEOUT_MS * 2 : TIMEOUT_MS);
+    const onUserAbort = () => controller.abort();
+    signal?.addEventListener('abort', onUserAbort);
     try {
       const response = await doFetch(`${BASE}/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instruction }] },
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseJsonSchema: schema },
+          // Hujjat avval, keyin topshiriq — Gemini tavsiyasi
+          contents: [{ role: 'user', parts: [...(attachments ?? []).map((a) => ({ inlineData: { mimeType: a.mimeType, data: a.data } })), { text: prompt }] }],
+          generationConfig: { maxOutputTokens: maxOutputTokens ?? 4096, responseMimeType: 'application/json', responseJsonSchema: schema },
         }),
         signal: controller.signal,
       });
@@ -241,19 +244,23 @@ export const geminiProvider: AIProvider = {
       } catch {
         return { ok: false as const, error: `AI xizmatidan noto‘g‘ri javob keldi (${response.status}).` };
       }
-      if (!response.ok) return { ok: false as const, error: describeGeminiError(response.status, data.error?.message ?? '') };
+      if (!response.ok) return { ok: false as const, status: response.status, error: describeGeminiError(response.status, data.error?.message ?? ''), retryAfterSec: retryAfter(data.error) };
       if (data.promptFeedback?.blockReason) return { ok: false as const, error: 'AI bu so‘rovga javob bermadi.' };
       const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+      const finish = data.candidates?.[0]?.finishReason;
+      const u = data.usageMetadata;
       try {
-        return { ok: true as const, data: JSON.parse(text) as T };
+        return { ok: true as const, data: JSON.parse(text) as T, usage: u ? { input: u.promptTokenCount ?? 0, output: u.candidatesTokenCount ?? 0, total: u.totalTokenCount ?? 0 } : undefined };
       } catch {
-        return { ok: false as const, error: 'AI javobini o‘qib bo‘lmadi. Qaytadan urinib ko‘ring.' };
+        return { ok: false as const, error: finish === 'MAX_TOKENS' ? 'AI javobi juda uzun bo‘lib, kesilib qoldi. Kamroq hajm bilan urinib ko‘ring.' : 'AI javobini o‘qib bo‘lmadi. Qaytadan urinib ko‘ring.' };
       }
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return { ok: false as const, error: 'Javob juda uzoq kutildi. Qaytadan urinib ko‘ring.' };
+      if (error instanceof Error && error.name === 'AbortError')
+        return { ok: false as const, error: signal?.aborted ? 'To‘xtatildi.' : 'Javob juda uzoq kutildi. Qaytadan urinib ko‘ring.' };
       return { ok: false as const, error: 'Internetga ulanib bo‘lmadi. Aloqani tekshiring.' };
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', onUserAbort);
     }
   },
 };

@@ -1,11 +1,10 @@
 // AI XIZMATI — tizim ko'rsatmasi, kunlik kontekst va tuzilgan (JSON) so'rovlar.
 // Tarmoq bilan ishlash provayderlarda (providers/), suhbat sikli — agent.ts da.
 
-import { useSettingsStore, type AiLanguage } from '@/features/settings/store';
+import type { AiLanguage } from '@/features/settings/store';
 import { getDayName } from '@/features/schedule/utils';
 import { addDaysISO, formatUzbekDate, fromISODate, todayISO } from '@/lib/dates';
-import { getApiKey } from '@/lib/secureKey';
-import { resolveModel } from './providers/registry';
+import { aiJson } from './request';
 
 export const SYSTEM_PROMPT = `Sen "Personal Study OS" mobil ilovasidagi AI yordamchisan — talabaning shaxsiy o'quv yordamchisi va agenti.
 
@@ -26,6 +25,7 @@ Rasm (daftar, kitob, doska, test): avval rasmda nima borligini ayt; har bir masa
 Agent (ilovani boshqarish):
 - Talaba qo'shish, tahrirlash, belgilash, o'chirish, reja tuzish yoki hisobot so'rasa — funksiyani chaqirib bajar.
 - Ma'lumot kerak bo'lsa avval o'qi: list_lessons, list_tasks, get_day_overview, finance_report, search_notes. Kerak bo'lmasa chaqirma.
+- O'quv markazi: hujjat ichidan savol — list_study_documents → search_study_document (javobda manba betini ko'rsat). Baho, davomat, GPA, zaif mavzular — academic_summary, add_grade, mark_attendance. Yodlash uchun — create_flashcards.
 - Kunlik reja: avval get_day_overview, keyin create_day_plan (faqat bo'sh vaqtlarga). Imtihonga tayyorgarlik: list_tasks → kerakli kunlar uchun get_day_overview → create_exam_prep_plan.
 - Sanalarni pastdagi bugungi sanadan hisobla. Muhim ma'lumot yetishmasa — taxmin qilma, qisqa savol ber.
 - Muhim amallar uchun ilova foydalanuvchidan o'zi tasdiq so'raydi. Rad etilsa — qayta urinma.
@@ -64,16 +64,13 @@ export function buildDailyContext({ language }: { language: AiLanguage }): strin
 }
 
 // Tuzilgan (JSON) javob — masalan, Smart Planner'dagi AI kunlik reja.
-// apiKey berilsa (eski chaqiruvlar) — shu bilan, aks holda saqlangan kalit bilan.
+// apiKey berilsa (eski chaqiruvlar) — shu bilan, aks holda saqlangan kalit bilan. Limit va zaxira model — aiJson da.
 export async function askGeminiJson<T>(
   apiKey: string | null,
   instruction: string,
   prompt: string,
   schema: Record<string, unknown>,
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-  const key = apiKey ?? (await getApiKey());
-  if (!key) return { ok: false, error: 'AI ulanmagan: AI sozlamalarida Gemini API kalitini kiriting.' };
-  const resolved = resolveModel(useSettingsStore.getState().aiModel, { text: prompt, hasImage: false, kind: 'plan' }, new Set(['gemini']));
-  if (!resolved) return { ok: false, error: 'Mos AI modeli topilmadi.' };
-  return resolved.provider.generateJson<T>({ apiKey: key, model: resolved.model.id, instruction, prompt, schema });
+  const r = await aiJson<T>({ apiKey, instruction, prompt, schema, kind: 'plan' });
+  return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
 }

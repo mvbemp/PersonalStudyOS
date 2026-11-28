@@ -10,6 +10,7 @@ import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import type { IconName } from '@/constants/modules';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { clearStudyCenter } from '@/features/studyCenter/stores';
 import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
 import { useFinanceStore } from '@/features/finance/store';
@@ -109,6 +110,7 @@ export default function SettingsScreen() {
     { label: 'Moliyani tozalash', icon: 'wallet-outline', message: 'Barcha daromad va xarajatlar o‘chiriladi.', run: clearFinance },
     { label: 'Hujjatlarni tozalash', icon: 'document-text-outline', message: 'Barcha konspektlar va fayllar o‘chiriladi. Konspektlar zaxiradan qaytadi, lekin fayllarning o‘zi (PDF, rasm) butunlay o‘chadi.', run: clearDocuments },
     { label: 'AI suhbatlarni tozalash', icon: 'chatbubbles-outline', message: 'Barcha AI suhbatlari o‘chiriladi.', run: clearChat },
+    { label: 'O‘quv markazini tozalash', icon: 'school-outline', message: 'O‘quv markazidagi hujjat tahlillari, testlar, kartochkalar, baholar, davomat va tayyorgarlik rejalari o‘chiriladi (asl fayllar va konspektlar qoladi).', run: clearStudyCenter },
   ];
 
   const runDataAction = async (action: (typeof dataActions)[number]) => {

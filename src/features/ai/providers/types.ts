@@ -61,5 +61,19 @@ export interface AIProvider {
   start(system: string, history: ChatTurn[]): Promise<ProviderState>;
   round(state: ProviderState, options: RoundOptions): Promise<RoundResult>;
   addToolResults(state: ProviderState, results: { call: ToolCall; response: Record<string, unknown> }[]): ProviderState;
-  generateJson<T>(options: { apiKey: string; model: string; instruction: string; prompt: string; schema: Record<string, unknown> }): Promise<{ ok: true; data: T } | { ok: false; error: string }>;
+  generateJson<T>(options: JsonOptions): Promise<JsonResult<T>>;
 }
+
+// Tuzilgan (JSON) so'rov — hujjat/rasm biriktirish mumkin (base64)
+export type Attachment = { mimeType: string; data: string };
+export type JsonOptions = {
+  apiKey: string;
+  model: string;
+  instruction: string;
+  prompt: string;
+  schema: Record<string, unknown>;
+  attachments?: Attachment[];
+  maxOutputTokens?: number;
+  signal?: AbortSignal;
+};
+export type JsonResult<T> = { ok: true; data: T; usage?: TokenUsage } | { ok: false; error: string; status?: number; retryAfterSec?: number };

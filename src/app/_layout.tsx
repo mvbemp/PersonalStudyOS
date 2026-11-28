@@ -49,6 +49,21 @@ export default function RootLayout() {
           <Stack.Screen name="ai-suhbatlar" options={{ title: 'Suhbatlar' }} />
           <Stack.Screen name="ai-xotira" options={{ title: 'AI xotirasi' }} />
 
+          <Stack.Screen name="oquv-markazi/index" options={{ title: 'AI O‘quv markazi' }} />
+          <Stack.Screen name="oquv-markazi/hujjatlar" options={{ title: 'PDF va hujjatlar' }} />
+          <Stack.Screen name="oquv-markazi/hujjat" options={{ title: 'Hujjat' }} />
+          <Stack.Screen name="oquv-markazi/testlar" options={{ title: 'AI Test' }} />
+          <Stack.Screen name="oquv-markazi/test-yaratish" options={{ title: 'Yangi test' }} />
+          <Stack.Screen name="oquv-markazi/test" options={{ title: 'Test' }} />
+          <Stack.Screen name="oquv-markazi/kartochkalar" options={{ title: 'Kartochkalar' }} />
+          <Stack.Screen name="oquv-markazi/toplam" options={{ title: 'To‘plam' }} />
+          <Stack.Screen name="oquv-markazi/takrorlash" options={{ title: 'Takrorlash' }} />
+          <Stack.Screen name="oquv-markazi/imtihon" options={{ title: 'Imtihonga tayyorgarlik' }} />
+          <Stack.Screen name="oquv-markazi/tayyorgarlik" options={{ title: 'Tayyorgarlik' }} />
+          <Stack.Screen name="oquv-markazi/akademik" options={{ title: 'Akademik statistika' }} />
+          <Stack.Screen name="oquv-markazi/baho" options={{ title: 'Baho', presentation: 'modal' }} />
+          <Stack.Screen name="oquv-markazi/baholash" options={{ title: 'Baholash tizimi' }} />
+
           <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/dars" options={{ title: 'Dars', presentation: 'modal' }} />
           <Stack.Screen name="moliya/amal" options={{ title: 'Yozuv', presentation: 'modal' }} />

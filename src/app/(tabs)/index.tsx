@@ -14,6 +14,7 @@ import { TodaySchedule } from '@/features/schedule/components/TodaySchedule';
 import { useSettingsStore } from '@/features/settings/store';
 import { DailyProgress, NextExam } from '@/features/study/components/HomeInsights';
 import { TodayTasks } from '@/features/study/components/TodayTasks';
+import { StudyCenterCard } from '@/features/studyCenter/components/StudyCenterCard';
 import { useNow } from '@/hooks/useNow';
 import { formatUzbekDate, getGreeting } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
@@ -53,6 +54,7 @@ export default function HomeScreen() {
         <NextExam />
         <TodaySchedule now={now} />
         <TodayTasks />
+        <StudyCenterCard />
 
         {/* AI yordamchi kartochkasi */}
         <Pressable

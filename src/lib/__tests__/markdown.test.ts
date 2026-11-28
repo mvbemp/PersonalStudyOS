@@ -18,6 +18,8 @@ describe('LaTeX → Unicode', () => {
     ['x^{2z}', 'x^(2z)'], // ustki indeks belgisi yo'q harf — chiziqli
     ['\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1', 'lim_(x → 0) (sin x)⁄x = 1'],
     ['\\mathbb{R}', 'ℝ'],
+    ['\\Delta U = Q - A', 'ΔU = Q - A'],
+    ['\\sin x', 'sin x'],
   ])('%s', (tex, expected) => {
     expect(latexToUnicode(tex)).toBe(expected);
   });

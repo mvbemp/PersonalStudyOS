@@ -21,6 +21,7 @@ import { useStudyStore } from '@/features/study/store';
 import { useFocusStore } from '@/features/focus/store';
 import { usePlannerStore } from '@/features/planner/store';
 import { useMemoryStore } from '@/features/ai/memory';
+import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStudyDocsStore } from '@/features/studyCenter/stores';
 import { todayISO } from './dates';
 import { STORAGE_KEYS } from './storage';
 
@@ -34,6 +35,12 @@ const SECTIONS = {
   planner: usePlannerStore,
   focus: useFocusStore,
   memory: useMemoryStore, // AI xotirasi
+  // AI O'quv markazi (hujjat matni fayllarda — zaxiraga kirmaydi, kerak bo'lsa qayta ajratiladi)
+  studyDocs: useStudyDocsStore,
+  quizzes: useQuizStore,
+  flashcards: useCardsStore,
+  academic: useAcademicStore,
+  examPrep: useExamPrepStore,
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

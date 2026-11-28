@@ -1,0 +1,208 @@
+// AI O'QUV MARKAZI — saqlanadigan ma'lumotlar (har biri alohida, telefon xotirasida).
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { todayISO } from '@/lib/dates';
+import { SCALE_PRESETS, type AttendanceRecord, type AttendanceStatus, type Grade, type GradingScale } from '@/lib/gpa';
+import { createId } from '@/lib/id';
+import { persistOptions } from '@/lib/persist';
+import { newSrs, review, type Rating } from '@/lib/srs';
+import { STORAGE_KEYS } from '@/lib/storage';
+import { deletePages } from './textCache';
+import type { Deck, ExamPrep, Flashcard, QaItem, Quiz, QuizAttempt, StudyDoc } from './types';
+
+// ---------- Hujjatlar ----------
+
+type DocInput = Pick<StudyDoc, 'title' | 'subject' | 'kind' | 'source'>;
+type DocsState = {
+  docs: StudyDoc[];
+  addDoc: (input: DocInput) => string;
+  updateDoc: (id: string, patch: Partial<StudyDoc>) => void;
+  addQa: (id: string, item: Omit<QaItem, 'id' | 'at'>) => void;
+  deleteDoc: (id: string) => void;
+  clearAll: () => void;
+};
+
+export const useStudyDocsStore = create<DocsState>()(
+  persist(
+    (set, get) => ({
+      docs: [],
+      addDoc: (input) => {
+        const id = createId();
+        const doc: StudyDoc = { ...input, id, status: 'yangi', donePages: 0, charCount: 0, aiConsent: false, qa: [], createdAt: Date.now(), updatedAt: Date.now() };
+        set((s) => ({ docs: [doc, ...s.docs] }));
+        return id;
+      },
+      updateDoc: (id, patch) => set((s) => ({ docs: s.docs.map((d) => (d.id === id ? { ...d, ...patch, updatedAt: Date.now() } : d)) })),
+      addQa: (id, item) =>
+        set((s) => ({ docs: s.docs.map((d) => (d.id === id ? { ...d, qa: [...d.qa, { ...item, id: createId(), at: Date.now() }].slice(-30) } : d)) })),
+      deleteDoc: (id) => {
+        deletePages(id);
+        set((s) => ({ docs: s.docs.filter((d) => d.id !== id) }));
+      },
+      clearAll: () => {
+        for (const d of get().docs) deletePages(d.id);
+        set({ docs: [] });
+      },
+    }),
+    persistOptions<DocsState>({ name: STORAGE_KEYS.studyDocs, version: 1 }),
+  ),
+);
+
+// ---------- Testlar ----------
+
+type QuizState = {
+  quizzes: Quiz[];
+  attempts: QuizAttempt[];
+  addQuiz: (quiz: Omit<Quiz, 'id' | 'createdAt'>) => string;
+  deleteQuiz: (id: string) => void;
+  addAttempt: (a: Omit<QuizAttempt, 'id' | 'finishedAt'>) => string;
+  clearAll: () => void;
+};
+
+export const useQuizStore = create<QuizState>()(
+  persist(
+    (set) => ({
+      quizzes: [],
+      attempts: [],
+      addQuiz: (quiz) => {
+        const id = createId();
+        set((s) => ({ quizzes: [{ ...quiz, id, createdAt: Date.now() }, ...s.quizzes] }));
+        return id;
+      },
+      deleteQuiz: (id) => set((s) => ({ quizzes: s.quizzes.filter((q) => q.id !== id), attempts: s.attempts.filter((a) => a.quizId !== id) })),
+      addAttempt: (a) => {
+        const id = createId();
+        set((s) => ({ attempts: [...s.attempts, { ...a, id, finishedAt: Date.now() }] }));
+        return id;
+      },
+      clearAll: () => set({ quizzes: [], attempts: [] }),
+    }),
+    persistOptions<QuizState>({ name: STORAGE_KEYS.quizzes, version: 1 }),
+  ),
+);
+
+// ---------- Kartochkalar ----------
+
+export type CardInput = { front: string; back: string; topic?: string; page?: number };
+type CardsState = {
+  decks: Deck[];
+  cards: Flashcard[];
+  addDeck: (deck: Omit<Deck, 'id' | 'createdAt'>, cards: CardInput[]) => string;
+  addCards: (deckId: string, cards: CardInput[]) => string[];
+  updateCard: (id: string, patch: Pick<Flashcard, 'front' | 'back'>) => void;
+  deleteCard: (id: string) => void;
+  deleteDeck: (id: string) => void;
+  reviewCard: (id: string, rating: Rating, today?: string) => void;
+  clearAll: () => void;
+};
+
+const makeCards = (deckId: string, cards: CardInput[]): Flashcard[] =>
+  cards.map((c) => ({ id: createId(), deckId, front: c.front.trim(), back: c.back.trim(), topic: c.topic?.trim() ?? '', page: c.page, srs: newSrs(todayISO()) }));
+
+export const useCardsStore = create<CardsState>()(
+  persist(
+    (set) => ({
+      decks: [],
+      cards: [],
+      addDeck: (deck, cards) => {
+        const id = createId();
+        set((s) => ({ decks: [{ ...deck, id, createdAt: Date.now() }, ...s.decks], cards: [...s.cards, ...makeCards(id, cards)] }));
+        return id;
+      },
+      addCards: (deckId, cards) => {
+        const made = makeCards(deckId, cards);
+        set((s) => ({ cards: [...s.cards, ...made] }));
+        return made.map((c) => c.id);
+      },
+      updateCard: (id, patch) => set((s) => ({ cards: s.cards.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
+      deleteCard: (id) => set((s) => ({ cards: s.cards.filter((c) => c.id !== id) })),
+      deleteDeck: (id) => set((s) => ({ decks: s.decks.filter((d) => d.id !== id), cards: s.cards.filter((c) => c.deckId !== id) })),
+      reviewCard: (id, rating, today = todayISO()) => set((s) => ({ cards: s.cards.map((c) => (c.id === id ? { ...c, srs: review(c.srs, rating, today) } : c)) })),
+      clearAll: () => set({ decks: [], cards: [] }),
+    }),
+    persistOptions<CardsState>({ name: STORAGE_KEYS.flashcards, version: 1 }),
+  ),
+);
+
+// ---------- Akademik natijalar ----------
+
+type AcademicState = {
+  grades: Grade[];
+  attendance: AttendanceRecord[];
+  scale: GradingScale;
+  credits: Record<string, number>;
+  addGrade: (g: Omit<Grade, 'id' | 'createdAt'>) => string;
+  updateGrade: (id: string, g: Omit<Grade, 'id' | 'createdAt'>) => void;
+  deleteGrade: (id: string) => void;
+  markAttendance: (lessonId: string, subject: string, date: string, status: AttendanceStatus | null) => void;
+  setScale: (scale: GradingScale) => void;
+  setCredits: (subject: string, credits: number) => void;
+  clearAll: () => void;
+};
+
+export const useAcademicStore = create<AcademicState>()(
+  persist(
+    (set) => ({
+      grades: [],
+      attendance: [],
+      scale: SCALE_PRESETS[0],
+      credits: {},
+      addGrade: (g) => {
+        const id = createId();
+        set((s) => ({ grades: [...s.grades, { ...g, id, createdAt: Date.now() }] }));
+        return id;
+      },
+      updateGrade: (id, g) => set((s) => ({ grades: s.grades.map((x) => (x.id === id ? { ...x, ...g } : x)) })),
+      deleteGrade: (id) => set((s) => ({ grades: s.grades.filter((g) => g.id !== id) })),
+      // Bir dars + bir sana uchun bitta yozuv; status null — belgini olib tashlash
+      markAttendance: (lessonId, subject, date, status) =>
+        set((s) => {
+          const rest = s.attendance.filter((a) => !(a.lessonId === lessonId && a.date === date));
+          return { attendance: status ? [...rest, { id: createId(), lessonId, subject, date, status }] : rest };
+        }),
+      setScale: (scale) => set({ scale }),
+      setCredits: (subject, credits) => set((s) => ({ credits: { ...s.credits, [subject]: credits } })),
+      clearAll: () => set({ grades: [], attendance: [] }),
+    }),
+    persistOptions<AcademicState>({ name: STORAGE_KEYS.academic, version: 1 }),
+  ),
+);
+
+// ---------- Imtihonga tayyorgarlik ----------
+
+type PrepState = {
+  preps: ExamPrep[];
+  addPrep: (p: Omit<ExamPrep, 'id' | 'createdAt' | 'updatedAt' | 'planEventIds'>) => string;
+  updatePrep: (id: string, patch: Partial<ExamPrep>) => void;
+  deletePrep: (id: string) => void;
+  clearAll: () => void;
+};
+
+export const useExamPrepStore = create<PrepState>()(
+  persist(
+    (set) => ({
+      preps: [],
+      addPrep: (p) => {
+        const id = createId();
+        set((s) => ({ preps: [{ ...p, id, planEventIds: [], createdAt: Date.now(), updatedAt: Date.now() }, ...s.preps] }));
+        return id;
+      },
+      updatePrep: (id, patch) => set((s) => ({ preps: s.preps.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: Date.now() } : p)) })),
+      deletePrep: (id) => set((s) => ({ preps: s.preps.filter((p) => p.id !== id) })),
+      clearAll: () => set({ preps: [] }),
+    }),
+    persistOptions<PrepState>({ name: STORAGE_KEYS.examPrep, version: 1 }),
+  ),
+);
+
+export const STUDY_CENTER_STORES = [useStudyDocsStore, useQuizStore, useCardsStore, useAcademicStore, useExamPrepStore];
+
+// Sozlamalar → "O'quv markazini tozalash" (avval avtomatik zaxira olinadi)
+export function clearStudyCenter() {
+  useStudyDocsStore.getState().clearAll();
+  useQuizStore.getState().clearAll();
+  useCardsStore.getState().clearAll();
+  useAcademicStore.getState().clearAll();
+  useExamPrepStore.getState().clearAll();
+}

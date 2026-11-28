@@ -22,6 +22,11 @@ export const STORAGE_KEYS = {
   planner: 'pso.planner',
   focus: 'pso.focus',
   memory: 'pso.ai-xotira',
+  studyDocs: 'pso.oquv-hujjatlar',
+  quizzes: 'pso.testlar',
+  flashcards: 'pso.kartochkalar',
+  academic: 'pso.akademik',
+  examPrep: 'pso.imtihon-tayyorlov',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

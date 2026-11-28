@@ -49,6 +49,13 @@ export default function ProfileScreen() {
 
       <ListSection title="Bo‘limlar">
         <ListRow
+          icon="sparkles-outline"
+          tone="violet"
+          title="AI O‘quv markazi"
+          subtitle="PDF tahlil, testlar, kartochkalar, GPA"
+          onPress={() => router.push('/oquv-markazi')}
+        />
+        <ListRow
           icon="document-text-outline"
           tone="amber"
           title="Hujjatlar"
