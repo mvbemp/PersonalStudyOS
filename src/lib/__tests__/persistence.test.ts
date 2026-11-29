@@ -9,15 +9,19 @@ import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore } from '@/features/study/store';
 import { createBackup, getAutoSnapshot, restoreBackup, validateBackup } from '@/lib/backup';
 import { runMigrations } from '@/lib/persist';
-import { appStorage, listRescuedKeys, STORAGE_KEYS } from '@/lib/storage';
+import { __setEngineForTests, appStorage, flushPendingWrites, listRescuedKeys, STORAGE_KEYS } from '@/lib/storage';
 
 // (jest.mock chaqiruvlari import'lardan oldin avtomatik bajariladi)
 // Fayl/ulashish modullari bu testlarda kerak emas (ular faqat telefonda ishlaydi)
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 jest.mock('expo-file-system', () => ({ File: jest.fn(), Directory: jest.fn(), Paths: {} }));
+jest.mock('expo-image-picker', () => ({}));
+jest.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: { JPEG: 'jpeg' } }));
 
 beforeEach(async () => {
+  await flushPendingWrites();
+  __setEngineForTests(null); // kutilayotgan yozuvlar tozalanadi, ombor qayta tanlanadi
   await AsyncStorage.clear();
 });
 
@@ -80,14 +84,14 @@ describe('Zaxira nusxa', () => {
   test('to‘liq aylanish: zaxira → o‘chirish → tiklash', async () => {
     useStudyStore.getState().addTask({ title: 'Referat', subject: '', dueDate: null, priority: 'orta', note: '' });
     useFinanceStore.getState().addTransaction({ type: 'xarajat', amount: 25000, category: 'ovqat', date: '2026-11-28', note: 'tushlik' });
-    await new Promise((r) => setTimeout(r, 0)); // saqlash tugashini kutamiz
+    await flushPendingWrites(); // kechiktirilgan yozuvlar saqlanadi
 
     const backup = await createBackup();
     expect(validateBackup(backup)).toBeNull();
 
     useStudyStore.getState().clearAll();
     useFinanceStore.getState().clearAll();
-    await new Promise((r) => setTimeout(r, 0));
+    await flushPendingWrites();
     expect(useStudyStore.getState().tasks).toHaveLength(0);
 
     await restoreBackup(backup);
@@ -97,7 +101,7 @@ describe('Zaxira nusxa', () => {
 
   test('tiklashdan oldin joriy holat avtomatik saqlanadi', async () => {
     useStudyStore.getState().addTask({ title: 'Joriy vazifa', subject: '', dueDate: null, priority: 'orta', note: '' });
-    await new Promise((r) => setTimeout(r, 0));
+    await flushPendingWrites();
     const empty = { app: 'PersonalStudyOS' as const, format: 1, createdAt: new Date().toISOString(), sections: {} };
     await restoreBackup(empty);
     const snap = await getAutoSnapshot();

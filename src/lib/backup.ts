@@ -1,31 +1,36 @@
-// ZAXIRA NUSXA (BACKUP) — ma'lumotlar yo'qolishining oldini olish.
+// ZAXIRA NUSXA (BACKUP) VA TIKLASH (RESTORE)
 //
-//  • createBackup()      — barcha bo'limlarni bitta obyektga yig'adi
-//  • exportBackupFile()  — uni .json fayl qilib ulashadi (Telegram, Drive va h.k.)
-//  • restoreBackup()     — fayldan tiklaydi (eski versiyadagi zaxira ham migratsiya orqali ishlaydi)
-//  • saveAutoSnapshot()  — ommaviy o'chirishdan OLDIN avtomatik nusxa (oxirgisi saqlanadi)
+//  • createBackup()      — barcha bo'limlar (darslar, vazifalar, moliya, konspektlar, AI suhbatlari...)
+//  • exportBackupFile()  — ZIP fayl: ma'lumot + biriktirilgan PDF/rasmlar; ixtiyoriy PAROL bilan shifrlash
+//  • pickBackupFile() → openBackup() — faylni o'qish va QAT'IY tekshirish (tiklashdan oldin)
+//  • restoreBackup()     — tiklash (oldin joriy holatning avtomatik nusxasi olinadi)
+//  • saveAutoSnapshot()  — ommaviy o'chirish va tiklashdan OLDIN avtomatik nusxa
 //
-// Eslatma: AI suhbati va biriktirilgan fayllarning o'zi (PDF, rasm) zaxiraga kirmaydi —
-// faqat ular haqidagi ma'lumot. Fayllarni alohida saqlash kerak.
+// API kalitlari zaxiraga HECH QACHON kirmaydi: ular himoyalangan omborda (SecureStore) va
+// zaxiraga faqat ro'yxatdagi bo'limlar olinadi. Format tafsilotlari — backupFormat.ts.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+import { useActionLogStore } from '@/features/ai/actionLog';
+import { useMemoryStore } from '@/features/ai/memory';
+import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
 import { useFinanceStore } from '@/features/finance/store';
-import { useScheduleStore } from '@/features/schedule/store';
-import { useSettingsStore } from '@/features/settings/store';
-import { useStudyStore } from '@/features/study/store';
 import { useFocusStore } from '@/features/focus/store';
 import { usePlannerStore } from '@/features/planner/store';
-import { useMemoryStore } from '@/features/ai/memory';
+import { useScheduleStore } from '@/features/schedule/store';
+import { useSettingsStore } from '@/features/settings/store';
 import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStudyDocsStore } from '@/features/studyCenter/stores';
+import { useStudyStore } from '@/features/study/store';
+import { buildManifest, encrypt, FILE_DIRS, hashHex, isEncrypted, packZip, parseBackup, relinkFileUris, summarize, validateManifest, type FileEntry, type Manifest, type ParsedBackup } from './backupFormat';
 import { todayISO } from './dates';
-import { STORAGE_KEYS } from './storage';
+import { flushPendingWrites, kv, STORAGE_KEYS } from './storage';
 
-// Zaxiraga kiradigan bo'limlar va ularning store'lari
+// Zaxiraga kiradigan bo'limlar (faqat shular — ro'yxatdan tashqari hech narsa olinmaydi)
 const SECTIONS = {
   schedule: useScheduleStore,
   study: useStudyStore,
@@ -34,8 +39,9 @@ const SECTIONS = {
   settings: useSettingsStore,
   planner: usePlannerStore,
   focus: useFocusStore,
+  chat: useChatStore, // AI suhbatlari
+  aiLog: useActionLogStore, // AI amallari tarixi
   memory: useMemoryStore, // AI xotirasi
-  // AI O'quv markazi (hujjat matni fayllarda — zaxiraga kirmaydi, kerak bo'lsa qayta ajratiladi)
   studyDocs: useStudyDocsStore,
   quizzes: useQuizStore,
   flashcards: useCardsStore,
@@ -45,139 +51,156 @@ const SECTIONS = {
 
 type SectionKey = keyof typeof SECTIONS;
 const SECTION_KEYS = Object.keys(SECTIONS) as SectionKey[];
-
-export const BACKUP_FORMAT = 1;
 const AUTO_SNAPSHOT_KEY = 'pso.avto-zaxira';
+const MAX_FILES_BYTES = 150 * 1024 * 1024; // fayllar jami 150 MB dan oshsa — fayllarsiz zaxira taklif qilinadi
 
-export type BackupFile = {
-  app: 'PersonalStudyOS';
-  format: number;
-  createdAt: string;
-  reason?: string;
-  // Har bir bo'lim xotirada qanday saqlangan bo'lsa, shundayligicha: { version, state }
-  sections: Partial<Record<SectionKey, { version: number; state: unknown }>>;
-};
+export { BACKUP_FORMAT } from './backupFormat';
+export type BackupFile = Manifest;
 
-export async function createBackup(reason?: string): Promise<BackupFile> {
-  const sections: BackupFile['sections'] = {};
+// Har bo'limning ilovadagi joriy versiyasi (zaxira yangiroq bo'lsa — rad etiladi)
+const knownSections = (): Record<string, number> =>
+  Object.fromEntries(SECTION_KEYS.map((k) => [k, SECTIONS[k].persist.getOptions().version ?? 0]));
+
+export async function createBackup(reason?: string, files: FileEntry[] = []): Promise<Manifest> {
+  await flushPendingWrites();
+  const sections: Manifest['sections'] = {};
   for (const key of SECTION_KEYS) {
-    const raw = await AsyncStorage.getItem(STORAGE_KEYS[key]);
+    const raw = await kv.getItem(STORAGE_KEYS[key]);
     if (!raw) continue;
     try {
       sections[key] = JSON.parse(raw);
     } catch {
-      // buzilgan bo'limni o'tkazib yuboramiz (u storage.ts da alohida saqlanadi)
+      // buzilgan bo'lim o'tkazib yuboriladi (u storage.ts da alohida saqlangan)
     }
   }
-  return { app: 'PersonalStudyOS', format: BACKUP_FORMAT, createdAt: new Date().toISOString(), reason, sections };
+  return buildManifest(sections, { reason, appVersion: Constants.expoConfig?.version, files });
 }
 
-// Fayl haqiqatan ham bizning zaxiramizmi? Xato bo'lsa — o'zbekcha sabab, aks holda null
 export function validateBackup(data: unknown): string | null {
-  const b = data as Partial<BackupFile> | null;
-  if (!b || typeof b !== 'object' || b.app !== 'PersonalStudyOS') return 'Bu fayl Personal Study OS zaxirasi emas.';
-  if (typeof b.format !== 'number' || b.format > BACKUP_FORMAT) {
-    return 'Zaxira ilovaning yangiroq versiyasida yaratilgan. Avval ilovani yangilang.';
-  }
-  if (!b.sections || typeof b.sections !== 'object') return 'Zaxira faylida ma’lumot yo‘q.';
-  for (const [key, value] of Object.entries(b.sections)) {
-    if (!SECTION_KEYS.includes(key as SectionKey)) continue;
-    const v = value as { version?: unknown; state?: unknown };
-    if (typeof v?.version !== 'number' || typeof v.state !== 'object' || v.state === null) {
-      return `"${key}" bo‘limi buzilgan.`;
+  return validateManifest(data as Manifest, knownSections());
+}
+
+// ---------- Fayllar (PDF, rasm, ajratilgan matnlar) ----------
+
+async function collectFiles(): Promise<{ files: Map<string, Uint8Array>; entries: FileEntry[]; skipped: boolean }> {
+  const files = new Map<string, Uint8Array>();
+  const entries: FileEntry[] = [];
+  if (Platform.OS === 'web') return { files, entries, skipped: false };
+  let total = 0;
+  for (const dir of FILE_DIRS) {
+    const d = new Directory(Paths.document, dir);
+    if (!d.exists) continue;
+    for (const item of d.list()) {
+      if (!(item instanceof File)) continue;
+      total += item.size ?? 0;
+      if (total > MAX_FILES_BYTES) return { files: new Map(), entries: [], skipped: true };
+      const bytes = await item.bytes();
+      const path = `files/${dir}/${item.name}`;
+      files.set(path, bytes);
+      entries.push({ path, size: bytes.length, sha256: hashHex(bytes) });
     }
   }
-  return null;
+  return { files, entries, skipped: false };
 }
 
-// Zaxiradan tiklash. Oldin joriy holatning avtomatik nusxasi olinadi.
-export async function restoreBackup(backup: BackupFile, { snapshot = true } = {}): Promise<void> {
-  const problem = validateBackup(backup);
-  if (problem) throw new Error(problem);
-  if (snapshot) await saveAutoSnapshot('Tiklashdan oldingi holat');
+// ---------- Eksport ----------
 
-  for (const key of SECTION_KEYS) {
-    const section = backup.sections[key];
-    if (!section) continue;
-    await AsyncStorage.setItem(STORAGE_KEYS[key], JSON.stringify(section));
-    // Store qayta o'qiydi — versiya eski bo'lsa, migratsiyalar avtomatik bajariladi
-    await SECTIONS[key].persist.rehydrate();
-  }
-}
+export type ExportOptions = { password?: string; includeFiles?: boolean };
 
-// ---------- Avtomatik zaxira ----------
-
-export async function saveAutoSnapshot(reason: string): Promise<void> {
-  const backup = await createBackup(reason);
-  await AsyncStorage.setItem(AUTO_SNAPSHOT_KEY, JSON.stringify(backup));
-}
-
-export async function getAutoSnapshot(): Promise<BackupFile | null> {
-  const raw = await AsyncStorage.getItem(AUTO_SNAPSHOT_KEY);
-  if (!raw) return null;
-  try {
-    const data = JSON.parse(raw);
-    return validateBackup(data) ? null : (data as BackupFile);
-  } catch {
-    return null;
-  }
-}
-
-// ---------- Fayl bilan ishlash ----------
-
-// Zaxirani .json fayl qilib ulashadi (telefonda) yoki yuklab oladi (brauzerda)
-export async function exportBackupFile(): Promise<void> {
-  const backup = await createBackup('Qo‘lda eksport');
-  const text = JSON.stringify(backup, null, 2);
-  const fileName = `PersonalStudyOS-zaxira-${todayISO()}.json`;
+export async function exportBackupFile({ password, includeFiles = true }: ExportOptions = {}): Promise<{ filesSkipped: boolean; size: number }> {
+  const collected = includeFiles ? await collectFiles() : { files: new Map<string, Uint8Array>(), entries: [], skipped: false };
+  const manifest = await createBackup('Qo‘lda eksport', collected.entries);
+  let bytes = packZip(manifest, collected.files);
+  if (password) bytes = await encrypt(bytes, password, (n) => Crypto.getRandomBytes(n));
+  const fileName = `PersonalStudyOS-zaxira-${todayISO()}${password ? '.psobackup' : '.zip'}`;
 
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
-    return;
+    return { filesSkipped: collected.skipped, size: bytes.length };
   }
-
   const file = new File(Paths.cache, fileName);
   if (file.exists) file.delete();
   file.create();
-  file.write(text);
+  file.write(bytes);
   if (!(await Sharing.isAvailableAsync())) throw new Error('Bu qurilmada ulashish imkoni yo‘q');
-  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Zaxira nusxani saqlash' });
+  await Sharing.shareAsync(file.uri, { mimeType: password ? 'application/octet-stream' : 'application/zip', dialogTitle: 'Zaxira nusxani saqlash' });
+  return { filesSkipped: collected.skipped, size: bytes.length };
 }
 
-// Foydalanuvchi tanlagan .json faylni o'qiydi. Bekor qilinsa — null.
-export async function pickBackupFile(): Promise<BackupFile | null> {
-  const result = await DocumentPicker.getDocumentAsync({ type: ['application/json', '*/*'], copyToCacheDirectory: true });
+// ---------- Import (tekshirish bilan) ----------
+
+export type PickedBackup = { bytes: Uint8Array; encrypted: boolean; name: string };
+
+export async function pickBackupFile(): Promise<PickedBackup | null> {
+  const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
   if (result.canceled) return null;
-  const uri = result.assets[0].uri;
-  const text = Platform.OS === 'web' ? await (await fetch(uri)).text() : await new File(uri).text();
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error('Faylni o‘qib bo‘lmadi: bu JSON fayl emas.');
-  }
-  const problem = validateBackup(data);
-  if (problem) throw new Error(problem);
-  return data as BackupFile;
+  const asset = result.assets[0];
+  // Brauzerda — tanlangan File obyektining o'zidan (URL orqali emas), telefonda — fayl tizimidan
+  const bytes =
+    Platform.OS === 'web'
+      ? new Uint8Array(await (asset.file ? asset.file.arrayBuffer() : (await fetch(asset.uri)).arrayBuffer()))
+      : await new File(asset.uri).bytes();
+  return { bytes, encrypted: isEncrypted(bytes), name: asset.name };
 }
 
-// Zaxira ichida nechta yozuv borligi (tasdiqlash oynasida ko'rsatish uchun)
-export function describeBackup(b: BackupFile): string {
-  const count = (key: SectionKey, field: string) => {
-    const state = b.sections[key]?.state as Record<string, unknown[]> | undefined;
-    return Array.isArray(state?.[field]) ? state![field].length : 0;
-  };
-  const date = new Date(b.createdAt);
-  return [
-    `Sana: ${date.toLocaleDateString()} ${date.toTimeString().slice(0, 5)}`,
-    `Darslar: ${count('schedule', 'lessons')}`,
-    `Vazifalar: ${count('study', 'tasks')}`,
-    `Moliya yozuvlari: ${count('finance', 'transactions')}`,
-    `Konspektlar: ${count('documents', 'notes')}`,
-  ].join('\n');
+// Tiklashdan OLDIN to'liq tekshiruv: format, versiya, nazorat summasi, fayllar, parol
+export function openBackup(bytes: Uint8Array, password?: string): Promise<ParsedBackup> {
+  return parseBackup(bytes, { password, knownSections: knownSections() });
 }
+
+// ---------- Tiklash ----------
+
+export async function restoreBackup(backup: Manifest | ParsedBackup, { snapshot = true } = {}): Promise<void> {
+  const parsed: ParsedBackup = 'manifest' in backup ? backup : { manifest: backup, files: new Map(), encrypted: false };
+  const problem = validateManifest(parsed.manifest, knownSections(), parsed.files);
+  if (problem) throw new Error(problem);
+  if (snapshot) await saveAutoSnapshot('Tiklashdan oldingi holat');
+
+  // 1. Fayllar (avval — ma'lumotdagi havolalar ularga ishora qiladi)
+  if (Platform.OS !== 'web') {
+    for (const [path, bytes] of parsed.files) {
+      const [, dir, name] = path.split('/');
+      const d = new Directory(Paths.document, dir);
+      if (!d.exists) d.create({ intermediates: true });
+      const f = new File(d, name);
+      if (f.exists) f.delete();
+      f.create();
+      f.write(bytes);
+    }
+  }
+  // 2. Bo'limlar — store'lar qayta o'qiydi (eski versiya bo'lsa, migratsiyalar avtomatik)
+  await flushPendingWrites();
+  for (const key of SECTION_KEYS) {
+    const section = parsed.manifest.sections[key];
+    if (!section) continue;
+    const docUri = Platform.OS === 'web' ? undefined : Paths.document?.uri;
+    const json = docUri ? relinkFileUris(JSON.stringify(section), docUri) : JSON.stringify(section);
+    await kv.setItem(STORAGE_KEYS[key], json);
+    await SECTIONS[key].persist.rehydrate();
+  }
+}
+
+// ---------- Avtomatik zaxira (faqat ma'lumot, fayllarsiz) ----------
+
+export async function saveAutoSnapshot(reason: string): Promise<void> {
+  const backup = await createBackup(reason);
+  await kv.setItem(AUTO_SNAPSHOT_KEY, JSON.stringify(backup));
+}
+
+export async function getAutoSnapshot(): Promise<Manifest | null> {
+  const raw = await kv.getItem(AUTO_SNAPSHOT_KEY);
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    return validateBackup(data) ? null : (data as Manifest);
+  } catch {
+    return null;
+  }
+}
+
+export const describeBackup = summarize;

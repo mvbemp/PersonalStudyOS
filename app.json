@@ -41,7 +41,8 @@
         {
           "faceIDPermission": "Ilovani Face ID bilan qulflash va ochish uchun ruxsat kerak."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "scheme": "personalstudyos",
     "backgroundColor": "#0A0F1E",

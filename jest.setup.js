@@ -14,3 +14,18 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (k) => void store.delete(k)),
   };
 });
+
+// SQLite test muhitida yo'q — ilova avtomatik AsyncStorage'ga o'tadi (migratsiya mantig'i alohida testlanadi)
+jest.mock('expo-sqlite', () => ({
+  openDatabaseAsync: jest.fn(async () => {
+    throw new Error('SQLite testda mavjud emas');
+  }),
+}));
+
+// Tasodifiy baytlar — Node crypto orqali
+jest.mock('expo-crypto', () => ({
+  getRandomBytes: (n) => new Uint8Array(require('crypto').randomBytes(n)),
+  getRandomBytesAsync: async (n) => new Uint8Array(require('crypto').randomBytes(n)),
+  digestStringAsync: async (_alg, data) => require('crypto').createHash('sha256').update(data).digest('hex'),
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+}));

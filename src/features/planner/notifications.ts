@@ -10,7 +10,7 @@
 // Barcha eslatmalar identifikatori "pso:plan:" bilan boshlanadi — boshqa eslatmalarga
 // (masalan, Pomodoro "pso:pomodoro") tegilmaydi.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { kv } from '@/lib/storage';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -209,7 +209,7 @@ export async function syncNotifications(plan: PlannedNotification[]): Promise<Sy
     .filter((id) => id.startsWith(PLAN_PREFIX));
   let signatures: Record<string, string> = {};
   try {
-    signatures = JSON.parse((await AsyncStorage.getItem(SIGNATURES_KEY)) ?? '{}');
+    signatures = JSON.parse((await kv.getItem(SIGNATURES_KEY)) ?? '{}');
   } catch {
     signatures = {};
   }
@@ -247,7 +247,7 @@ export async function syncNotifications(plan: PlannedNotification[]): Promise<Sy
     }
   }
 
-  await AsyncStorage.setItem(SIGNATURES_KEY, JSON.stringify(nextSignatures));
+  await kv.setItem(SIGNATURES_KEY, JSON.stringify(nextSignatures));
   return result;
 }
 
@@ -256,7 +256,7 @@ export async function cancelPlanNotifications(): Promise<void> {
   if (!notificationsSupported) return;
   const all = await Notifications.getAllScheduledNotificationsAsync();
   for (const n of all) if (n.identifier.startsWith(PLAN_PREFIX)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
-  await AsyncStorage.removeItem(SIGNATURES_KEY);
+  await kv.removeItem(SIGNATURES_KEY);
 }
 
 export async function countPlanNotifications(): Promise<number> {

@@ -22,11 +22,15 @@ import {
   describeBackup,
   exportBackupFile,
   getAutoSnapshot,
+  openBackup,
   pickBackupFile,
   restoreBackup,
   saveAutoSnapshot,
   type BackupFile,
+  type PickedBackup,
 } from '@/lib/backup';
+import type { ParsedBackup } from '@/lib/backupFormat';
+import { rollbackToAsyncStorage, storageStats } from '@/lib/storage';
 import { authenticate, getBiometricInfo, type BiometricInfo } from '@/lib/biometric';
 import { confirmAction } from '@/lib/confirm';
 import { showError, showInfo } from '@/lib/dialog';
@@ -134,22 +138,36 @@ export default function SettingsScreen() {
   useEffect(refreshSnapshot, []);
 
 
-  const confirmRestore = async (backup: BackupFile, title: string) => {
+  const [includeFiles, setIncludeFiles] = useState(true);
+  const [usePassword, setUsePassword] = useState(false);
+  const [backupPassword, setBackupPassword] = useState('');
+  const [picked, setPicked] = useState<PickedBackup | null>(null); // shifrlangan fayl — parol kutilmoqda
+  const [restorePassword, setRestorePassword] = useState('');
+
+  const confirmRestore = async (backup: BackupFile | ParsedBackup, title: string) => {
+    const manifest = 'manifest' in backup ? backup.manifest : backup;
     const ok = await confirmAction({
       title,
-      message: `${describeBackup(backup)}\n\nJoriy ma’lumotlar shu zaxira bilan almashtiriladi (oldin joriy holatning avtomatik nusxasi olinadi).`,
+      message: `Fayl tekshirildi ✓\n\n${describeBackup(manifest)}\n\nJoriy ma’lumotlar shu zaxira bilan almashtiriladi (oldin joriy holatning avtomatik nusxasi olinadi).`,
       confirmText: 'Tiklash',
     });
     if (!ok) return;
-    await restoreBackup(backup);
-    refreshSnapshot();
-    showInfo('Tayyor', 'Ma’lumotlar zaxiradan tiklandi.');
+    setBackupBusy(true);
+    try {
+      await restoreBackup(backup);
+      refreshSnapshot();
+      showInfo('Tayyor', 'Ma’lumotlar zaxiradan tiklandi.');
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   const handleExport = async () => {
+    if (usePassword && backupPassword.length < 8) return showError('Parol kamida 8 belgi bo‘lsin.');
     try {
       setBackupBusy(true);
-      await exportBackupFile();
+      const r = await exportBackupFile({ password: usePassword ? backupPassword : undefined, includeFiles });
+      if (r.filesSkipped) showInfo('Diqqat', 'Fayllar juda katta (150 MB dan ortiq) — zaxira fayllarsiz saqlandi.');
     } catch (e) {
       showError(e instanceof Error ? e.message : 'Zaxira yaratib bo‘lmadi.');
     } finally {
@@ -157,12 +175,49 @@ export default function SettingsScreen() {
     }
   };
 
+  const openPicked = async (file: PickedBackup, password?: string) => {
+    try {
+      setBackupBusy(true);
+      const parsed = await openBackup(file.bytes, password);
+      setBackupBusy(false);
+      setPicked(null);
+      setRestorePassword('');
+      await confirmRestore(parsed, 'Fayldan tiklash');
+    } catch (e) {
+      setBackupBusy(false);
+      showError(e instanceof Error ? e.message : 'Faylni o‘qib bo‘lmadi.');
+    }
+  };
+
   const handleImport = async () => {
     try {
-      const backup = await pickBackupFile();
-      if (backup) await confirmRestore(backup, 'Fayldan tiklash');
+      const file = await pickBackupFile();
+      if (!file) return;
+      if (file.encrypted) setPicked(file); // parol so'raladi
+      else await openPicked(file);
     } catch (e) {
       showError(e instanceof Error ? e.message : 'Faylni o‘qib bo‘lmadi.');
+    }
+  };
+
+  // --- Ma'lumotlar ombori ---
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof storageStats>> | null>(null);
+  useEffect(() => {
+    storageStats().then(setStats).catch(() => undefined);
+  }, []);
+  const handleRollback = async () => {
+    const ok = await confirmAction({
+      title: 'Eski omborga qaytish',
+      message: 'Joriy ma’lumotlar SQLite’dan AsyncStorage’ga ko‘chiriladi va ilova eski omborda ishlaydi. Faqat SQLite bilan muammo bo‘lsa ishlating. Keyin ilovani qayta oching.',
+      confirmText: 'Qaytish',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      const n = await rollbackToAsyncStorage();
+      showInfo('Tayyor', `${n} ta bo‘lim ko‘chirildi. Ilovani yopib, qayta oching.`);
+    } catch (e) {
+      showError(e instanceof Error ? e.message : 'Ko‘chirib bo‘lmadi');
     }
   };
 
@@ -270,6 +325,17 @@ export default function SettingsScreen() {
             Telefon almashtirsangiz yoki ilovani qayta o‘rnatsangiz, ma’lumotlar yo‘qolmasligi uchun
             vaqti-vaqti bilan zaxira faylini saqlab qo‘ying (Telegram, Google Drive va h.k.).
           </Text>
+          <View style={styles.switchRow}>
+            <Text style={[styles.rowText, { flex: 1 }]}>PDF, rasm va hujjatlarni ham qo‘shish</Text>
+            <Switch value={includeFiles} onValueChange={setIncludeFiles} trackColor={{ true: colors.blue, false: colors.border }} accessibilityLabel="Fayllarni zaxiraga qo‘shish" />
+          </View>
+          <View style={[styles.switchRow, { marginVertical: spacing.sm }]}>
+            <Text style={[styles.rowText, { flex: 1 }]}>Parol bilan shifrlash</Text>
+            <Switch value={usePassword} onValueChange={setUsePassword} trackColor={{ true: colors.blue, false: colors.border }} accessibilityLabel="Zaxirani parol bilan shifrlash" />
+          </View>
+          {usePassword && (
+            <TextField label="Zaxira paroli (kamida 8 belgi)" value={backupPassword} onChangeText={setBackupPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Parolni unutmang — tiklab bo‘lmaydi" />
+          )}
           <Button title="Zaxira faylini saqlash" icon="cloud-upload-outline" onPress={handleExport} loading={backupBusy} />
           <Button
             title="Fayldan tiklash"
@@ -278,6 +344,12 @@ export default function SettingsScreen() {
             onPress={handleImport}
             style={{ marginTop: spacing.sm }}
           />
+          {picked && (
+            <View style={{ marginTop: spacing.md }}>
+              <TextField label={`«${picked.name}» paroli`} value={restorePassword} onChangeText={setRestorePassword} secureTextEntry autoCapitalize="none" autoCorrect={false} />
+              <Button title="Ochish va tekshirish" icon="lock-open-outline" onPress={() => openPicked(picked, restorePassword)} loading={backupBusy} disabled={!restorePassword} />
+            </View>
+          )}
           {snapshot && (
             <Button
               title="Avtomatik zaxiradan tiklash"
@@ -291,7 +363,7 @@ export default function SettingsScreen() {
             {snapshot
               ? `Oxirgi avtomatik zaxira: ${snapshot.reason ?? ''} (${new Date(snapshot.createdAt).toLocaleString()})`
               : 'Har qanday tozalashdan oldin ilova avtomatik zaxira oladi.'}
-            {'\n'}Zaxiraga AI suhbati va fayllarning o‘zi (PDF, rasm) kirmaydi.
+            {'\n'}Zaxiraga barcha bo‘limlar, AI suhbatlari va (tanlansa) fayllar kiradi. API kalit hech qachon kirmaydi. Shifrlash: AES-256-GCM.
           </Text>
         </View>
 
@@ -315,6 +387,27 @@ export default function SettingsScreen() {
           ))}
         </View>
         <Text style={styles.hint}>Barcha ma’lumotlar faqat shu telefonda saqlanadi.</Text>
+
+        {/* MA'LUMOTLAR OMBORI */}
+        <Text style={styles.section}>Ma’lumotlar ombori</Text>
+        <View style={styles.card}>
+          <Text style={styles.rowText}>
+            {stats ? `${stats.engine === 'sqlite' ? 'SQLite' : 'AsyncStorage'} · ${stats.keys} bo‘lim · ${(stats.bytes / 1024).toFixed(0)} KB` : 'Tekshirilmoqda…'}
+          </Text>
+          <Text style={styles.hint}>
+            {stats?.engine === 'sqlite'
+              ? 'Ma’lumotlar telefondagi SQLite bazasida (internetsiz ishlaydi). Eski AsyncStorage nusxasi va migratsiyadan oldingi zaxira saqlanib turibdi.'
+              : stats?.error
+                ? `SQLite ishlatilmayapti: ${stats.error}. Ma’lumotlar xavfsiz — eski omborda.`
+                : 'Ma’lumotlar telefonning o‘zida saqlanadi (internetsiz ishlaydi).'}
+          </Text>
+          {stats?.engine === 'sqlite' && (
+            <Pressable onPress={handleRollback} style={styles.link} accessibilityRole="button">
+              <Ionicons name="arrow-undo-outline" size={14} color={colors.red} />
+              <Text style={[styles.linkText, { color: colors.red }]}>Eski omborga qaytish (favqulodda)</Text>
+            </Pressable>
+          )}
+        </View>
 
         {/* ILOVA HAQIDA */}
         <Text style={styles.section}>Ilova haqida</Text>

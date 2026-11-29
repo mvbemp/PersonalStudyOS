@@ -2,7 +2,7 @@
 // Ilova o'zi nazorat qiladi: daqiqasiga va kuniga nechta so'rov. Server 429 bilan "kuting" desa —
 // ko'rsatilgan vaqtgacha yangi so'rov yuborilmaydi.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { kv } from './storage';
 
 export type LimitConfig = { perMinute: number; perDay: number };
 export const DEFAULT_LIMITS: LimitConfig = { perMinute: 10, perDay: 250 };
@@ -49,7 +49,7 @@ const KEY = 'pso.ai-limit';
 
 export async function loadLimitState(): Promise<LimitState> {
   try {
-    const raw = await AsyncStorage.getItem(KEY);
+    const raw = await kv.getItem(KEY);
     const s = raw ? (JSON.parse(raw) as LimitState) : null;
     return s && Array.isArray(s.stamps) ? s : { stamps: [], blockedUntil: 0 };
   } catch {
@@ -58,5 +58,5 @@ export async function loadLimitState(): Promise<LimitState> {
 }
 
 export async function saveLimitState(state: LimitState): Promise<void> {
-  await AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => undefined);
+  await kv.setItem(KEY, JSON.stringify(state)).catch(() => undefined);
 }
