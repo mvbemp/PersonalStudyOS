@@ -18,7 +18,7 @@ Butun interfeys o‘zbek tilida (lotin yozuvi), ma’lumotlar faqat telefonda (o
 
 ```bash
 npm install                      # bog‘liqliklar
-npx expo start                   # dev server → telefonda Expo Go bilan QR-kodni skanerlang
+npx expo start --go              # dev server → telefonda Expo Go bilan QR-kodni skanerlang
 npx expo start --web             # brauzerda (sinov uchun)
 ```
 

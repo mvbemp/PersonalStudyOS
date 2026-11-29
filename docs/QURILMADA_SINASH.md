@@ -16,7 +16,7 @@ Manba: Expo hujjati — *"Push notifications … unavailable in Expo Go on Andro
 
 ## 2. Expo Go'da sinash (5 daqiqa)
 
-1. Kompyuterda: `npx expo start --clear` → telefonda QR-kodni skanerlang.
+1. Kompyuterda: `npx expo start --go --clear` → telefonda QR-kodni skanerlang. (`--go` shart: loyihada `expo-dev-client` bor, usiz QR-kod Expo Go uchun emas, development build uchun chiqadi.)
 2. **Profil → Eslatmalar** → kalitni yoqing → telefon ruxsat so'raydi → **Ruxsat berish**.
 3. **"Sinov eslatmasi (10 soniyadan keyin)"** ni bosing → ilovani fonga o'tkazing → 10 soniyada eslatma kelishi kerak.
 4. **Dars eslatmasi:** Reja → Jadval → hozirgi vaqtdan ~20 daqiqa keyin boshlanadigan dars qo'shing (bugungi kun), eslatma "15 daq" → 5 daqiqada keladi.
