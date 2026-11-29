@@ -8,7 +8,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -219,7 +219,7 @@ export default function AiAssistantScreen() {
               key={m.id}
               message={m}
               isLast={i === messages.length - 1}
-              status={status}
+              status={i === messages.length - 1 ? status : null}
               hasImageQuestion={Boolean(messages[i - 1]?.image)}
               onOpenImage={setViewer}
             />
@@ -311,7 +311,8 @@ const BUBBLE_IMAGE_WIDTH = 230;
 
 type BubbleProps = { message: ChatMessage; isLast: boolean; status: string | null; hasImageQuestion: boolean; onOpenImage: (img: ChatImage) => void };
 
-function MessageBubble({ message, isLast, status, hasImageQuestion, onOpenImage }: BubbleProps) {
+// memo: streaming paytida faqat yozilayotgan (oxirgi) xabar qayta chiziladi
+const MessageBubble = memo(function MessageBubble({ message, isLast, status, hasImageQuestion, onOpenImage }: BubbleProps) {
   const styles = useStyles();
   if (message.role === 'user') {
     const image = message.image;
@@ -342,7 +343,7 @@ function MessageBubble({ message, isLast, status, hasImageQuestion, onOpenImage 
     );
   }
   return <AiBubble message={message} isLast={isLast} status={status} hasImageQuestion={hasImageQuestion} />;
-}
+});
 
 function AiBubble({ message, isLast, status, hasImageQuestion }: Omit<BubbleProps, 'onOpenImage'>) {
   const styles = useStyles();

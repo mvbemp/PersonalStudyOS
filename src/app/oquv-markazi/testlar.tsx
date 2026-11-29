@@ -12,12 +12,13 @@ import { useQuizStore } from '@/features/studyCenter/stores';
 import { DIFFICULTIES } from '@/features/studyCenter/types';
 import { formatRelativeDate, toISODate } from '@/lib/dates';
 import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function QuizzesScreen() {
   const s = useStudyStyles();
   const colors = useColors();
   const router = useRouter();
-  const { quizzes, attempts } = useQuizStore();
+  const { quizzes, attempts } = useQuizStore(useShallow((s) => ({ quizzes: s.quizzes, attempts: s.attempts })));
   const stats = useMemo(() => topicStats(quizzes, attempts), [quizzes, attempts]);
 
   return (

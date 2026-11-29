@@ -21,6 +21,7 @@ import { showError, showInfo } from '@/lib/dialog';
 import { closeScreen } from '@/lib/navigation';
 import { normalize } from '@/lib/search';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function PrepScreen() {
   const s = useStudyStyles();
@@ -29,7 +30,7 @@ export default function PrepScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const prep = useExamPrepStore((x) => x.preps.find((p) => p.id === id));
-  const { updatePrep, deletePrep } = useExamPrepStore();
+  const { updatePrep, deletePrep } = useExamPrepStore(useShallow((s) => ({ updatePrep: s.updatePrep, deletePrep: s.deletePrep })));
   const task = useStudyStore((x) => x.tasks.find((t) => t.id === prep?.taskId));
   const events = usePlannerStore((x) => x.events);
   const [newTopic, setNewTopic] = useState('');

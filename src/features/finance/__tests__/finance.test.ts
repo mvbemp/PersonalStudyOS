@@ -89,6 +89,8 @@ describe('Byudjet va limitlar', () => {
     const w = limitWarnings(before, { type: 'xarajat', amount: 25000, category: 'ovqat', date: '2026-11-11', note: '' }, budget);
     expect(w).toEqual(['Ovqat: limit oshib ketdi — 55 000 / 50 000 so‘m']);
     expect(limitWarnings(before, { type: 'daromad', amount: 999999, category: 'ish', date: '2026-11-11', note: '' }, budget)).toEqual([]);
+    // Aynan limitga teng — 'oshdi' emas
+    expect(budgetStatus([tx({ amount: 50000 })], budget, '2026-11').categories[0]).toMatchObject({ level: 'yaqin', left: 0 });
   });
 });
 

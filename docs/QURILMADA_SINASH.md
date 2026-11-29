@@ -1,4 +1,4 @@
-# Smart Planner — haqiqiy telefonda sinash
+# Personal Study OS 2.0 — haqiqiy telefonda sinash
 
 ## 1. Expo Go cheklovlari (SDK 58)
 
@@ -32,9 +32,11 @@ Muammo bo'lsa: Profil → Eslatmalar ekranida "N ta rejalashtirilgan" yozuvini t
 
 Expo Go'dan farqi: ilova o'z nomi, ikonkasi va o'zbekcha ruxsat matnlari bilan o'rnatiladi.
 
+`eas.json` tayyor: `development` (dev client, ichki tarqatish, Android APK), `development-simulator` (iOS simulator), `preview` (ichki sinov APK) va `production` (do'konlar uchun, versiya avtomatik oshadi). Hech narsa avtomatik nashr qilinmaydi — `eas submit` faqat siz ishga tushirsangiz.
+
 ```bash
 npx eas-cli@latest login            # bepul Expo hisobi
-npx eas-cli@latest build:configure
+npx eas-cli@latest init             # loyihani Expo hisobiga bog'laydi (app.json ga projectId yoziladi)
 npx eas-cli@latest build --profile development --platform android   # APK — telefonga to'g'ridan-to'g'ri o'rnatiladi
 # iPhone uchun Apple Developer hisobi (yillik to'lovli) kerak:
 npx eas-cli@latest build --profile development --platform ios
@@ -49,3 +51,17 @@ So'ng `npx expo start --dev-client` va o'rnatilgan ilova orqali ulaning.
 - iPhone bir vaqtda ko'pi bilan **64** ta rejalashtirilgan eslatma saqlaydi — ilova eng yaqin **60** tasini qo'yadi, qolganlari keyingi ochilishda qo'shiladi.
 - Bir martalik eslatmalar (vazifa, imtihon) **14 kun** oldindan rejalashtiriladi; ilova ochilganda yangilanadi.
 - Telefon "Bezovta qilmaslik" / "Fokus" rejimida bo'lsa, eslatmalar ovozsiz keladi.
+
+## 5. Personal Study OS 2.0 — yangi bo'limlarni tekshirish ro'yxati
+
+**Birinchi ochilish (ma'lumot ko'chishi):** eski versiyada ma'lumoti bor telefonda yangi versiyani oching → Sozlamalar → «Ma'lumotlar ombori» da **SQLite** yozilishi va darslar, vazifalar, moliya, konspektlar, AI suhbatlari joyida bo'lishi kerak. Muammo bo'lsa — «Eski omborga qaytish».
+
+**Zaxira:** Sozlamalar → Zaxira nusxa → «Parol bilan shifrlash» → saqlang (Telegram/Drive) → «Fayldan tiklash» → avval noto'g'ri parol (xato chiqishi kerak), keyin to'g'risi → tarkib ko'rsatiladi → tiklanadi.
+
+**AI O'quv markazi:** Profil → AI O'quv markazi → PDF yuklang (10–30 bet) → «Matnni ajratish» → o'rtada «To'xtatish» → «Davom ettirish» → «AI tahlil qilsin» → Savol bo'limida manba beti ko'rinadi → 10 savollik test → xatolardan kartochka → Takrorlash.
+
+**Smart Finance:** Moliya → «Chek» → haqiqiy chek surati → summa/sana tekshiriladi → saqlash. Byudjet → ovqat limiti → limitga yaqin xarajat → ogohlantirish. Takroriy → «Internet» oylik → bugungi yozuv bir marta paydo bo'ladi.
+
+**Mavzu:** telefon sozlamasida qorong'i/yorug' rejimni almashtiring — ilova, splash va tizim oynalari mos ravishda o'zgaradi.
+
+**Internetsiz:** Samolyot rejimida hamma bo'lim ishlaydi; AI funksiyalari «Internetga ulanib bo'lmadi» deydi, ma'lumot yo'qolmaydi.

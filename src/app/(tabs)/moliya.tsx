@@ -18,6 +18,7 @@ import { getBalance, groupByDate } from '@/features/finance/utils';
 import { formatRelativeDate, todayISO } from '@/lib/dates';
 import { formatMoney, formatNumber } from '@/lib/money';
 import { makeStyles, radius, readableWidth, spacing, typography, useColors, type Tone } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 const TOOLS: { icon: IconName; tone: Tone; label: string; route: string }[] = [
   { icon: 'pie-chart-outline', tone: 'blue', label: 'Byudjet va limitlar', route: '/moliya/byudjet' },
@@ -32,7 +33,7 @@ export default function FinanceScreen() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { transactions, budget, goals, debts } = useFinanceStore();
+  const { transactions, budget, goals, debts } = useFinanceStore(useShallow((s) => ({ transactions: s.transactions, budget: s.budget, goals: s.goals, debts: s.debts })));
   const today = todayISO();
   const [kind, setKind] = useState<PeriodKind>('oy');
   const [shift, setShift] = useState(0);

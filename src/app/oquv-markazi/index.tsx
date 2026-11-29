@@ -14,6 +14,7 @@ import { useStudyStore } from '@/features/study/store';
 import { attendanceRate, computeGpa, subjectResults } from '@/lib/gpa';
 import { daysBetween, formatShortDate, todayISO } from '@/lib/dates';
 import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function StudyCenterScreen() {
   const s = useStudyStyles();
@@ -24,8 +25,8 @@ export default function StudyCenterScreen() {
 
   const docs = useStudyDocsStore((x) => x.docs);
   const cards = useCardsStore((x) => x.cards);
-  const { quizzes, attempts } = useQuizStore();
-  const { grades, attendance, scale, credits } = useAcademicStore();
+  const { quizzes, attempts } = useQuizStore(useShallow((s) => ({ quizzes: s.quizzes, attempts: s.attempts })));
+  const { grades, attendance, scale, credits } = useAcademicStore(useShallow((s) => ({ grades: s.grades, attendance: s.attendance, scale: s.scale, credits: s.credits })));
   const preps = useExamPrepStore((x) => x.preps);
   const tasks = useStudyStore((x) => x.tasks);
   const subjects = useScheduleSubjects();

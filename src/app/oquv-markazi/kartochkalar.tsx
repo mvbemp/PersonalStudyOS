@@ -20,6 +20,7 @@ import type { MaterialRef } from '@/features/studyCenter/types';
 import { todayISO } from '@/lib/dates';
 import { showError } from '@/lib/dialog';
 import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 type Source = 'doc' | 'note' | 'subject';
 
@@ -28,7 +29,7 @@ export default function FlashcardsScreen() {
   const colors = useColors();
   const router = useRouter();
   const params = useLocalSearchParams<{ doc?: string }>();
-  const { decks, cards, addDeck } = useCardsStore();
+  const { decks, cards, addDeck } = useCardsStore(useShallow((s) => ({ decks: s.decks, cards: s.cards, addDeck: s.addDeck })));
   // Selektor yangi massiv qaytarmasin (aks holda cheksiz qayta chizish) — filtr useMemo da
   const allDocs = useStudyDocsStore((x) => x.docs);
   const docs = useMemo(() => allDocs.filter((d) => d.status === 'tayyor'), [allDocs]);

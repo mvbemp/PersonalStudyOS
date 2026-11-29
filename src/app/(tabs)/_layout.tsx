@@ -58,12 +58,13 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 56 + bottomPad,
+          height: 60 + bottomPad,
           paddingTop: 6,
           paddingBottom: bottomPad,
         },
         // Tor ekranlarda (iPhone SE) "Bosh sahifa" to'liq sig'ishi uchun shrift biroz kichikroq
-        tabBarLabelStyle: { fontSize: width < 360 ? 10 : 11, fontWeight: '600' },
+        // lineHeight — 'j', 'g', 'y' kabi harflarning pastki qismi kesilmasin ("Reja")
+        tabBarLabelStyle: { fontSize: width < 360 ? 10 : 11, lineHeight: 15, fontWeight: '600' },
         tabBarHideOnKeyboard: true,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,

@@ -12,6 +12,7 @@ import { useAcademicStore } from '@/features/studyCenter/stores';
 import { SCALE_PRESETS, validateScale, type GradingScale } from '@/lib/gpa';
 import { closeScreen } from '@/lib/navigation';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 type Row = { min: string; label: string; points: string };
 const toRows = (sc: GradingScale): Row[] => [...sc.bands].sort((a, b) => b.min - a.min).map((b) => ({ min: String(b.min), label: b.label, points: String(b.points) }));
@@ -22,7 +23,7 @@ export default function GradingScaleScreen() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { scale, setScale } = useAcademicStore();
+  const { scale, setScale } = useAcademicStore(useShallow((s) => ({ scale: s.scale, setScale: s.setScale })));
   const [presetId, setPresetId] = useState(SCALE_PRESETS.some((p) => p.id === scale.id) ? scale.id : 'custom');
   const [rows, setRows] = useState<Row[]>(toRows(scale));
   const [maxPoints, setMaxPoints] = useState(String(scale.maxPoints));

@@ -12,6 +12,7 @@ import { monthMatrix } from '@/features/planner/utils';
 import { formatMonthYear, formatRelativeDate, todayISO } from '@/lib/dates';
 import { formatCompact, formatNumber } from '@/lib/money';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 const WEEK = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
 
@@ -20,7 +21,7 @@ export default function FinanceCalendarScreen() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { transactions, recurring, debts } = useFinanceStore();
+  const { transactions, recurring, debts } = useFinanceStore(useShallow((s) => ({ transactions: s.transactions, recurring: s.recurring, debts: s.debts })));
   const today = todayISO();
   const [cursor, setCursor] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selected, setSelected] = useState(today);

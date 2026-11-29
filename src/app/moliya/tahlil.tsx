@@ -15,11 +15,12 @@ import { confirmAction } from '@/lib/confirm';
 import { showError, showInfo } from '@/lib/dialog';
 import { formatNumber } from '@/lib/money';
 import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function FinanceAnalysisScreen() {
   const b = useBlockStyles();
   const colors = useColors();
-  const { transactions, analyses, aiConsent, setAiConsent, updateTransaction } = useFinanceStore();
+  const { transactions, analyses, aiConsent, setAiConsent, updateTransaction } = useFinanceStore(useShallow((s) => ({ transactions: s.transactions, analyses: s.analyses, aiConsent: s.aiConsent, setAiConsent: s.setAiConsent, updateTransaction: s.updateTransaction })));
   const [shift, setShift] = useState(0);
   const [busy, setBusy] = useState<null | 'analysis' | 'categorize'>(null);
   const abort = useRef<AbortController | null>(null);

@@ -19,11 +19,12 @@ import { confirmAction } from '@/lib/confirm';
 import { showError } from '@/lib/dialog';
 import { formatAmountInput, formatNumber, isValidAmount, parseAmountInput } from '@/lib/money';
 import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function RecurringScreen() {
   const b = useBlockStyles();
   const colors = useColors();
-  const { recurring, addRecurring, updateRecurring, deleteRecurring } = useFinanceStore();
+  const { recurring, addRecurring, updateRecurring, deleteRecurring } = useFinanceStore(useShallow((s) => ({ recurring: s.recurring, addRecurring: s.addRecurring, updateRecurring: s.updateRecurring, deleteRecurring: s.deleteRecurring })));
   const today = todayISO();
   const [show, setShow] = useState(recurring.length === 0);
   const [type, setType] = useState<TransactionType>('xarajat');

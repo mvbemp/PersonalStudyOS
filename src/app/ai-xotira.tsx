@@ -9,11 +9,12 @@ import { MEMORY_KINDS, MEMORY_MAX_ITEMS, MEMORY_TEXT_MAX, useMemoryStore, type M
 import { confirmAction } from '@/lib/confirm';
 import { showError } from '@/lib/dialog';
 import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function AiMemoryScreen() {
   const styles = useStyles();
   const colors = useColors();
-  const { enabled, items, add, update, remove, clear } = useMemoryStore();
+  const { enabled, items, add, update, remove, clear } = useMemoryStore(useShallow((s) => ({ enabled: s.enabled, items: s.items, add: s.add, update: s.update, remove: s.remove, clear: s.clear })));
   const [editing, setEditing] = useState<MemoryItem | null>(null);
   const [kind, setKind] = useState<MemoryKind>('fan');
   const [text, setText] = useState('');

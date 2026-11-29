@@ -1,47 +1,30 @@
 // QARZLAR — men olgan va men bergan qarzlar, qisman to'lovlar, muddat va qoldiq.
 
-import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { DateField } from "@/components/form/DateField";
-import { TextField } from "@/components/form/TextField";
-import {
-  Card,
-  ProgressBar,
-  SectionTitle,
-  Stat,
-  useBlockStyles,
-} from "@/components/ui/Blocks";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { debtRemaining, debtSummary } from "@/features/finance/analytics";
-import { useFinanceStore } from "@/features/finance/store";
-import type { Debt, DebtDirection } from "@/features/finance/types";
-import { addDaysISO, formatShortDate, todayISO } from "@/lib/dates";
-import { confirmAction } from "@/lib/confirm";
-import { showError } from "@/lib/dialog";
-import {
-  formatAmountInput,
-  formatNumber,
-  isValidAmount,
-  parseAmountInput,
-} from "@/lib/money";
-import { useColors } from "@/theme";
+import { Ionicons } from '@expo/vector-icons';
+import { useMemo, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { DateField } from '@/components/form/DateField';
+import { TextField } from '@/components/form/TextField';
+import { Card, ProgressBar, SectionTitle, Stat, useBlockStyles } from '@/components/ui/Blocks';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { debtRemaining, debtSummary } from '@/features/finance/analytics';
+import { useFinanceStore } from '@/features/finance/store';
+import type { Debt, DebtDirection } from '@/features/finance/types';
+import { addDaysISO, formatShortDate, todayISO } from '@/lib/dates';
+import { confirmAction } from '@/lib/confirm';
+import { showError } from '@/lib/dialog';
+import { formatAmountInput, formatNumber, isValidAmount, parseAmountInput } from '@/lib/money';
+import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 function DebtCard({ debt }: { debt: Debt }) {
   const b = useBlockStyles();
   const colors = useColors();
-  const { addDebtPayment, deleteDebtPayment, deleteDebt } = useFinanceStore();
+  const { addDebtPayment, deleteDebtPayment, deleteDebt } = useFinanceStore(useShallow((s) => ({ addDebtPayment: s.addDebtPayment, deleteDebtPayment: s.deleteDebtPayment, deleteDebt: s.deleteDebt })));
   const [open, setOpen] = useState(false);
-  const [pay, setPay] = useState("");
+  const [pay, setPay] = useState('');
   const today = todayISO();
   const left = debtRemaining(debt);
   const overdue = left > 0 && debt.dueDate && debt.dueDate < today;
@@ -49,20 +32,17 @@ function DebtCard({ debt }: { debt: Debt }) {
 
   const addPay = () => {
     const v = parseAmountInput(pay);
-    if (!isValidAmount(v)) return showError("Summani kiriting");
-    if (v > left)
-      return showError(
-        `Qoldiq ${formatNumber(left)} so‘m — undan ko‘p bo‘lmasin`,
-      );
+    if (!isValidAmount(v)) return showError('Summani kiriting');
+    if (v > left) return showError(`Qoldiq ${formatNumber(left)} so‘m — undan ko‘p bo‘lmasin`);
     addDebtPayment(debt.id, v, today);
-    setPay("");
+    setPay('');
   };
   const remove = async () => {
     if (
       await confirmAction({
-        title: "Qarzni o‘chirish",
+        title: 'Qarzni o‘chirish',
         message: `${debt.person}: ${formatNumber(debt.amount)} so‘m — yozuv o‘chiriladi.`,
-        confirmText: "O‘chirish",
+        confirmText: 'O‘chirish',
         destructive: true,
       })
     )
@@ -80,19 +60,14 @@ function DebtCard({ debt }: { debt: Debt }) {
       >
         <View style={b.between}>
           <Text style={[b.title, b.flex]} numberOfLines={1}>
-            {left === 0 ? "✅ " : ""}
+            {left === 0 ? '✅ ' : ''}
             {debt.person}
           </Text>
           <Text
             style={[
               b.title,
               {
-                color:
-                  left === 0
-                    ? colors.textMuted
-                    : debt.direction === "oldim"
-                      ? colors.red
-                      : colors.green,
+                color: left === 0 ? colors.textMuted : debt.direction === 'oldim' ? colors.red : colors.green,
               },
             ]}
           >
@@ -101,10 +76,8 @@ function DebtCard({ debt }: { debt: Debt }) {
         </View>
         <Text style={[b.muted, overdue ? { color: colors.red } : null]}>
           {formatNumber(debt.amount)} so‘m · {formatShortDate(debt.date)}
-          {debt.dueDate
-            ? ` · qaytarish: ${formatShortDate(debt.dueDate)}${overdue ? " (muddati o‘tgan!)" : ""}`
-            : ""}
-          {debt.note ? ` · ${debt.note}` : ""}
+          {debt.dueDate ? ` · qaytarish: ${formatShortDate(debt.dueDate)}${overdue ? ' (muddati o‘tgan!)' : ''}` : ''}
+          {debt.note ? ` · ${debt.note}` : ''}
         </Text>
         <ProgressBar percent={paidPct} tone="green" />
       </Pressable>
@@ -115,12 +88,7 @@ function DebtCard({ debt }: { debt: Debt }) {
               <Text style={b.text}>
                 {formatShortDate(p.date)} — {formatNumber(p.amount)} so‘m
               </Text>
-              <Pressable
-                onPress={() => deleteDebtPayment(debt.id, p.id)}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="To‘lovni o‘chirish"
-              >
+              <Pressable onPress={() => deleteDebtPayment(debt.id, p.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="To‘lovni o‘chirish">
                 <Ionicons name="close" size={18} color={colors.textMuted} />
               </Pressable>
             </View>
@@ -128,37 +96,19 @@ function DebtCard({ debt }: { debt: Debt }) {
           {left > 0 && (
             <>
               <TextField
-                label={
-                  debt.direction === "oldim" ? "Qaytardim" : "Qaytarib berishdi"
-                }
+                label={debt.direction === 'oldim' ? 'Qaytardim' : 'Qaytarib berishdi'}
                 value={pay}
                 onChangeText={(v) => setPay(formatAmountInput(v))}
                 keyboardType="number-pad"
                 placeholder={formatNumber(left)}
               />
               <View style={b.wrap}>
-                <Button
-                  title="To‘lov qo‘shish"
-                  icon="add"
-                  onPress={addPay}
-                  style={b.flex}
-                />
-                <Button
-                  title="To‘liq yopish"
-                  icon="checkmark-done"
-                  variant="secondary"
-                  onPress={() => addDebtPayment(debt.id, left, today)}
-                  style={b.flex}
-                />
+                <Button title="To‘lov qo‘shish" icon="add" onPress={addPay} style={b.flex} />
+                <Button title="To‘liq yopish" icon="checkmark-done" variant="secondary" onPress={() => addDebtPayment(debt.id, left, today)} style={b.flex} />
               </View>
             </>
           )}
-          <Button
-            title="O‘chirish"
-            icon="trash-outline"
-            variant="danger"
-            onPress={remove}
-          />
+          <Button title="O‘chirish" icon="trash-outline" variant="danger" onPress={remove} />
         </View>
       )}
     </Card>
@@ -167,20 +117,19 @@ function DebtCard({ debt }: { debt: Debt }) {
 
 export default function DebtsScreen() {
   const b = useBlockStyles();
-  const { debts, addDebt } = useFinanceStore();
+  const { debts, addDebt } = useFinanceStore(useShallow((s) => ({ debts: s.debts, addDebt: s.addDebt })));
   const today = todayISO();
   const summary = useMemo(() => debtSummary(debts, today), [debts, today]);
   const [show, setShow] = useState(false);
-  const [direction, setDirection] = useState<DebtDirection>("berdim");
-  const [person, setPerson] = useState("");
-  const [amount, setAmount] = useState("");
+  const [direction, setDirection] = useState<DebtDirection>('berdim');
+  const [person, setPerson] = useState('');
+  const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState<string | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState('');
 
   const create = () => {
     const v = parseAmountInput(amount);
-    if (!person.trim() || !isValidAmount(v))
-      return showError("Ism va summani kiriting");
+    if (!person.trim() || !isValidAmount(v)) return showError('Ism va summani kiriting');
     addDebt({
       direction,
       person: person.trim().slice(0, 60),
@@ -189,9 +138,9 @@ export default function DebtsScreen() {
       dueDate,
       note: note.trim().slice(0, 120),
     });
-    setPerson("");
-    setAmount("");
-    setNote("");
+    setPerson('');
+    setAmount('');
+    setNote('');
     setDueDate(null);
     setShow(false);
   };
@@ -200,89 +149,46 @@ export default function DebtsScreen() {
   const closed = debts.filter((d) => debtRemaining(d) === 0);
 
   return (
-    <KeyboardAvoidingView
-      style={b.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={90}
-    >
-      <ScrollView
-        contentContainerStyle={b.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Card style={{ flexDirection: "row" }}>
-          <Stat
-            value={formatNumber(summary.owedToMe)}
-            label="sizga qaytarishadi"
-            tone="green"
-          />
-          <Stat
-            value={formatNumber(summary.iOwe)}
-            label="siz qaytarasiz"
-            tone="red"
-          />
-          <Stat
-            value={String(summary.overdue)}
-            label="muddati o‘tgan"
-            tone={summary.overdue ? "red" : "textMuted"}
-          />
+    <KeyboardAvoidingView style={b.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <ScrollView contentContainerStyle={b.content} keyboardShouldPersistTaps="handled">
+        <Card style={{ flexDirection: 'row' }}>
+          <Stat value={formatNumber(summary.owedToMe)} label="sizga qaytarishadi" tone="green" />
+          <Stat value={formatNumber(summary.iOwe)} label="siz qaytarasiz" tone="red" />
+          <Stat value={String(summary.overdue)} label="muddati o‘tgan" tone={summary.overdue ? 'red' : 'textMuted'} />
         </Card>
         {show ? (
           <Card>
             <SegmentedControl
               options={[
-                { value: "berdim", label: "Qarzga berdim" },
-                { value: "oldim", label: "Qarz oldim" },
+                { value: 'berdim', label: 'Qarzga berdim' },
+                { value: 'oldim', label: 'Qarz oldim' },
               ]}
               value={direction}
               onChange={setDirection}
               accessibilityLabel="Qarz turi"
             />
-            <TextField
-              label={direction === "berdim" ? "Kimga" : "Kimdan"}
-              value={person}
-              onChangeText={setPerson}
-              placeholder="Ism"
-            />
-            <TextField
-              label="Summa"
-              value={amount}
-              onChangeText={(v) => setAmount(formatAmountInput(v))}
-              keyboardType="number-pad"
-              placeholder="100 000"
-            />
+            <TextField label={direction === 'berdim' ? 'Kimga' : 'Kimdan'} value={person} onChangeText={setPerson} placeholder="Ism" />
+            <TextField label="Summa" value={amount} onChangeText={(v) => setAmount(formatAmountInput(v))} keyboardType="number-pad" placeholder="100 000" />
             <DateField
               label="Qaytarish muddati"
               value={dueDate}
               onChange={setDueDate}
               quickOptions={[
-                { label: "Muddatsiz", value: null },
-                { label: "1 hafta", value: addDaysISO(7) },
-                { label: "1 oy", value: addDaysISO(30) },
+                { label: 'Muddatsiz', value: null },
+                { label: '1 hafta', value: addDaysISO(7) },
+                { label: '1 oy', value: addDaysISO(30) },
               ]}
             />
-            <TextField
-              label="Izoh"
-              optional
-              value={note}
-              onChangeText={setNote}
-            />
+            <TextField label="Izoh" optional value={note} onChangeText={setNote} />
             <Button title="Saqlash" icon="checkmark" onPress={create} />
           </Card>
         ) : (
           <Button title="Yangi qarz" icon="add" onPress={() => setShow(true)} />
         )}
-        <Text style={b.muted}>
-          Qarzlar balansdan alohida hisoblanadi — kim qancha qarz ekani va
-          qachon qaytarish kerakligi esdan chiqmaydi. Muddatlar moliyaviy
-          kalendarda ko‘rinadi.
-        </Text>
+        <Text style={b.muted}>Qarzlar balansdan alohida hisoblanadi — kim qancha qarz ekani va qachon qaytarish kerakligi esdan chiqmaydi. Muddatlar moliyaviy kalendarda ko‘rinadi.</Text>
 
         <SectionTitle>Faol qarzlar</SectionTitle>
-        {active.length === 0 ? (
-          <EmptyState icon="people-outline" title="Faol qarz yo‘q" />
-        ) : (
-          active.map((d) => <DebtCard key={d.id} debt={d} />)
-        )}
+        {active.length === 0 ? <EmptyState icon="people-outline" title="Faol qarz yo‘q" /> : active.map((d) => <DebtCard key={d.id} debt={d} />)}
         {closed.length > 0 && (
           <>
             <SectionTitle>Yopilganlar</SectionTitle>

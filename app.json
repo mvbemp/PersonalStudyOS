@@ -1,13 +1,18 @@
 {
   "expo": {
-    "name": "PersonalStudyOS",
+    "name": "Personal Study OS",
     "slug": "PersonalStudyOS",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.personalstudyos.app",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +21,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.personalstudyos.app",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,12 +49,33 @@
           "faceIDPermission": "Ilovani Face ID bilan qulflash va ochish uchun ruxsat kerak."
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A0F1E",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0A0F1E"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#5B85FF"
+        }
+      ]
     ],
     "scheme": "personalstudyos",
     "backgroundColor": "#0A0F1E",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "description": "Talabaning shaxsiy AI o‘quv tizimi: dars jadvali, vazifalar, moliya, AI yordamchi va AI o‘quv markazi."
   }
 }

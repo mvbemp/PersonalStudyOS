@@ -2,7 +2,7 @@
 //  • BarChart — daromad/xarajat ustunlari; ustunni bossangiz — aniq summa chiqadi.
 //  • DonutChart — kategoriyalar ulushi; bo'lakni yoki ro'yxat qatorini bossangiz — tanlanadi.
 
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { formatCompact, formatMoney } from '@/lib/money';
@@ -18,6 +18,7 @@ export function BarChart({ points, showIncome = true }: { points: SeriesPoint[];
   const max = Math.max(1, ...points.map((p) => Math.max(p.expense, showIncome ? p.income : 0)));
   const dense = points.length > 12;
   const sel = selected !== null ? points[selected] : null;
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   return (
     <View>
@@ -31,7 +32,8 @@ export function BarChart({ points, showIncome = true }: { points: SeriesPoint[];
           <Text style={styles.hint}>Ustunni bosing — aniq summa ko‘rinadi · eng katta: {formatCompact(max)}</Text>
         )}
       </View>
-      <ScrollView horizontal={dense} showsHorizontalScrollIndicator={false} contentContainerStyle={!dense && { flexGrow: 1 }}>
+      {/* Ko'p ustunli grafik (oy) — oxirgi kunlar ko'rinsin: avtomatik oxiriga aylantiriladi */}
+      <ScrollView ref={scroll} horizontal={dense} showsHorizontalScrollIndicator={false} contentContainerStyle={!dense && { flexGrow: 1 }} onContentSizeChange={() => dense && scroll.current?.scrollToEnd({ animated: false })}>
         <View style={[styles.bars, !dense && { flex: 1 }]}>
           {points.map((p, i) => {
             const active = selected === i;

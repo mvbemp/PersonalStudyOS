@@ -12,6 +12,7 @@ import { EXPENSE_CATEGORIES } from '@/features/finance/types';
 import { todayISO } from '@/lib/dates';
 import { formatAmountInput, formatNumber, parseAmountInput } from '@/lib/money';
 import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 const toneFor = (s?: LimitStatus | null): Tone => (!s ? 'blue' : s.level === 'oshdi' ? 'red' : s.level === 'yaqin' ? 'amber' : 'green');
 
@@ -40,7 +41,7 @@ function AmountInput({ value, onCommit, label }: { value: number | null; onCommi
 export default function BudgetScreen() {
   const b = useBlockStyles();
   const colors = useColors();
-  const { transactions, budget, setBudget, setCategoryLimit } = useFinanceStore();
+  const { transactions, budget, setBudget, setCategoryLimit } = useFinanceStore(useShallow((s) => ({ transactions: s.transactions, budget: s.budget, setBudget: s.setBudget, setCategoryLimit: s.setCategoryLimit })));
   const month = todayISO().slice(0, 7);
   const status = useMemo(() => budgetStatus(transactions, budget, month), [transactions, budget, month]);
   const spentBy = useMemo(() => {

@@ -16,11 +16,12 @@ import { confirmAction } from '@/lib/confirm';
 import { showError } from '@/lib/dialog';
 import { formatAmountInput, formatNumber, isValidAmount, parseAmountInput } from '@/lib/money';
 import { useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 function GoalCard({ goal }: { goal: SavingsGoal }) {
   const b = useBlockStyles();
   const colors = useColors();
-  const { contribute, deleteGoal } = useFinanceStore();
+  const { contribute, deleteGoal } = useFinanceStore(useShallow((s) => ({ contribute: s.contribute, deleteGoal: s.deleteGoal })));
   const [amount, setAmount] = useState('');
   const today = todayISO();
   const p = goalPlan(goal, today);
@@ -63,7 +64,7 @@ function GoalCard({ goal }: { goal: SavingsGoal }) {
 
 export default function GoalsScreen() {
   const b = useBlockStyles();
-  const { goals, addGoal } = useFinanceStore();
+  const { goals, addGoal } = useFinanceStore(useShallow((s) => ({ goals: s.goals, addGoal: s.addGoal })));
   const [show, setShow] = useState(goals.length === 0);
   const [title, setTitle] = useState('');
   const [target, setTarget] = useState('');

@@ -96,7 +96,8 @@ export function byCategory(list: Transaction[], type: TransactionType = 'xarajat
 export type LimitLevel = 'normal' | 'yaqin' | 'oshdi';
 export type LimitStatus = { key: string; label: string; limit: number; spent: number; ratio: number; level: LimitLevel; left: number };
 
-const level = (ratio: number, warnAt: number): LimitLevel => (ratio >= 1 ? 'oshdi' : ratio >= warnAt ? 'yaqin' : 'normal');
+// Limitga aynan teng — hali oshmagan ('yaqin', 0 so'm qoldi); faqat undan ko'pi — 'oshdi'
+const level = (ratio: number, warnAt: number): LimitLevel => (ratio > 1 ? 'oshdi' : ratio >= warnAt ? 'yaqin' : 'normal');
 
 export function budgetStatus(list: Transaction[], budget: Budget, monthKey: string): { total: LimitStatus | null; categories: LimitStatus[] } {
   const month = list.filter((t) => t.type === 'xarajat' && t.date.startsWith(monthKey));

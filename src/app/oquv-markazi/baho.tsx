@@ -15,6 +15,7 @@ import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 import { bandFor, GRADE_TYPES, type GradeType } from '@/lib/gpa';
 import { closeScreen } from '@/lib/navigation';
+import { useShallow } from 'zustand/react/shallow';
 
 const num = (v: string) => Number(v.replace(',', '.'));
 
@@ -23,7 +24,7 @@ export default function GradeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; subject?: string }>();
   const existing = useAcademicStore((x) => x.grades.find((g) => g.id === params.id));
-  const { addGrade, updateGrade, deleteGrade, scale } = useAcademicStore();
+  const { addGrade, updateGrade, deleteGrade, scale } = useAcademicStore(useShallow((s) => ({ addGrade: s.addGrade, updateGrade: s.updateGrade, deleteGrade: s.deleteGrade, scale: s.scale })));
   const subjects = useSubjects();
 
   const [subject, setSubject] = useState(existing?.subject ?? params.subject ?? subjects[0] ?? '');

@@ -15,6 +15,7 @@ import { confirmAction } from '@/lib/confirm';
 import { closeScreen } from '@/lib/navigation';
 import { cardLevel } from '@/lib/srs';
 import { spacing, useColors } from '@/theme';
+import { useShallow } from 'zustand/react/shallow';
 
 const LEVEL_LABEL = { yangi: 'Yangi', organilmoqda: 'O‘rganilmoqda', ozlashtirilgan: 'O‘zlashtirilgan' } as const;
 
@@ -25,7 +26,7 @@ export default function DeckScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const deck = useCardsStore((x) => x.decks.find((d) => d.id === id));
   const allCards = useCardsStore((x) => x.cards);
-  const { addCards, updateCard, deleteCard, deleteDeck } = useCardsStore();
+  const { addCards, updateCard, deleteCard, deleteDeck } = useCardsStore(useShallow((s) => ({ addCards: s.addCards, updateCard: s.updateCard, deleteCard: s.deleteCard, deleteDeck: s.deleteDeck })));
   const cards = useMemo(() => allCards.filter((c) => c.deckId === id), [allCards, id]);
   const p = deckProgress(cards, todayISO());
   const [editing, setEditing] = useState<Flashcard | 'new' | null>(null);
