@@ -19,6 +19,8 @@ const ITEMS: Item[] = [
   { key: 'daromad', label: 'Daromad', icon: 'arrow-down-circle-outline', tone: 'green', href: { pathname: '/moliya/amal', params: { type: 'daromad' } } },
   { key: 'konspekt', label: 'Konspekt', icon: 'create-outline', tone: 'amber', href: '/hujjatlar/konspekt' },
   { key: 'rasm', label: 'Masala rasmi', icon: 'camera-outline', tone: 'pink', href: { pathname: '/ai', params: { rasm: '1' } } },
+  { key: 'skaner', label: 'Skaner', icon: 'scan-outline', tone: 'cyan', href: '/skaner' },
+  { key: 'maruza', label: 'Ma’ruza yozish', icon: 'mic-outline', tone: 'red', href: '/maruza/yozish' },
 ];
 
 type Props = { visible: boolean; onClose: () => void };

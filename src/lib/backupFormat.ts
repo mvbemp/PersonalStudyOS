@@ -16,7 +16,7 @@ import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
 
 export const BACKUP_FORMAT = 2;
 export const BACKUP_APP = 'PersonalStudyOS';
-export const FILE_DIRS = ['hujjatlar', 'chat-rasmlar', 'oquv-matn'] as const;
+export const FILE_DIRS = ['hujjatlar', 'chat-rasmlar', 'oquv-matn', 'audio', 'skan'] as const;
 export const KDF_ITERATIONS = 120_000;
 const MAGIC = 'PSOENC1\n';
 const SAFE_PATH = new RegExp(`^files/(${FILE_DIRS.join('|')})/[^/\\\\]+$`);

@@ -37,6 +37,9 @@ export const STORAGE_KEYS = {
   privacy: 'pso.maxfiylik',
   productivity: 'pso.samaradorlik',
   learningPaths: 'pso.yol-xaritalari',
+  lectures: 'pso.maruzalar',
+  life: 'pso.hayot',
+  health: 'pso.salomatlik',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

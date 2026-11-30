@@ -65,3 +65,21 @@ So'ng `npx expo start --dev-client` va o'rnatilgan ilova orqali ulaning.
 **Mavzu:** telefon sozlamasida qorong'i/yorug' rejimni almashtiring — ilova, splash va tizim oynalari mos ravishda o'zgaradi.
 
 **Internetsiz:** Samolyot rejimida hamma bo'lim ishlaydi; AI funksiyalari «Internetga ulanib bo'lmadi» deydi, ma'lumot yo'qolmaydi.
+
+## 6. Personal Study OS 3.0 — telefonda tekshirish (Bosqich 1–5)
+
+Hammasi Expo Go’da: `npx expo start --go`.
+
+1. **Maxfiylik markazi** (Profil → Maxfiylik markazi): «O‘chirish» darajasini o‘chiring → AI chatda «darsni o‘chir» deng → AI buni qila olmasligini aytishi kerak.
+2. **Shaxsiylashtirish** (Profil → Shaxsiylashtirish): aksent rang, «Juda katta» shrift → pastki menyu yozuvlari kesilmasligi kerak; telefon sozlamalarida ham shriftni kattalashtirib ko‘ring.
+3. **Kunlik hisobot**: Kunlik hisobot → «Ertalabki hisobot» vaqtini hozirdan 2 daqiqa keyinga qo‘ying (Eslatmalar yoqilgan bo‘lsin) → eslatma kelishi va **bosilganda hisobot ochilishi** kerak.
+4. **Odatlar**: odat qo‘shing, bugun belgilang → ertaga streak 1 bo‘lib qolishi, keyingi kuni belgilansa 2 bo‘lishi kerak.
+5. **Ma’ruza yozuvchisi** (O‘quv markazi → Ma’ruza yozuvchisi):
+   - 1–2 daqiqa yozing (pauza bilan), ekran o‘chmasligini tekshiring.
+   - Pleyerda tinglang, ±15 s.
+   - «Matnga aylantirish» — **m4a fayl Gemini’da qabul qilinishini tekshiring** (veb sinovda webm ishlatilgan). Agar xato chiqsa, xabar matnini yuboring.
+   - Konspekt → «Test va kartochka» → O‘quv markazida test yarating.
+   - Telefonni qulflab ko‘ring: Expo Go’da yozish to‘xtashi mumkin (fonda yozish — development build).
+6. **Aqlli skaner**: kamera bilan 2–3 sahifa, «kesish»ni sinang, aylantiring → «PDF yaratish» → ulashish oynasida PDF ochilishi kerak; «Masalani yechish» va «Mening yechimimni tekshirish» rejimlari; «Test va kartochka» → O‘quv markazida matn ajratilishi.
+7. **Bilimlar bazasi**: [[havola]] bilan 2 ta yozuv, xarita, «Bazadan so‘rash».
+8. **University Hub**: yangi semestr, JN/ON/YN qoidasi; **Yo‘l xaritasi** → «Kalendarga qo‘shish» → Reja → Kalendar’da ko‘rinishi.

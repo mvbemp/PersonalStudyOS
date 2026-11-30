@@ -55,6 +55,8 @@ export default function StudyCenterScreen() {
     { icon: 'albums-outline', tone: 'cyan', title: 'Kartochkalar', subtitle: `${cards.length} ta · ${progress.percent}% o‘zlashtirilgan`, route: '/oquv-markazi/kartochkalar' },
     { icon: 'flag-outline', tone: 'amber', title: 'Imtihonga tayyorgarlik', subtitle: `${preps.length} ta reja · zaif mavzular va bilim darajasi`, route: '/oquv-markazi/imtihon' },
     { icon: 'school-outline', tone: 'green', title: 'Akademik statistika', subtitle: 'Baholar, GPA, davomat, fanlar', route: '/oquv-markazi/akademik' },
+    { icon: 'scan-outline', tone: 'cyan', title: 'Aqlli skaner', subtitle: 'Darslik, masala, qo‘lyozma → PDF, yechim, tushuntirish, tarjima', route: '/skaner' },
+    { icon: 'mic-outline', tone: 'red', title: 'Ma’ruza yozuvchisi', subtitle: 'Yozib olish → matn, konspekt, test, kartochka', route: '/maruza' },
     { icon: 'business-outline', tone: 'violet', title: 'University Hub', subtitle: 'Semestrlar, umumiy GPA, kreditlar, JN/ON/YN qoidasi', route: '/universitet' },
     { icon: 'map-outline', tone: 'pink', title: 'O‘quv yo‘l xaritasi', subtitle: 'Istalgan mavzu: haftalik reja, kunlik vazifalar, nazorat', route: '/yol-xaritasi' },
   ];

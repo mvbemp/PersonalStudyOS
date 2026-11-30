@@ -19,8 +19,8 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 |---|---|---|---|---|---|
 | 1 | AI Daily Briefing | ✅ (Bosqich 2) | Bosh sahifa (bugungi darslar, vazifalar, imtihon), `get_day_overview`, AI kunlik reja, bo‘sh vaqtlar | Ertalabki/kechki hisobot ekrani, kechki tahlil, belgilangan vaqtdagi eslatma | Go |
 | 2 | Second Brain | ✅ (Bosqich 3; semantik qidiruv — keyin) | Konspektlar, fayllar, O‘quv markazi hujjatlari, manbali savol-javob (IDF qidiruv) | Teglar, papkalar, sevimlilar, `[[havolalar]]`, backlinks, graf, butun baza bo‘yicha AI javob | Go |
-| 3 | AI Lecture Recorder | 🔨 | Gemini fayl tahlili, kartochka va test generatori | Audio yozish, pleyer, ovozdan matn, vaqt belgilari | Go (oldingi rejim) / DB (fonda yozish) |
-| 4 | AI Smart Scanner | 🟡 | Kamera/galereya, kesish/aylantirish (`expo-image-manipulator`), rasm OCR, chek o‘qish, chatda rasm tahlili, `pdf-lib` | Ko‘p sahifali skan, PDF yaratish, AI rejimlari (yechish, tekshirish, tarjima) | Go / DB (perspektiva) |
+| 3 | AI Lecture Recorder | ✅ 📱 (Bosqich 5; fonda yozish — DB) | Gemini fayl tahlili, kartochka va test generatori | Audio yozish, pleyer, ovozdan matn, vaqt belgilari | Go (oldingi rejim) / DB (fonda yozish) |
+| 4 | AI Smart Scanner | ✅ (Bosqich 5; perspektiva — DB) | Kamera/galereya, kesish/aylantirish (`expo-image-manipulator`), rasm OCR, chek o‘qish, chatda rasm tahlili, `pdf-lib` | Ko‘p sahifali skan, PDF yaratish, AI rejimlari (yechish, tekshirish, tarjima) | Go / DB (perspektiva) |
 | 5 | AI Learning Path | ✅ (Bosqich 4) | Imtihonga tayyorgarlik: diagnostika, zaif mavzular, bo‘sh vaqtga reja | Har qanday mavzu uchun yo‘l xaritasi, haftalik bosqichlar, ortda qolganda qayta moslash | Go |
 | 6 | University Hub | ✅ (Bosqich 4; HEMIS — yo‘q) | Baholar, sozlanadigan GPA shkalalari, kreditlar, davomat, imtihonlar, dars xonasi va o‘qituvchi | O‘quv yili va semestrlar, ON/YN og‘irliklari, mustaqil ta’lim, semestr GPA | Go |
 | 7 | AI Personal Agent | 🟡 | 27 ta amal, tasdiq, takror himoyasi, amallar tarixi, «Bekor qilish», ishonchsiz matn qoidasi | Ruxsat darajalari (o‘qish/yaratish/tahrir/o‘chirish), reja ko‘rsatish, natijani tekshirish, maqsad/eslatma amallari | Go |
@@ -65,28 +65,28 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 ### 3. AI Lecture Recorder
 | Funksiya | Holat | Izoh |
 |---|---|---|
-| Audio yozish, pauza va davom ettirish | 🔨 | `expo-audio` Expo Go'da bor |
+| Audio yozish, pauza va davom ettirish | ✅ 📱 | `expo-audio` Expo Go'da bor |
 | Ekran o‘chganda yoki fonda yozish | 🔨 · DB | `enableBackgroundRecording` faqat development build'da; Android'da doimiy bildirishnoma chiqadi |
-| Tarix, fan bo‘yicha saqlash, pleyer | 🔨 | Fayllar `Documents/audio` papkasida, zaxiraga kiradi |
-| Ovozdan matn (o‘zbek/rus/ingliz) | 🔨 · 🌐 | Expo'da o‘z modul yo‘q. **Variant A:** Gemini audio (Expo Go, bepul tarif, audio Google'ga yuboriladi, tasdiq bilan). **Variant B:** telefon ichidagi tanib olish (uchinchi tomon modul, DB; o‘zbek tili sifati noma’lum) |
-| Vaqt belgilari | 🔨 | Gemini'dan `[mm:ss]` segmentlari so‘raladi va tekshiriladi |
-| Konspekt, tushunchalar, formulalar, test, kartochka | 🟡 | O‘quv markazidagi generatorlar qayta ishlatiladi |
-| Boshqalarning roziligi haqida eslatma | 🔨 | Birinchi yozuvdan oldin majburiy |
-| Hajm va xarajat cheklovi | 🔨 | Daqiqa va MB chegarasi, qismlarga bo‘lish |
+| Tarix, fan bo‘yicha saqlash, pleyer | ✅ | Fayllar `Documents/audio` papkasida, zaxiraga kiradi |
+| Ovozdan matn (o‘zbek/rus/ingliz) | ✅ 🌐 📱 | Gemini audio (tasdiq bilan, bepul tarif). m4a turi telefonda sinalishi kerak |
+| Vaqt belgilari | ✅ | Gemini'dan `[mm:ss]` segmentlari so‘raladi va tekshiriladi |
+| Konspekt, tushunchalar, formulalar, test, kartochka | ✅ | O‘quv markazidagi generatorlar qayta ishlatiladi |
+| Boshqalarning roziligi haqida eslatma | ✅ | Birinchi yozuvdan oldin majburiy |
+| Hajm va xarajat cheklovi | ✅ | 90 daqiqa yozish, 60 daqiqa / 14 MB matnga (qismlarga bo‘lish yo‘q) |
 
 ### 4. AI Smart Scanner
 | Funksiya | Holat | Izoh |
 |---|---|---|
 | Kamera, galereya | ✅ | `expo-image-picker` |
-| Kesish, aylantirish | 🟡 | `expo-image-manipulator` bor, skaner ekrani yo‘q |
-| Bir nechta sahifa | 🔨 | |
+| Kesish, aylantirish | ✅ | `expo-image-manipulator` bor, skaner ekrani yo‘q |
+| Bir nechta sahifa | ✅ | |
 | Perspektivani tuzatish | 🔨 · DB | Expo modul yo‘q; ML Kit / VisionKit skaner plaginlari development build talab qiladi. Expo Go'da qo‘lda kesish bilan almashtiriladi |
-| Sifatni yaxshilash | 🟡 | O‘lcham va siqish bor; kontrast filtri cheklangan |
+| Sifatni yaxshilash | 🟡 | Kichraytirish, siqish, sifat tekshiruvi; kontrast filtri yo‘q |
 | OCR | ✅ | Gemini (O‘quv markazi, rasm hujjati) |
-| PDF yaratish | 🔨 | `pdf-lib` mavjud, rasmdan PDF |
-| Qo‘lyozma, formula, jadval | 🟡 | Gemini qila oladi, maxsus rejim yo‘q |
-| AI rejimlari: yechish, tushuntirish, tekshirish, tarjima, konspekt, test | 🟡 | Chat va O‘quv markazida bor, skanerga ulanmagan |
-| Sifatsiz rasm haqida ogohlantirish | 🔨 | AI javobida `quality` maydoni + oddiy o‘lcham tekshiruvi |
+| PDF yaratish | ✅ | `pdf-lib` mavjud, rasmdan PDF |
+| Qo‘lyozma, formula, jadval | ✅ | Gemini qila oladi, maxsus rejim yo‘q |
+| AI rejimlari: yechish, tushuntirish, tekshirish, tarjima, konspekt, test | ✅ | Chat va O‘quv markazida bor, skanerga ulanmagan |
+| Sifatsiz rasm haqida ogohlantirish | ✅ | AI javobida `quality` maydoni + oddiy o‘lcham tekshiruvi |
 
 ### 5. AI Learning Path
 | Funksiya | Holat | Izoh |

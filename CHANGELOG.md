@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) uslubida, sanalar — 20
 
 ## [3.0.0-dev] — ishlanmoqda
 
+### Bosqich 5 — Kamera va ovoz (30-noyabr)
+- **Ma’ruza yozuvchisi** (`/maruza`): mikrofon orqali yozish (`expo-audio`, Expo Go’da ishlaydi), pauza/davom, 90 daqiqa chegarasi, yozish paytida ekran o‘chmaydi (`expo-keep-awake`), birinchi yozuvdan oldin boshqalarning roziligi haqida eslatma; nutq uchun ixcham sifat (mono, 32 kbit/s ≈ 0.25 MB/daqiqa), fayl `Documents/audio` da (zaxiraga kiradi). Fan bo‘yicha saqlash, pleyer (±15 s, vaqtga o‘tish).
+- **Ovozdan matn** (Gemini, har safar tasdiq bilan; hajm, daqiqa va token taxmini ko‘rsatiladi): o‘zbek/rus/ingliz yoki avto, vaqt belgilari (to‘qilgan/yozuvdan tashqari vaqtlar rad etiladi), matnni bosib o‘sha joydan tinglash; cheklov — 60 daqiqa va 14 MB. **AI konspekt:** xulosa, asosiy fikrlar, tushunchalar, formulalar. **Test va kartochkalar** — matn O‘quv markaziga qo‘shiladi; konspektni bilimlar bazasiga saqlash.
+- **Aqlli skaner** (`/skaner`): kamera/galereya (bir nechta sahifa, 20 tagacha), tizim muharririda kesish, aylantirish, tartiblash, sifat tekshiruvi (o‘lcham, xiralik); **PDF yaratish** (A4, telefonda) va ulashish; AI rejimlari — masalani yechish, bosqichma-bosqich tushuntirish, **yechimni tekshirish** (xatolar va baho), tarjima, konspekt, matnni olish (qo‘lyozma, formula, jadval); javobda rasm sifati va noaniq joylar, «tekshirilgan fakt emas» ogohlantirishi; O‘quv markaziga qo‘shish (test, kartochka).
+- Perspektivani avtomatik tuzatish va fonda yozish — development build talab qiladi (Bosqich 8).
+- Yangi kutubxonalar (bepul, Expo Go’da bor): `expo-audio`, `expo-asset`, `expo-keep-awake`. Mikrofon ruxsati matni o‘zbekcha.
+
 ### Bosqich 4 — Akademik: University Hub va O‘quv yo‘l xaritasi (30-noyabr)
 - **University Hub** (`/universitet`): semestrlar (qo‘shish, almashtirish, nomlash; bahosi bor semestr o‘chirilmaydi), semestr va **umumiy (kumulyativ) GPA** kredit bo‘yicha, o‘tilgan kreditlar, fanlar kartochkasi (o‘qituvchi, xona, haftalik darslar, natija, JN/ON/MT/YN bo‘yicha foizlar), yaqin imtihon sanalari.
 - **Baholash qoidasi** (`/universitet/sozlama`): «har baho vazni» (avvalgi usul, standart) yoki **JN/ON/MT/YN ulushlari** (yig‘indi 100% tekshiriladi); o‘tish chegarasi, **YN ga kirish sharti**, qoldirilgan darslar chegarasi — ogohlantirishlar bilan. Kiritilmagan nazoratlar bo‘lsa natija «taxminiy».

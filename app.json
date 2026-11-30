@@ -69,7 +69,16 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#5B85FF"
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ma’ruzani yozib olish uchun mikrofon kerak. Yozuv faqat telefoningizda saqlanadi.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false
+        }
+      ],
+      "expo-asset"
     ],
     "scheme": "personalstudyos",
     "backgroundColor": "#0A0F1E",

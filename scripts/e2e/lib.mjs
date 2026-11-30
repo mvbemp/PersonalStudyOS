@@ -11,7 +11,8 @@ const CHROME = `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headle
 export async function startBrowser(name, port) {
   const S = process.env.S || tmpdir();
   rmSync(`${S}/profile-${name}`, { recursive: true, force: true });
-  const chrome = spawn(CHROME, [`--remote-debugging-port=${port}`, `--user-data-dir=${S}/profile-${name}`, 'about:blank']);
+  // Soxta mikrofon/kamera (ruxsat oynasisiz) — ovoz yozish sinovlari uchun
+  const chrome = spawn(CHROME, [`--remote-debugging-port=${port}`, `--user-data-dir=${S}/profile-${name}`, '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', 'about:blank']);
   await sleep(1500);
   const t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page');
   const ws = new WebSocket(t.webSocketDebuggerUrl);
@@ -24,12 +25,14 @@ export async function startBrowser(name, port) {
     if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.exception?.description?.split('\n')[0]);
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push('console: ' + d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300));
     if (d.method === 'Fetch.requestPaused') onPaused?.(d.params);
+    if (d.method && listeners.has(d.method)) listeners.get(d.method)(d.params);
     if (pend.has(d.id)) {
       pend.get(d.id)(d);
       pend.delete(d.id);
     }
   };
   let onPaused = null;
+  const listeners = new Map();
   const send = (method, params = {}) =>
     new Promise((r) => {
       const i = ++id;
@@ -93,5 +96,6 @@ export async function startBrowser(name, port) {
     errors: () => errs,
     resetErrors: () => (errs = []),
     onFetchPaused: (fn) => (onPaused = fn),
+    onEvent: (method, fn) => listeners.set(method, fn),
   };
 }

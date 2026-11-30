@@ -30,6 +30,7 @@ import { buildManifest, encrypt, FILE_DIRS, hashHex, isEncrypted, packZip, parse
 import { todayISO } from './dates';
 import { useLearningPathStore } from '@/features/learningPath/store';
 import { usePrivacyStore } from '@/features/privacy/store';
+import { useLectureStore } from '@/features/recorder/store';
 import { useProductivityStore } from '@/features/productivity/store';
 import { flushPendingWrites, kv, STORAGE_KEYS } from './storage';
 
@@ -53,6 +54,7 @@ const SECTIONS = {
   privacy: usePrivacyStore, // AI ruxsat darajalari va so'rovlar jurnali (3.0)
   productivity: useProductivityStore, // maqsadlar, odatlar, kunlik hisobot sozlamalari (3.0)
   learningPaths: useLearningPathStore, // o'quv yo'l xaritalari (3.0)
+  lectures: useLectureStore, // ma'ruza yozuvlari (audio fayllar — files/audio)
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;
