@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import { QuickAddSheet } from '@/components/QuickAddSheet';
 import { TodaySchedule } from '@/features/schedule/components/TodaySchedule';
+import { BriefingCard, HabitsCard } from '@/features/productivity/components/HomeCards';
 import { visibleHomeCards, type HomeCardId } from '@/features/settings/personalization';
 import { useSettingsStore } from '@/features/settings/store';
 import { DailyProgress, NextExam } from '@/features/study/components/HomeInsights';
@@ -79,6 +80,10 @@ function HomeCard({ id, now, aiName }: { id: HomeCardId; now: Date; aiName: stri
   const colors = useColors();
   const router = useRouter();
   switch (id) {
+    case 'briefing':
+      return <BriefingCard now={now} />;
+    case 'habits':
+      return <HabitsCard now={now} />;
     case 'progress':
       return <DailyProgress now={now} />;
     case 'exam':

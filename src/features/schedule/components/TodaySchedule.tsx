@@ -141,14 +141,14 @@ function LessonRow({ lesson, nowMinutes, isNext, isLast }: RowProps) {
         </View>
 
         {/* Xona va o'qituvchi ixtiyoriy — faqat kiritilganlarini ko'rsatamiz */}
-        {(lesson.room || lesson.teacher) && (
+        {lesson.room || lesson.teacher ? (
           <View style={styles.metaRow}>
             <Ionicons name="location-outline" size={13} color={colors.textMuted} />
             <Text style={styles.meta} numberOfLines={1}>
               {[lesson.room, lesson.teacher].filter(Boolean).join(' · ')}
             </Text>
           </View>
-        )}
+        ) : null}
 
         <Text style={styles.type}>{lesson.type}</Text>
 

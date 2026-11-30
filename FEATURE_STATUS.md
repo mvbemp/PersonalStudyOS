@@ -17,7 +17,7 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 
 | # | Modul | Holat | Mavjud asos | Asosiy yetishmayotgan qism | Build |
 |---|---|---|---|---|---|
-| 1 | AI Daily Briefing | 🟡 | Bosh sahifa (bugungi darslar, vazifalar, imtihon), `get_day_overview`, AI kunlik reja, bo‘sh vaqtlar | Ertalabki/kechki hisobot ekrani, kechki tahlil, belgilangan vaqtdagi eslatma | Go |
+| 1 | AI Daily Briefing | ✅ (Bosqich 2) | Bosh sahifa (bugungi darslar, vazifalar, imtihon), `get_day_overview`, AI kunlik reja, bo‘sh vaqtlar | Ertalabki/kechki hisobot ekrani, kechki tahlil, belgilangan vaqtdagi eslatma | Go |
 | 2 | Second Brain | 🟡 | Konspektlar, fayllar, O‘quv markazi hujjatlari, manbali savol-javob (IDF qidiruv) | Teglar, papkalar, sevimlilar, `[[havolalar]]`, backlinks, graf, butun baza bo‘yicha AI javob | Go |
 | 3 | AI Lecture Recorder | 🔨 | Gemini fayl tahlili, kartochka va test generatori | Audio yozish, pleyer, ovozdan matn, vaqt belgilari | Go (oldingi rejim) / DB (fonda yozish) |
 | 4 | AI Smart Scanner | 🟡 | Kamera/galereya, kesish/aylantirish (`expo-image-manipulator`), rasm OCR, chek o‘qish, chatda rasm tahlili, `pdf-lib` | Ko‘p sahifali skan, PDF yaratish, AI rejimlari (yechish, tekshirish, tarjima) | Go / DB (perspektiva) |
@@ -25,7 +25,7 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | 6 | University Hub | 🟡 | Baholar, sozlanadigan GPA shkalalari, kreditlar, davomat, imtihonlar, dars xonasi va o‘qituvchi | O‘quv yili va semestrlar, ON/YN og‘irliklari, mustaqil ta’lim, semestr GPA | Go |
 | 7 | AI Personal Agent | 🟡 | 27 ta amal, tasdiq, takror himoyasi, amallar tarixi, «Bekor qilish», ishonchsiz matn qoidasi | Ruxsat darajalari (o‘qish/yaratish/tahrir/o‘chirish), reja ko‘rsatish, natijani tekshirish, maqsad/eslatma amallari | Go |
 | 8 | Multi AI Engine | 🟡 | Provayder interfeysi, Gemini ulangan, OpenAI/Claude/Perplexity «ulanmagan», Auto Mode | Rejimlar (tezkor, chuqur…), model imkoniyatlari va limitlari jadvali, AI Gateway rejasi | Go · 🌐 |
-| 9 | Productivity Center | 🟡 | Pomodoro (tugash vaqtiga asoslangan), fokus statistikasi, kalendar rejalari | Odatlar, streak, Eisenhower, kunlik va haftalik maqsad, AI samaradorlik tahlili | Go |
+| 9 | Productivity Center | ✅ (Bosqich 2; Focus Mode — Pomodoro ekrani) | Pomodoro (tugash vaqtiga asoslangan), fokus statistikasi, kalendar rejalari | Odatlar, streak, Eisenhower, kunlik va haftalik maqsad, AI samaradorlik tahlili | Go |
 | 10 | Life OS | 🔨 | AI xotirasidagi «maqsad», moliyaviy jamg‘arma maqsadi | Hamma modullar (ixtiyoriy, yoqib-o‘chiriladi) | Go |
 | 11 | Smart Finance Pro | 🟡 | Moliya 2.0: byudjet, limitlar, jamg‘arma, qarz, takroriy to‘lovlar, kalendar, CSV, chek, AI tahlil | Hamyonlar/hisoblar, o‘tkazmalar, obunalar, prognoz | Go |
 | 12 | Smart Search | ✅ (Bosqich 1) | Darslar, vazifalar, moliya, konspektlar, fayllar; `‘ ’ ʻ` belgilarini bir xil ko‘radi | AI suhbatlari, O‘quv markazi, kalendar, maqsadlar; tarix, filtr, sana; aniq yozuvga o‘tish | Go |
@@ -43,11 +43,11 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | Yaqin imtihonlar | ✅ | Bosh sahifa va O‘quv markazi |
 | Bo‘sh vaqtlar | ✅ | `freeSlotsFor` |
 | AI kunlik reja | ✅ | Reja → AI reja |
-| Kunlik maqsadlar | 🔨 | 9-modul bilan birga |
-| Moliyaviy holat (ruxsat bilan) | 🟡 | Hisob bor, hisobotga qo‘shilmagan |
-| Kechki hisobot: bajarilgan/qolgan, o‘qish vaqti, xarajat | 🟡 | Ma’lumot bor (vazifalar, Pomodoro, moliya), hisobot ekrani yo‘q |
-| Belgilangan vaqtdagi eslatma | 🔨 | Mahalliy bildirishnoma (mavjud tizim) |
-| AI'siz mahalliy hisobot | 🔨 | Sof funksiya, AI faqat qo‘shimcha matn uchun |
+| Kunlik maqsadlar | ✅ | |
+| Moliyaviy holat (ruxsat bilan) | ✅ | Hisobotda ixtiyoriy; AI’ga — moliya ruxsati bilan |
+| Kechki hisobot: bajarilgan/qolgan, o‘qish vaqti, xarajat | ✅ | Kun ko‘rsatkichi 0–100 |
+| Belgilangan vaqtdagi eslatma | ✅ 📱 | Mahalliy, bosilganda hisobot ochiladi |
+| AI'siz mahalliy hisobot | ✅ | `briefing/build.ts` |
 
 ### 2. Second Brain
 | Funksiya | Holat | Izoh |
@@ -141,10 +141,10 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | O‘qish sessiyalari va statistika | ✅ | `focus/stats.ts`, Statistika ekrani |
 | Focus Mode (chalg‘ituvchilarsiz ekran) | 🟡 | Pomodoro ekrani. Tizim «Fokus» rejimini boshqarib bo‘lmaydi |
 | Time Blocking | 🟡 | Kalendar rejalari |
-| Kunlik va haftalik maqsad | 🔨 | |
-| Odatlar va streak | 🔨 | |
-| Eisenhower matritsasi | 🔨 | Vazifada `priority` bor, `urgent/important` yo‘q |
-| AI tahlili (eng samarali vaqt, kam vaqt ajratilgan fan, kechiktirilgan vazifalar) | 🔨 | Avval mahalliy hisob, keyin AI matni |
+| Kunlik va haftalik maqsad | ✅ (+ shaxsiy) | |
+| Odatlar va streak | ✅ | |
+| Eisenhower matritsasi | ✅ | Vazifada `priority` bor, `urgent/important` yo‘q |
+| AI tahlili (eng samarali vaqt, kam vaqt ajratilgan fan, kechiktirilgan vazifalar) | ✅ | Avval mahalliy hisob, keyin AI matni |
 
 ### 10. Life OS
 Hamma funksiyalar 🔨: maqsadlar, odatlar (9-modul bilan umumiy), kundalik, g‘oyalar (2-modul bilan umumiy), xaridlar, kitoblar, sport, suv eslatmasi, uyqu, loyihalar, muhim sanalar.

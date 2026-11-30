@@ -60,7 +60,7 @@
     "lint": "expo lint",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node scripts/e2e/audit.mjs && node scripts/e2e/ai.mjs && node scripts/e2e/oquv-markazi.mjs && node scripts/e2e/moliya.mjs && node scripts/e2e/zaxira.mjs && node scripts/e2e/bosqich1.mjs"
+    "test:e2e": "node scripts/e2e/audit.mjs && node scripts/e2e/ai.mjs && node scripts/e2e/oquv-markazi.mjs && node scripts/e2e/moliya.mjs && node scripts/e2e/zaxira.mjs && node scripts/e2e/bosqich1.mjs && node scripts/e2e/bosqich2.mjs"
   },
   "private": true,
   "jest": {

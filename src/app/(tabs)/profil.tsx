@@ -63,6 +63,8 @@ export default function ProfileScreen() {
           value={`${notes + files}`}
           onPress={() => router.push('/hujjatlar')}
         />
+        <ListRow icon="sunny-outline" tone="amber" title="Kunlik hisobot" subtitle="Ertalabki va kechki AI hisobot" onPress={() => router.push('/kunlik-hisobot')} />
+        <ListRow icon="flag-outline" tone="blue" title="Samaradorlik" subtitle="Maqsadlar, odatlar, Eisenhower, hafta tahlili" onPress={() => router.push('/samaradorlik')} />
         <ListRow icon="timer-outline" tone="red" title="Pomodoro" subtitle="Fokus taymeri" onPress={() => router.push('/pomodoro')} />
         <ListRow icon="stats-chart-outline" tone="green" title="O‘qish statistikasi" onPress={() => router.push('/statistika')} />
         <ListRow icon="search-outline" tone="blue" title="Umumiy qidiruv" subtitle="Barcha bo‘limlar, AI suhbatlari ham" onPress={() => router.push('/qidiruv')} />

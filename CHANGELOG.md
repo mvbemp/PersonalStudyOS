@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) uslubida, sanalar — 20
 
 ## [3.0.0-dev] — ishlanmoqda
 
+### Bosqich 2 — Kundalik foyda (30-noyabr)
+- **Kunlik hisobot** (`/kunlik-hisobot`): ertalab — darslar, keyingi dars, bugungi va kechikkan vazifalar, yaqin imtihonlar, bo‘sh vaqtlar, maqsad va odatlar, (ixtiyoriy) moliya, mahalliy tavsiyalar; kechqurun — bajarilgan/bajarilmagan, o‘qish vaqti, odatlar, kun ko‘rsatkichi (0–100), ertangi kun. Hammasi AI’siz hisoblanadi; «AI tavsiyasi» — ixtiyoriy (faqat sarlavha va raqamlar yuboriladi, moliya — ruxsat bilan). Belgilangan vaqtda mahalliy eslatma, bosilganda hisobot ochiladi.
+- **Samaradorlik markazi** (`/samaradorlik`): kunlik, haftalik va shaxsiy maqsadlar (takror himoyasi, progress); odatlar (hafta kunlari, ikonka, rang) va streak (faqat rejadagi kunlar sanaladi); Eisenhower matritsasi; haftalik statistika — o‘qish vaqti grafigi, eng samarali soat, kam vaqt ajratilgan fanlar, kechiktirilgan vazifalar, odatlar foizi, o‘tgan haftaga solishtirish, mahalliy va AI tahlil.
+- Bosh sahifada yangi kartochkalar: «Kunlik hisobot» va «Odatlar va maqsadlar» (yangi kartochka saqlangan tartibda standart joyiga qo‘shiladi).
+- Kalendar asboblar qatoriga «Kunlik hisobot» va «Odat va maqsad».
+- **Tuzatildi:** xonasi va o‘qituvchisi kiritilmagan dars Bosh sahifada «Unexpected text node» xatosini chiqarardi (bo‘sh satr `View` ichida).
+
 ### Bosqich 1 — Poydevor (30-noyabr)
 - **Maxfiylik markazi** (`/maxfiylik`): moliya, AI xotirasi va hujjat ruxsatlari bitta ekranda; AI agent ruxsat darajalari (o‘qish, yaratish, tahrir, o‘chirish, moliya) — o‘chiq darajadagi amallar AI'ga umuman berilmaydi; o‘chirish har doim tasdiq bilan; oxirgi 50 ta AI so‘rovi jurnali (matnsiz); «Barcha AI ruxsatlarini o‘chirish».
 - **Universal qidiruv 2.0:** AI suhbatlari, O‘quv markazi hujjatlari, testlar, kartochkalar, kalendar rejalari, jamg‘arma va qarzlar qo‘shildi; kirill ↔ lotin, `o‘/o'/o` va `x/h` farqi hisobga olinmaydi; bir nechta so‘z; bo‘lim va sana filtri; qidiruv tarixi; natijadan aynan o‘sha yozuv (masalan, suhbat) ochiladi.

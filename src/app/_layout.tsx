@@ -84,6 +84,9 @@ export default function RootLayout() {
           <Stack.Screen name="sozlamalar" options={{ title: 'Sozlamalar' }} />
           <Stack.Screen name="korinish" options={{ title: 'Ko‘rinish' }} />
           <Stack.Screen name="maxfiylik" options={{ title: 'Maxfiylik markazi' }} />
+          <Stack.Screen name="kunlik-hisobot" options={{ title: 'Kunlik hisobot' }} />
+          <Stack.Screen name="samaradorlik" options={{ title: 'Samaradorlik' }} />
+          <Stack.Screen name="odat" options={{ title: 'Odat', presentation: 'modal' }} />
         </Stack>
       </AppLock>
     </ThemeProvider>

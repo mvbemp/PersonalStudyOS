@@ -26,6 +26,8 @@ const SHORT = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
 
 const TOOLS: { label: string; icon: IconName; tone: Tone; href: Href }[] = [
   { label: 'AI reja', icon: 'sparkles', tone: 'violet', href: '/rejalar/ai' },
+  { label: 'Kunlik hisobot', icon: 'sunny-outline', tone: 'amber', href: '/kunlik-hisobot' },
+  { label: 'Odat va maqsad', icon: 'flag-outline', tone: 'blue', href: '/samaradorlik' },
   { label: 'Pomodoro', icon: 'timer-outline', tone: 'red', href: '/pomodoro' },
   { label: 'Statistika', icon: 'stats-chart-outline', tone: 'green', href: '/statistika' },
   { label: 'Eslatmalar', icon: 'notifications-outline', tone: 'amber', href: '/bildirishnomalar' },

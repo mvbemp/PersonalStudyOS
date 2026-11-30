@@ -213,12 +213,20 @@ describe('Bosh sahifa kartochkalari', () => {
     expect(visibleHomeCards(l)).toContain('exam');
   });
 
-  test('noma’lum va takroriy kartochkalar tashlanadi, yangilari oxiriga qo‘shiladi', () => {
+  test('noma’lum va takroriy kartochkalar tashlanadi', () => {
     const order = resolveHomeOrder({ order: ['tasks', 'eski-kartochka' as never, 'tasks'], hidden: [] });
-    expect(order[0]).toBe('tasks');
     expect(order).not.toContain('eski-kartochka');
     expect(new Set(order).size).toBe(order.length);
     expect(order).toHaveLength(DEFAULT_HOME_LAYOUT.order.length);
+  });
+
+  test('foydalanuvchi tartibi saqlanadi, yangi kartochka standart qo‘shnisi yoniga qo‘shiladi', () => {
+    // 3.0 Bosqich 1 dagi saqlangan tartib (briefing va habits hali yo'q edi), AI birinchiga ko'chirilgan
+    const saved = ['ai', 'progress', 'exam', 'schedule', 'tasks', 'studyCenter'] as never[];
+    const order = resolveHomeOrder({ order: saved, hidden: [] });
+    expect(order.filter((id) => (saved as string[]).includes(id))).toEqual(saved);
+    expect(order[0]).toBe('briefing'); // standartda birinchi — boshiga
+    expect(order.indexOf('habits')).toBe(order.indexOf('tasks') + 1);
   });
 });
 

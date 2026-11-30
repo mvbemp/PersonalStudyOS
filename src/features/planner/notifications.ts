@@ -40,9 +40,10 @@ export type PlannedTrigger =
   | { kind: 'weekly'; weekday: number; hour: number; minute: number } // weekday: 0=Yakshanba … 6=Shanba (bizning format)
   | { kind: 'monthly'; day: number; hour: number; minute: number };
 
-export type PlannedNotification = { id: string; title: string; body: string; trigger: PlannedTrigger; nextAt: number };
+export type PlannedNotification = { id: string; title: string; body: string; trigger: PlannedTrigger; nextAt: number; url?: string };
 
-type Data = { lessons: Lesson[]; tasks: Task[]; events: PlanEvent[] };
+// briefing — kunlik hisobot eslatmasi vaqtlari ("07:30" yoki null)
+type Data = { lessons: Lesson[]; tasks: Task[]; events: PlanEvent[]; briefing?: { morning: string | null; evening: string | null } };
 
 const hm = (minutes: number) => ({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
 const at = (iso: string, minutes: number) => fromISODate(iso).getTime() + minutes * 60_000;
@@ -139,6 +140,19 @@ export function buildNotificationPlan(data: Data, prefs: ReminderSettings, now: 
     } else {
       out.push({ ...base, trigger: { kind: 'monthly', day: fromISODate(startDay).getDate(), ...hm(minutes) }, nextAt: Math.max(at(startDay, minutes), nowMs) });
     }
+  }
+
+  // Kunlik hisobot (ertalab/kechqurun) — har kuni
+  const daily = (time: string) => {
+    const m = toMinutes(time);
+    const todayAt = at(today, m);
+    return { trigger: { kind: 'daily' as const, ...hm(m) }, nextAt: todayAt > nowMs ? todayAt : at(addDaysISO(1, now), m) };
+  };
+  if (data.briefing?.morning) {
+    out.push({ id: `${PLAN_PREFIX}hisobot:ertalab`, title: 'Ertalabki hisobot tayyor ☀️', body: 'Bugungi darslar, vazifalar va bo‘sh vaqtlaringiz', url: '/kunlik-hisobot?tur=ertalab', ...daily(data.briefing.morning) });
+  }
+  if (data.briefing?.evening) {
+    out.push({ id: `${PLAN_PREFIX}hisobot:kechqurun`, title: 'Kun yakuni 🌙', body: 'Bugun nima bajarildi va ertangi reja', url: '/kunlik-hisobot?tur=kechqurun', ...daily(data.briefing.evening) });
   }
 
   // Eng yaqinlari birinchi — limitdan oshganlari keyingi sinxronda qo'shiladi
@@ -238,7 +252,7 @@ export async function syncNotifications(plan: PlannedNotification[]): Promise<Sy
     try {
       await Notifications.scheduleNotificationAsync({
         identifier: n.id,
-        content: { title: n.title, body: n.body, sound: true },
+        content: { title: n.title, body: n.body, sound: true, ...(n.url ? { data: { url: n.url } } : {}) },
         trigger: toExpoTrigger(n.trigger),
       });
       result.scheduled++;

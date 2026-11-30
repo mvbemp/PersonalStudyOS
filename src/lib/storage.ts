@@ -35,6 +35,7 @@ export const STORAGE_KEYS = {
   academic: 'pso.akademik',
   examPrep: 'pso.imtihon-tayyorlov',
   privacy: 'pso.maxfiylik',
+  productivity: 'pso.samaradorlik',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

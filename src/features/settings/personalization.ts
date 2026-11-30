@@ -10,10 +10,12 @@ export type FontScale = (typeof FONT_SCALES)[number]['value'];
 
 // Bosh sahifa kartochkalari (yangi modullar shu ro'yxatga qo'shiladi)
 export const HOME_CARDS = [
+  { id: 'briefing', label: 'Kunlik hisobot', icon: 'sunny-outline' },
   { id: 'progress', label: 'Kunlik progress', icon: 'pie-chart-outline' },
   { id: 'exam', label: 'Eng yaqin imtihon', icon: 'school-outline' },
   { id: 'schedule', label: 'Bugungi darslar', icon: 'calendar-outline' },
   { id: 'tasks', label: 'Bugungi vazifalar', icon: 'checkbox-outline' },
+  { id: 'habits', label: 'Odatlar va maqsadlar', icon: 'flag-outline' },
   { id: 'studyCenter', label: 'AI O‘quv markazi', icon: 'library-outline' },
   { id: 'ai', label: 'AI yordamchi', icon: 'sparkles-outline' },
 ] as const;
@@ -22,11 +24,16 @@ export const DEFAULT_HOME_ORDER: HomeCardId[] = HOME_CARDS.map((c) => c.id);
 export type HomeLayout = { order: HomeCardId[]; hidden: HomeCardId[] };
 export const DEFAULT_HOME_LAYOUT: HomeLayout = { order: DEFAULT_HOME_ORDER, hidden: [] };
 
-// Saqlangan tartib + yangi qo'shilgan kartochkalar (oxiriga) − noma'lum/eskirganlar
+// Saqlangan tartib + yangi qo'shilgan kartochkalar − noma'lum/eskirganlar
 export function resolveHomeOrder(layout: HomeLayout): HomeCardId[] {
   const known = new Set<string>(DEFAULT_HOME_ORDER);
   const order = layout.order.filter((id, i, arr) => known.has(id) && arr.indexOf(id) === i);
-  for (const id of DEFAULT_HOME_ORDER) if (!order.includes(id)) order.push(id);
+  // Yangi qo'shilgan kartochka — standart tartibdagi qo'shnisidan keyin (yoki boshiga) qo'yiladi
+  DEFAULT_HOME_ORDER.forEach((id, i) => {
+    if (order.includes(id)) return;
+    const prev = DEFAULT_HOME_ORDER.slice(0, i).reverse().find((p) => order.includes(p));
+    order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, id);
+  });
   return order;
 }
 

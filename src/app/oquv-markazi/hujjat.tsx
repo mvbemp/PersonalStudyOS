@@ -159,7 +159,7 @@ export default function StudyDocScreen() {
                   ? 'Rasmdagi matnni AI o‘qiydi.'
                   : 'Matn telefonning o‘zida o‘qiladi — AI kerak emas.'}
             </Text>
-            {doc.error && <Text style={s.error}>{doc.error}</Text>}
+            {doc.error ? <Text style={s.error}>{doc.error}</Text> : null}
             {busy === 'extract' ? (
               <>
                 <View style={s.row}>

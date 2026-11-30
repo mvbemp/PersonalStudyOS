@@ -3,8 +3,11 @@
 // telefondagi eslatmalar yangilanadi. Ilova qayta ochilganda ham yangilanadi
 // (14 kundan keyingi bir martalik eslatmalar shu tarzda asta-sekin qo'shilib boradi).
 
+import * as Notifications from 'expo-notifications';
+import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { useProductivityStore } from '@/features/productivity/store';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
@@ -23,13 +26,33 @@ export async function runNotificationSync(): Promise<void> {
       lessons: useScheduleStore.getState().lessons,
       tasks: useStudyStore.getState().tasks,
       events: usePlannerStore.getState().events,
+      briefing: useProductivityStore.getState().briefing,
     },
     prefs,
   );
   await syncNotifications(plan);
 }
 
+// Eslatma bosilganda — unga biriktirilgan ekran ochiladi (masalan, kunlik hisobot)
+function useNotificationLinks() {
+  useEffect(() => {
+    if (!notificationsSupported) return;
+    const open = (n: Notifications.Notification) => {
+      const url = n.request.content.data?.url;
+      if (typeof url === 'string' && url.startsWith('/')) {
+        router.push(url as Href);
+        Notifications.clearLastNotificationResponse();
+      }
+    };
+    const last = Notifications.getLastNotificationResponse();
+    if (last?.notification) open(last.notification);
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification));
+    return () => sub.remove();
+  }, []);
+}
+
 export function NotificationSync() {
+  useNotificationLinks();
   useEffect(() => {
     if (!notificationsSupported) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -43,6 +66,7 @@ export function NotificationSync() {
       useStudyStore.subscribe((s, p) => s.tasks !== p.tasks && schedule()),
       usePlannerStore.subscribe((s, p) => s.events !== p.events && schedule()),
       useSettingsStore.subscribe((s, p) => s.reminders !== p.reminders && schedule()),
+      useProductivityStore.subscribe((s, p) => s.briefing !== p.briefing && schedule()),
     ];
     const app = AppState.addEventListener('change', (state) => state === 'active' && schedule());
     return () => {
