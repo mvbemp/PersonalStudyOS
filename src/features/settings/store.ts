@@ -5,6 +5,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistOptions, type Migrations } from '@/lib/persist';
 import { STORAGE_KEYS } from '@/lib/storage';
+import type { AccentId } from '@/theme/palette';
+import { DEFAULT_AI_NAME, DEFAULT_HOME_LAYOUT, type AiAvatarId, type AiLength, type AiTone, type FontScale, type HomeLayout } from './personalization';
 
 export type AiLanguage = 'uz' | 'ru' | 'en';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -38,12 +40,34 @@ type SettingsState = {
   themeMode: ThemeMode; // ko'rinish: tizim bo'yicha / yorug' / qorong'i (v3 da qo'shilgan)
   reminders: ReminderSettings; // eslatmalar (v4 da qo'shilgan)
   aiModel: string; // 'auto' yoki aniq model id si (v5 da qo'shilgan)
+  // v6: shaxsiylashtirish va qidiruv tarixi
+  accent: AccentId;
+  fontScale: FontScale;
+  home: HomeLayout;
+  aiName: string;
+  aiAvatar: AiAvatarId;
+  aiLength: AiLength;
+  aiTone: AiTone;
+  searchHistory: string[];
   setName: (name: string) => void;
   setAiLanguage: (lang: AiLanguage) => void;
   setBiometricLock: (enabled: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setReminders: (patch: Partial<ReminderSettings>) => void;
   setAiModel: (model: string) => void;
+  setLook: (patch: Partial<Pick<SettingsState, 'accent' | 'fontScale' | 'home' | 'aiName' | 'aiAvatar' | 'aiLength' | 'aiTone'>>) => void;
+  setSearchHistory: (history: string[]) => void;
+};
+
+const V6_DEFAULTS = {
+  accent: 'kok' as AccentId,
+  fontScale: 1 as FontScale,
+  home: DEFAULT_HOME_LAYOUT,
+  aiName: DEFAULT_AI_NAME,
+  aiAvatar: 'robot' as AiAvatarId,
+  aiLength: 'odatiy' as AiLength,
+  aiTone: 'dostona' as AiTone,
+  searchHistory: [] as string[],
 };
 
 // Sozlamalar migratsiyalari
@@ -56,6 +80,8 @@ export const SETTINGS_MIGRATIONS: Migrations = {
   4: (s) => ({ ...s, reminders: DEFAULT_REMINDERS }),
   // v4 → v5: AI model tanlovi (standart — Auto Mode)
   5: (s) => ({ ...s, aiModel: 'auto' }),
+  // v5 → v6: shaxsiylashtirish (hammasi odatiy qiymat bilan — ko'rinish o'zgarmaydi)
+  6: (s) => ({ ...s, ...V6_DEFAULTS }),
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -67,13 +93,16 @@ export const useSettingsStore = create<SettingsState>()(
       themeMode: 'system',
       reminders: DEFAULT_REMINDERS,
       aiModel: 'auto',
+      ...V6_DEFAULTS,
       setName: (name) => set({ name }),
       setAiLanguage: (aiLanguage) => set({ aiLanguage }),
       setBiometricLock: (biometricLock) => set({ biometricLock }),
       setThemeMode: (themeMode) => set({ themeMode }),
       setReminders: (patch) => set((s) => ({ reminders: { ...s.reminders, ...patch } })),
       setAiModel: (aiModel) => set({ aiModel }),
+      setLook: (patch) => set(patch),
+      setSearchHistory: (searchHistory) => set({ searchHistory }),
     }),
-    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 5, migrations: SETTINGS_MIGRATIONS }),
+    persistOptions<SettingsState>({ name: STORAGE_KEYS.settings, version: 6, migrations: SETTINGS_MIGRATIONS }),
   ),
 );

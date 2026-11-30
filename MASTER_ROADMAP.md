@@ -1,6 +1,6 @@
 # Personal Study OS 3.0 — rivojlantirish yo‘l xaritasi
 
-Sana: 2026-yil 30-noyabr. Holat: **Bosqich 0 (audit) tugadi. Bosqich 1 tasdiqni kutmoqda.**
+Sana: 2026-yil 30-noyabr. Holat: **Bosqich 0 va 1 tugadi.** Foydalanuvchi barcha bosqichlarni ketma-ket bajarishni tasdiqladi (30-noyabr).
 
 Har bir bosqich bir xil tartibda o‘tadi:
 1. Reja tuziladi.
@@ -109,7 +109,7 @@ Tartibning sababi: avval boshqa modullar suyanadigan **poydevor**, keyin eng ko�
 | Bosqich | Nima | Modullar | Hajm | Build |
 |---|---|---|---|---|
 | **0** | Audit va hujjatlar | — | ✅ tugadi | — |
-| **1** | **Poydevor:** Maxfiylik markazi va AI ruxsat darajalari, universal qidiruv 2.0, Bosh sahifa va AI shaxsiylashtirish | 7 (qism), 12, 13, 15 (qism) | O‘rta | Go |
+| **1** ✅ | **Poydevor:** Maxfiylik markazi va AI ruxsat darajalari, universal qidiruv 2.0, Bosh sahifa va AI shaxsiylashtirish | 7 (qism), 12, 13, 15 (qism) | O‘rta | Go |
 | **2** | **Kundalik foyda:** Daily Briefing (ertalab/kechqurun), maqsadlar, odatlar va streak, Eisenhower, haftalik statistika | 1, 9, 10 (qism) | O‘rta | Go |
 | **3** | **Second Brain:** hujjat tizimlarini birlashtirish (migratsiya), teglar, papkalar, `[[havola]]`, backlinks, graf, baza bo‘yicha manbali AI | 2 | Katta, **alohida tasdiq** | Go |
 | **4** | **Akademik:** University Hub (semestr, ON/YN, mustaqil ta’lim) va Learning Path | 5, 6 | O‘rta | Go |

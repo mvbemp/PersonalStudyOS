@@ -30,7 +30,7 @@ await go('/', 7000);
 await ev(`localStorage.clear(); localStorage.setItem('pso.geminiApiKey','AIzaSyTEST-SOXTA-KALIT-000000000000000');
 localStorage.setItem('pso.finance', JSON.stringify({version:2,state:{transactions:[{id:'a',type:'xarajat',amount:25000,category:'ovqat',date:new Date().toISOString().slice(0,10),note:'tushlik',createdAt:1}],budget:{monthlyLimit:100000,categoryLimits:{ovqat:30000},warnAt:0.8},goals:[],debts:[],recurring:[],aiConsent:false,analyses:{}}})); true`);
 
-const ROUTES = ['/', '/reja', '/ai', '/moliya', '/profil', '/ai-sozlamalar', '/ai-suhbatlar', '/ai-tarix', '/ai-xotira', '/bildirishnomalar', '/dars-jadvali/dars', '/hujjatlar', '/hujjatlar/konspekt', '/mening-oqishim/vazifa', '/moliya/amal', '/moliya/byudjet', '/moliya/chek', '/moliya/jamgarma', '/moliya/kalendar', '/moliya/qarzlar', '/moliya/qidiruv', '/moliya/tahlil', '/moliya/takroriy', '/oquv-markazi', '/oquv-markazi/akademik', '/oquv-markazi/baho', '/oquv-markazi/baholash', '/oquv-markazi/hujjatlar', '/oquv-markazi/imtihon', '/oquv-markazi/kartochkalar', '/oquv-markazi/takrorlash', '/oquv-markazi/test-yaratish', '/oquv-markazi/testlar', '/pomodoro', '/qidiruv', '/rejalar/ai', '/rejalar/reja', '/sozlamalar', '/statistika'];
+const ROUTES = ['/', '/reja', '/ai', '/moliya', '/profil', '/ai-sozlamalar', '/ai-suhbatlar', '/ai-tarix', '/ai-xotira', '/bildirishnomalar', '/dars-jadvali/dars', '/hujjatlar', '/hujjatlar/konspekt', '/korinish', '/maxfiylik', '/mening-oqishim/vazifa', '/moliya/amal', '/moliya/byudjet', '/moliya/chek', '/moliya/jamgarma', '/moliya/kalendar', '/moliya/qarzlar', '/moliya/qidiruv', '/moliya/tahlil', '/moliya/takroriy', '/oquv-markazi', '/oquv-markazi/akademik', '/oquv-markazi/baho', '/oquv-markazi/baholash', '/oquv-markazi/hujjatlar', '/oquv-markazi/imtihon', '/oquv-markazi/kartochkalar', '/oquv-markazi/takrorlash', '/oquv-markazi/test-yaratish', '/oquv-markazi/testlar', '/pomodoro', '/qidiruv', '/rejalar/ai', '/rejalar/reja', '/sozlamalar', '/statistika'];
 
 console.log('\n== 1. Barcha ekranlar (qorong‘i rejim) + accessibility');
 const unnamed = {};
@@ -67,7 +67,7 @@ await go('/ai', 5000);
 await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 await ev(`(() => { const i=[...document.querySelectorAll('textarea,input')].find(e=>e.placeholder==='Savolingizni yozing...'); i.focus(); return true; })()`);
 await send('Input.insertText', { text: 'Salom' }); await sleep(300);
-await ev(`document.querySelector('[aria-label="Yuborish"]').click(); true`); await sleep(4000);
+await ev(`document.querySelector('[aria-label="Yuborish"]').click(); true`); for (let i = 0; i < 20 && !(await has('Internetga ulanib bo‘lmadi')); i++) await sleep(500);
 await check('Chat: "Internetga ulanib bo‘lmadi" — ilova yiqilmadi', has('Internetga ulanib bo‘lmadi'));
 await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 await go('/moliya/amal?type=xarajat');

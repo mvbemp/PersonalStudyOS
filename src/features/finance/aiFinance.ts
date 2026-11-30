@@ -65,6 +65,7 @@ export async function aiCategorize(items: { id: string; note: string; amount: nu
   if (!(await ensureFinanceConsent())) return { ok: false, error: 'Ruxsat berilmadi' };
   const list = items.slice(0, 40);
   const r = await aiJson<{ results: { id: string; category: string }[] }>({
+    feature: 'Xarajat kategoriyasi', data: ['Xarajat izohlari'],
     instruction: `Sen xarajat va daromadlarni kategoriyalarga ajratasan. ${SAFETY}
 Xarajat kategoriyalari: ${EXPENSE_CATEGORIES.map((c) => `${c.key} (${c.label})`).join(', ')}.
 Daromad kategoriyalari: ${INCOME_CATEGORIES.map((c) => `${c.key} (${c.label})`).join(', ')}.
@@ -121,6 +122,7 @@ export async function analyzeMonth(monthKey: string, signal?: AbortSignal): Prom
   const data = buildAnalysisData(monthKey);
   if (data.income === 0 && data.expense === 0) return { ok: false, error: 'Bu oyda yozuv yo‘q — tahlil qilish uchun ma’lumot kerak.' };
   const r = await aiJson<{ summary: string; insights: { title: string; text: string }[]; recommendations: { title: string; text: string; saving?: number }[] }>({
+    feature: 'Oylik moliyaviy tahlil', data: ['Moliya (yig‘ma raqamlar)'],
     instruction: `Sen talabaga moliyaviy maslahat beruvchi yordamchisan. O'ZBEK tilida (lotin), sodda va do'stona yoz. Valyuta — so'm. ${SAFETY}
 - summary: oy haqida 2–3 gap (daromad, xarajat, o'tgan oy bilan farq).
 - insights: 3–5 ta muhim kuzatuv (qaysi kategoriya o'sdi, limitlar, odatlar). Raqamlarni ma'lumotdan ol, o'zingdan to'qima.
@@ -186,6 +188,7 @@ export async function readReceipt(image: ChatImage, signal?: AbortSignal): Promi
   const data = await loadImageBase64(image);
   if (!data) return { ok: false, error: 'Rasmni o‘qib bo‘lmadi' };
   const r = await aiJson<unknown>({
+    feature: 'Chek o‘qish', data: ['Chek rasmi'],
     instruction: `Sen chek (kvitansiya) rasmini o'qiysan. ${SAFETY}
 - is_receipt: rasm chekmi. Chek bo'lmasa — false.
 - total: JAMI to'langan summa (butun son, valyutaning asosiy birligida). currency: "UZS" yoki chekdagi valyuta kodi.

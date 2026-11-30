@@ -128,12 +128,13 @@ type AgentLevel = 'read' | 'create' | 'edit' | 'delete' | 'finance';
 // Har bir AI amali: { name, level, consent?, confirm: 'never' | 'important' | 'always' }
 // toolsForPermissions(levels) → modelga faqat ruxsat etilgan amallar beriladi
 ```
-Hozirgi alohida ruxsatlar (`studyCenter/consent`, `finance.aiConsent`, AI xotirasi) bitta `privacy` store'ga **ko‘chiriladi** (migratsiya). Eski kalitlar bir versiya davomida o‘qilib turadi.
+**Amalga oshirildi (Bosqich 1):** ma’lumot ruxsatlari o‘z joyida qoldi (`studyCenter` hujjati, `finance.aiConsent`, AI xotirasi) — Maxfiylik markazi ularni bitta ekranda boshqaradi; migratsiya kerak bo‘lmadi, xavf nolga tushdi. Yangi `pso.maxfiylik` store: `agentLevels` va `requestLog`. `toolLevel()` (`ai/tools.ts`) har amal darajasini aniqlaydi; `getToolDeclarations` o‘chiq darajalarni modelga bermaydi, `runToolCall` qo‘shimcha himoya sifatida yana tekshiradi.
 
 ### 9.3 Qidiruv indeksi
 ```ts
-interface SearchSource { kind: string; title: string; collect(): SearchDoc[]; route(id: string): Href }
-type SearchDoc = { id: string; title: string; text: string; tags?: string[]; date?: string };
+// Amalga oshirildi (lib/search.ts):
+buildSearchIndex(data: SearchData): SearchDoc[]      // ma'lumot o'zgarganda (foldUz bilan buklangan kalitlar)
+querySearch(index, query, { kinds, range }): SearchResult[]   // har harfda; SearchResult.href — aniq yozuv
 ```
 - **1-bosqich:** mahalliy normalizatsiya va so‘z bo‘yicha moslik (hozirgi `searchAll` shu interfeysga o‘tkaziladi).
 - **Keyingi bosqich:** `SemanticIndex` (embedding) xuddi shu interfeys orqali ulanadi. RAG uchun `textSearch` bo‘laklari qayta ishlatiladi.

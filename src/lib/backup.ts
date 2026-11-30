@@ -28,6 +28,7 @@ import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStu
 import { useStudyStore } from '@/features/study/store';
 import { buildManifest, encrypt, FILE_DIRS, hashHex, isEncrypted, packZip, parseBackup, relinkFileUris, summarize, validateManifest, type FileEntry, type Manifest, type ParsedBackup } from './backupFormat';
 import { todayISO } from './dates';
+import { usePrivacyStore } from '@/features/privacy/store';
 import { flushPendingWrites, kv, STORAGE_KEYS } from './storage';
 
 // Zaxiraga kiradigan bo'limlar (faqat shular — ro'yxatdan tashqari hech narsa olinmaydi)
@@ -47,6 +48,7 @@ const SECTIONS = {
   flashcards: useCardsStore,
   academic: useAcademicStore,
   examPrep: useExamPrepStore,
+  privacy: usePrivacyStore, // AI ruxsat darajalari va so'rovlar jurnali (3.0)
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

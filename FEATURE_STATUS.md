@@ -28,8 +28,8 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | 9 | Productivity Center | 🟡 | Pomodoro (tugash vaqtiga asoslangan), fokus statistikasi, kalendar rejalari | Odatlar, streak, Eisenhower, kunlik va haftalik maqsad, AI samaradorlik tahlili | Go |
 | 10 | Life OS | 🔨 | AI xotirasidagi «maqsad», moliyaviy jamg‘arma maqsadi | Hamma modullar (ixtiyoriy, yoqib-o‘chiriladi) | Go |
 | 11 | Smart Finance Pro | 🟡 | Moliya 2.0: byudjet, limitlar, jamg‘arma, qarz, takroriy to‘lovlar, kalendar, CSV, chek, AI tahlil | Hamyonlar/hisoblar, o‘tkazmalar, obunalar, prognoz | Go |
-| 12 | Smart Search | 🟡 | Darslar, vazifalar, moliya, konspektlar, fayllar; `‘ ’ ʻ` belgilarini bir xil ko‘radi | AI suhbatlari, O‘quv markazi, kalendar, maqsadlar; tarix, filtr, sana; aniq yozuvga o‘tish | Go |
-| 13 | Personalization | 🟡 | Tizim/yorug‘/qorong‘i rejim, ism, AI tili, AI modeli | Aksent rang, shrift o‘lchami, bosh sahifa tartibi, AI nomi/avatari/uslubi | Go |
+| 12 | Smart Search | ✅ (Bosqich 1) | Darslar, vazifalar, moliya, konspektlar, fayllar; `‘ ’ ʻ` belgilarini bir xil ko‘radi | AI suhbatlari, O‘quv markazi, kalendar, maqsadlar; tarix, filtr, sana; aniq yozuvga o‘tish | Go |
+| 13 | Personalization | ✅ (Bosqich 1) | Tizim/yorug‘/qorong‘i rejim, ism, AI tili, AI modeli | Aksent rang, shrift o‘lchami, bosh sahifa tartibi, AI nomi/avatari/uslubi | Go |
 | 14 | Smart Integrations | 🟡 | Hujjat import, tizim orqali ulashish, deep link sxemasi `personalstudyos://`, mahalliy eslatmalar | `.ics` import/eksport, tizim kalendari, widgetlar, Quick Actions, Shortcuts, «ulashish orqali qabul qilish» | Go (.ics) / **DB** (qolgani) |
 | 15 | Security, Backup & Performance | 🟡 | Face ID/barmoq izi, avtomatik qayta qulf, SecureStore, SQLite, shifrlangan zaxira, tiklashdan oldin tekshiruv | PIN-kod, qulflash vaqtini sozlash, Maxfiylik markazi, katta ro‘yxatlar (`FlatList` yo‘q), skeleton kam ishlatilgan | Go · 📱 |
 
@@ -118,7 +118,7 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | Maqsadlar, statistik hisobot | 🟡 | Faqat moliya va akademik hisobot bor |
 | Ketma-ket amallar | ✅ | 6 ta aylanishgacha |
 | Muhim amalda tasdiq | ✅ | |
-| Ruxsat darajalari | 🟡 | Faqat moliya uchun alohida ruxsat bor |
+| Ruxsat darajalari | ✅ | Bosqich 1: o‘qish / yaratish / tahrir / o‘chirish / moliya |
 | Amal rejasini ko‘rsatish, natijani tekshirish | 🔨 | |
 | Tarix, takror himoyasi, Undo | ✅ | |
 
@@ -165,21 +165,21 @@ Hamma funksiyalar 🔨: maqsadlar, odatlar (9-modul bilan umumiy), kundalik, g�
 | Funksiya | Holat |
 |---|---|
 | Darslar, vazifalar, moliya, konspektlar, fayllar | ✅ |
-| AI suhbatlari, O‘quv markazi, kalendar, maqsadlar | 🔨 |
-| Tarix, filtr, sana, teglar | 🔨 |
+| AI suhbatlari, O‘quv markazi, kalendar, maqsadlar | ✅ |
+| Tarix, filtr, sana | ✅ · teglar — Bosqich 3 |
 | `o‘ / o' / oʻ / o`` bir xil | ✅ |
-| `x/h`, kirill ↔ lotin, harf xatolari | 🔨 |
-| Natijadan aniq yozuvga o‘tish | 🟡 (bo‘limga o‘tadi, ba’zan yozuvning o‘ziga emas) |
-| Semantik qidiruv uchun interfeys | 🔨 |
+| `x/h`, kirill ↔ lotin | ✅ |
+| Natijadan aniq yozuvga o‘tish | ✅ (jamg‘arma/qarz — ro‘yxat ekraniga) |
+| Semantik qidiruv uchun interfeys | 🟡 (`buildSearchIndex`/`querySearch` — dvigatel almashtiriladi) |
 
 ### 13. Personalization
 | Funksiya | Holat |
 |---|---|
 | Dark/Light/System | ✅ |
-| Aksent rang | 🔨 (kontrast testidan o‘tgan to‘plamlar bilan) |
-| Shrift o‘lchami | 🟡 (tizim shrift o‘lchami ishlaydi, ilova ichidagi sozlama yo‘q) |
-| Bosh sahifa kartochkalari: tartib, yashirish | 🔨 |
-| AI nomi, avatari, javob uslubi, qisqa yoki batafsil | 🔨 |
+| Aksent rang | ✅ (4 to‘plam, kontrast testi) |
+| Shrift o‘lchami | ✅ (90–130%) |
+| Bosh sahifa kartochkalari: tartib, yashirish | ✅ |
+| AI nomi, avatari, javob uslubi, qisqa yoki batafsil | ✅ |
 | Bildirishnomalar sozlamasi | ✅ |
 
 ### 14. Smart Integrations
@@ -203,8 +203,8 @@ Hamma funksiyalar 🔨: maqsadlar, odatlar (9-modul bilan umumiy), kundalik, g�
 | PIN-kod | 🔨 (PBKDF2 xesh + urinishlar chegarasi, SecureStore) |
 | Avtomatik qulflash | ✅ (vaqti qat’iy). Sozlanadigan vaqt 🔨 |
 | API kalit SecureStore'da, zaxiraga kirmaydi | ✅ |
-| AI ruxsatlari | 🟡 (hujjat, moliya, xotira — alohida joylarda) |
-| Maxfiylik markazi (hamma ruxsat bir joyda) | 🔨 |
+| AI ruxsatlari | ✅ (Maxfiylik markazida jamlangan + so‘rovlar jurnali) |
+| Maxfiylik markazi (hamma ruxsat bir joyda) | ✅ (Bosqich 1) |
 | SQLite, xavfsiz migratsiya | ✅ 📱 |
 | Shifrlangan zaxira, tiklash, buzilgan fayldan himoya | ✅ |
 | Bulutga tayyorlik | ✅ (interfeys, o‘chiq) |

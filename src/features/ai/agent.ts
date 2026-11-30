@@ -6,6 +6,8 @@
 //  4. Javob STREAMING bilan keladi (onDelta), istalgan payt to'xtatish mumkin (signal).
 //  5. Amallar runToolCall orqali: qat'iy tekshiruv, tasdiq, "ishonchsiz matn" himoyasi, bekor qilish.
 
+import { logAiRequest, usePrivacyStore } from '@/features/privacy/store';
+import { aiStylePrompt } from '@/features/settings/personalization';
 import { useSettingsStore } from '@/features/settings/store';
 import { blockFor, checkLimit, loadLimitState, recordRequest, saveLimitState } from '@/lib/rateLimit';
 import { getApiKey } from '@/lib/secureKey';
@@ -66,7 +68,28 @@ const TOOL_STATUS: Record<string, string> = {
   search_notes: 'Konspektlardan qidiryapman…',
 };
 
+// Maxfiylik jurnali uchun: qaysi amal qaysi turdagi ma'lumotni AI'ga ko'rsatadi
+const TOOL_DATA: Record<string, string> = {
+  list_lessons: 'Dars jadvali',
+  list_tasks: 'Vazifalar',
+  get_day_overview: 'Kun rejasi',
+  list_plan_events: 'Kalendar',
+  finance_summary: 'Moliya',
+  finance_report: 'Moliya',
+  search_notes: 'Konspektlar',
+  list_study_documents: 'Hujjatlar',
+  search_study_document: 'Hujjatlar',
+  academic_summary: 'Baholar',
+};
+
 export async function runAgent(opts: Options): Promise<AgentResult> {
+  const sent: string[] = ['Savol', 'Bugungi qisqa ma’lumot'];
+  const result = await runAgentInner(opts, sent);
+  logAiRequest({ feature: opts.kind === 'plan' ? 'AI reja' : 'AI chat', data: sent, model: result.ok ? result.model : undefined, ok: result.ok });
+  return result;
+}
+
+async function runAgentInner(opts: Options, sent: string[]): Promise<AgentResult> {
   const actions: AgentAction[] = [];
   const settings = useSettingsStore.getState();
   const last = opts.history[opts.history.length - 1];
@@ -81,8 +104,11 @@ export async function runAgent(opts: Options): Promise<AgentResult> {
   // 2-3. Kontekst: tizim ko'rsatmasi + sana/til + (ruxsat bo'lsa) aloqador xotira
   const memory = useMemoryStore.getState();
   const memoryText = memory.enabled ? formatMemoryForPrompt(selectRelevantMemory(memory.items, last.text)) : '';
-  const system = [SYSTEM_PROMPT, `--- Bugungi ma'lumotlar ---\n${buildDailyContext({ language: settings.aiLanguage })}`, memoryText].filter(Boolean).join('\n\n');
-  const tools = getToolDeclarations({ memoryEnabled: memory.enabled });
+  const style = aiStylePrompt(settings.aiName, settings.aiLength, settings.aiTone);
+  const system = [SYSTEM_PROMPT, style, `--- Bugungi ma'lumotlar ---\n${buildDailyContext({ language: settings.aiLanguage })}`, memoryText].filter(Boolean).join('\n\n');
+  const tools = getToolDeclarations({ memoryEnabled: memory.enabled, levels: usePrivacyStore.getState().agentLevels });
+  if (memoryText) sent.push('AI xotirasi');
+  if (last.image) sent.push('Rasm');
 
   let state = await resolved.provider.start(system, trimHistory(opts.history));
   let limit = await loadLimitState();
@@ -134,6 +160,7 @@ export async function runAgent(opts: Options): Promise<AgentResult> {
       for (const call of r.calls) {
         if (TOOL_STATUS[call.name]) opts.onStatus?.(TOOL_STATUS[call.name]);
         const outcome = await runToolCall(call.name, call.args, { confirm: opts.confirm, tainted });
+        if (TOOL_DATA[call.name] && outcome.response.ok !== false) sent.push(TOOL_DATA[call.name]);
         if (outcome.untrusted) tainted = true;
         if (outcome.summary) actions.push({ id: outcome.actionId, text: outcome.summary });
         results.push({ call, response: outcome.response });

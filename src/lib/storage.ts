@@ -34,6 +34,7 @@ export const STORAGE_KEYS = {
   flashcards: 'pso.kartochkalar',
   academic: 'pso.akademik',
   examPrep: 'pso.imtihon-tayyorlov',
+  privacy: 'pso.maxfiylik',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

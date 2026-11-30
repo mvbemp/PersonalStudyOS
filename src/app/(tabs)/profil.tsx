@@ -65,7 +65,7 @@ export default function ProfileScreen() {
         />
         <ListRow icon="timer-outline" tone="red" title="Pomodoro" subtitle="Fokus taymeri" onPress={() => router.push('/pomodoro')} />
         <ListRow icon="stats-chart-outline" tone="green" title="O‘qish statistikasi" onPress={() => router.push('/statistika')} />
-        <ListRow icon="search-outline" tone="blue" title="Umumiy qidiruv" subtitle="Darslar, vazifalar, moliya, konspektlar" onPress={() => router.push('/qidiruv')} />
+        <ListRow icon="search-outline" tone="blue" title="Umumiy qidiruv" subtitle="Barcha bo‘limlar, AI suhbatlari ham" onPress={() => router.push('/qidiruv')} />
         <ListRow
           icon="time-outline"
           tone="violet"
@@ -80,11 +80,13 @@ export default function ProfileScreen() {
         <View style={styles.themePicker}>
           <SegmentedControl options={THEME_MODES} value={themeMode} onChange={setThemeMode} />
         </View>
+        <ListRow icon="color-palette-outline" tone="violet" title="Shaxsiylashtirish" subtitle="Rang, shrift, Bosh sahifa, AI nomi va uslubi" onPress={() => router.push('/korinish')} last />
       </ListSection>
 
       <ListSection title="Sozlamalar">
         <ListRow icon="notifications-outline" tone="amber" title="Eslatmalar" value={remindersOn ? 'Yoqilgan' : 'O‘chiq'} onPress={() => router.push('/bildirishnomalar')} />
         <ListRow icon="person-outline" tone="cyan" title="Profil va AI kaliti" onPress={() => router.push('/sozlamalar')} />
+        <ListRow icon="shield-checkmark-outline" tone="green" title="Maxfiylik markazi" subtitle="AI ruxsatlari va so‘rovlar jurnali" onPress={() => router.push('/maxfiylik')} />
         <ListRow
           icon="finger-print"
           tone="green"

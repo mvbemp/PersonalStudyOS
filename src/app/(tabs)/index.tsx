@@ -5,12 +5,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import { QuickAddSheet } from '@/components/QuickAddSheet';
 import { TodaySchedule } from '@/features/schedule/components/TodaySchedule';
+import { visibleHomeCards, type HomeCardId } from '@/features/settings/personalization';
 import { useSettingsStore } from '@/features/settings/store';
 import { DailyProgress, NextExam } from '@/features/study/components/HomeInsights';
 import { TodayTasks } from '@/features/study/components/TodayTasks';
@@ -27,6 +28,9 @@ export default function HomeScreen() {
   const router = useRouter();
   const name = useSettingsStore((s) => s.name.trim());
   const [quickAdd, setQuickAdd] = useState(false);
+  const home = useSettingsStore((s) => s.home);
+  const aiName = useSettingsStore((s) => s.aiName.trim() || 'AI yordamchi');
+  const cards = useMemo(() => visibleHomeCards(home), [home]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -40,46 +44,15 @@ export default function HomeScreen() {
               {name ? `, ${name}` : ''} 👋
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.push('/qidiruv')}
-            style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.7 }]}
-            accessibilityRole="button"
-            accessibilityLabel="Umumiy qidiruv"
-          >
+          <Pressable onPress={() => router.push('/qidiruv')} style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel="Umumiy qidiruv">
             <Ionicons name="search" size={21} color={colors.text} />
           </Pressable>
         </View>
 
-        <DailyProgress now={now} />
-        <NextExam />
-        <TodaySchedule now={now} />
-        <TodayTasks />
-        <StudyCenterCard />
-
-        {/* AI yordamchi kartochkasi */}
-        <Pressable
-          onPress={() => router.push('/ai')}
-          accessibilityRole="button"
-          accessibilityLabel="AI yordamchi. Savol bering yoki masala rasmini yuboring"
-        >
-          {({ pressed }) => (
-            <LinearGradient
-              colors={[colors.blue, colors.violet]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.aiCard, pressed && { opacity: 0.9 }]}
-            >
-              <View style={styles.aiAvatar}>
-                <AiAvatar size={56} rounded={16} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.aiTitle}>AI yordamchi</Text>
-                <Text style={styles.aiText}>Savol bering, masala rasmini yuboring yoki “ertaga referat bor” deb yozing</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.onAccent} />
-            </LinearGradient>
-          )}
-        </Pressable>
+        {cards.map((id) => (
+          <HomeCard key={id} id={id} now={now} aiName={aiName} />
+        ))}
+        {cards.length === 0 ? <Text style={styles.empty}>Bosh sahifa kartochkalari yashirilgan. Profil → Ko‘rinish bo‘limida yoqing.</Text> : null}
       </ScrollView>
 
       {/* Tezkor qo'shish */}
@@ -100,7 +73,44 @@ export default function HomeScreen() {
   );
 }
 
+// Bosh sahifa kartochkalari — tartibi va ko'rinishi Profil → Ko'rinish da sozlanadi
+function HomeCard({ id, now, aiName }: { id: HomeCardId; now: Date; aiName: string }): ReactNode {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  switch (id) {
+    case 'progress':
+      return <DailyProgress now={now} />;
+    case 'exam':
+      return <NextExam />;
+    case 'schedule':
+      return <TodaySchedule now={now} />;
+    case 'tasks':
+      return <TodayTasks />;
+    case 'studyCenter':
+      return <StudyCenterCard />;
+    case 'ai':
+      return (
+        <Pressable onPress={() => router.push('/ai')} accessibilityRole="button" accessibilityLabel={`${aiName}. Savol bering yoki masala rasmini yuboring`}>
+          {({ pressed }) => (
+            <LinearGradient colors={[colors.blue, colors.violet]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.aiCard, pressed && { opacity: 0.9 }]}>
+              <View style={styles.aiAvatar}>
+                <AiAvatar size={56} rounded={16} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.aiTitle}>{aiName}</Text>
+                <Text style={styles.aiText}>Savol bering, masala rasmini yuboring yoki “ertaga referat bor” deb yozing</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.onAccent} />
+            </LinearGradient>
+          )}
+        </Pressable>
+      );
+  }
+}
+
 const useStyles = makeStyles((colors) => ({
+  empty: { ...typography.subhead, color: colors.textMuted, textAlign: 'center', marginVertical: spacing.lg },
   safe: { flex: 1, backgroundColor: colors.background },
   content: { ...readableWidth, padding: spacing.md, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm, marginBottom: spacing.lg },

@@ -51,6 +51,7 @@ export default function AiAssistantScreen() {
   const conversation = useChatStore((s) => s.conversations.find((c) => c.id === s.activeId));
   const messages = conversation?.messages ?? EMPTY;
   const pending = useChatStore((s) => s.pending);
+  const aiName = useSettingsStore((s) => s.aiName.trim() || 'AI yordamchi');
   const status = useChatStore((s) => s.status);
   const send = useChatStore((s) => s.send);
   const stop = useChatStore((s) => s.stop);
@@ -111,7 +112,15 @@ export default function AiAssistantScreen() {
   const canSend = (Boolean(input.trim()) || Boolean(attachment)) && !pending;
 
   // Bosh sahifadagi tezkor "Masala rasmi" tugmasi: /ai?rasm=1 — rasm tanlash darhol ochiladi
-  const params = useLocalSearchParams<{ rasm?: string }>();
+  const params = useLocalSearchParams<{ rasm?: string; suhbat?: string }>();
+  // Qidiruvdan: /ai?suhbat=<id> — o'sha suhbat ochiladi
+  useEffect(() => {
+    if (params.suhbat) {
+      useChatStore.getState().openChat(params.suhbat);
+      router.setParams({ suhbat: undefined });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.suhbat]);
   const handledRasm = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (params.rasm && params.rasm !== handledRasm.current && hasKey) {
@@ -126,7 +135,7 @@ export default function AiAssistantScreen() {
   const header = (
     <Tabs.Screen
       options={{
-        title: 'AI yordamchi',
+        title: aiName,
         headerLeft: () => (
           <Pressable
             onPress={() => router.push('/ai-sozlamalar')}

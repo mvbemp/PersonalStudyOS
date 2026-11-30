@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/) uslubida, sanalar — 2026 yil.
 
+## [3.0.0-dev] — ishlanmoqda
+
+### Bosqich 1 — Poydevor (30-noyabr)
+- **Maxfiylik markazi** (`/maxfiylik`): moliya, AI xotirasi va hujjat ruxsatlari bitta ekranda; AI agent ruxsat darajalari (o‘qish, yaratish, tahrir, o‘chirish, moliya) — o‘chiq darajadagi amallar AI'ga umuman berilmaydi; o‘chirish har doim tasdiq bilan; oxirgi 50 ta AI so‘rovi jurnali (matnsiz); «Barcha AI ruxsatlarini o‘chirish».
+- **Universal qidiruv 2.0:** AI suhbatlari, O‘quv markazi hujjatlari, testlar, kartochkalar, kalendar rejalari, jamg‘arma va qarzlar qo‘shildi; kirill ↔ lotin, `o‘/o'/o` va `x/h` farqi hisobga olinmaydi; bir nechta so‘z; bo‘lim va sana filtri; qidiruv tarixi; natijadan aynan o‘sha yozuv (masalan, suhbat) ochiladi.
+- **Shaxsiylashtirish** (`/korinish`): 4 ta aksent rang (kontrast testidan o‘tgan), shrift o‘lchami 90–130%, Bosh sahifa kartochkalarini tartiblash va yashirish, AI nomi, avatari (4 xil), javob uzunligi va uslubi.
+- Sozlamalar v5 → v6 migratsiyasi (eski sozlamalar saqlanadi), zaxiraga yangi `privacy` bo‘limi.
+
 ## [2.0.0] — 29-noyabr
 
 ### Qo‘shildi

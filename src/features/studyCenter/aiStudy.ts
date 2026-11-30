@@ -113,6 +113,7 @@ Tushunchalarda page — matndagi "#raqam" (manba). Faqat hujjatda bor narsani yo
       if (opts.signal?.aborted) return { ok: false, error: 'To‘xtatildi.' };
       opts.onProgress?.(i, groups.length + 1);
       const r = await aiJson<{ summary: string; concepts: unknown[] }>({
+        feature: 'Konspekt', data: ['Hujjat parchalari'],
         instruction,
         prompt: `"${title}" hujjatining ${i + 1}/${groups.length}-qismi. Shu qismning qisqa konspekti va asosiy tushunchalari:\n\n${block(groups[i])}`,
         schema: PART_SCHEMA,
@@ -126,6 +127,7 @@ Tushunchalarda page — matndagi "#raqam" (manba). Faqat hujjatda bor narsani yo
   }
   opts.onProgress?.(groups.length, groups.length + 1);
   const r = await aiJson<{ explanation: string; summary: string; concepts: unknown[] }>({
+    feature: 'Tushuntirish va konspekt', data: ['Hujjat parchalari'],
     instruction,
     prompt: `"${title}" hujjati. Tushuntirish, qisqa konspekt va 5–20 ta asosiy tushuncha tayyorla.\n\n${source}`,
     schema: EXPLAIN_SCHEMA,
@@ -163,6 +165,7 @@ export async function askMaterial(
   if (picked.length === 0) picked = sampleChunks(chunks, 6000); // so'z mos kelmasa — umumiy ko'rinish
   const prev = history.slice(-2).map((h) => `Savol: ${h.question}\nJavob: ${h.answer.slice(0, 600)}`).join('\n\n');
   const r = await aiJson<{ found: boolean; answer: string; sources: { page: number; quote?: string }[] }>({
+    feature: 'Manbali savol-javob', data: ['Hujjat parchalari'],
     instruction: `Sen hujjat asosida savolga javob beruvchi yordamchisan. ${LANG} ${SAFETY}
 - Faqat berilgan parchalardagi ma'lumotga tayan. Javob parchalarda bo'lmasa — found: false va "Hujjatda bu haqda ma'lumot topilmadi" deb yoz, o'zingdan to'qima.
 - sources: foydalanilgan parchalarning #raqami va qisqa aynan iqtibos.`,
@@ -239,6 +242,7 @@ export async function generateQuiz(opts: {
     opts.onProgress?.(questions.length, opts.count);
     const need = Math.min(BATCH, opts.count - questions.length);
     const r = await aiJson<unknown>({
+      feature: 'AI test', data: ['O‘quv material'],
       instruction: `Sen universitet o'qituvchisisan va test tuzasan. ${LANG} ${SAFETY}
 - Har savolda aniq 4 ta variant, faqat bittasi to'g'ri; noto'g'ri variantlar ishonarli bo'lsin.
 - Daraja: ${DIFFICULTY_TEXT[opts.difficulty]}.
@@ -288,6 +292,7 @@ export async function generateCards(opts: { pages: DocPage[]; subject: string; c
   const chunks = chunkPages(opts.pages);
   const material = chunks.length ? chunkBlock(opts.topics?.length ? rankChunks(chunks, opts.topics.join(' '), 20_000) : sampleChunks(chunks, 20_000)) : '';
   const r = await aiJson<unknown>({
+    feature: 'Kartochkalar', data: ['O‘quv material'],
     instruction: `Sen yodlash kartochkalarini tuzasan. ${LANG} ${SAFETY}
 - Old tomoni: aniq savol yoki atama. Orqa tomoni: qisqa, to'g'ri javob (1–3 gap).
 - Bitta kartochka — bitta fakt. Takrorlama.
@@ -309,6 +314,7 @@ export async function generateCards(opts: { pages: DocPage[]; subject: string; c
 export async function suggestTopics(subject: string, pages: DocPage[], signal?: AbortSignal): Promise<{ ok: true; topics: string[] } | Fail> {
   const chunks = chunkPages(pages);
   const r = await aiJson<unknown>({
+    feature: 'Imtihon mavzulari', data: ['O‘quv material'],
     instruction: `Sen fan dasturini tuzuvchi o'qituvchisan. ${LANG} ${SAFETY} Mavzu nomlari qisqa (2–5 so'z).`,
     prompt: `Fan: ${subject}. ${chunks.length ? `Material asosida imtihon uchun 5–10 ta asosiy mavzuni ajrat:\n\n${chunkBlock(sampleChunks(chunks, 16_000))}` : 'Universitet kursi uchun imtihonga tayyorlanishda kerak bo‘ladigan 5–10 ta asosiy mavzuni yoz.'}`,
     schema: { type: 'object', properties: { topics: { type: 'array', items: { type: 'string' } } }, required: ['topics'] },

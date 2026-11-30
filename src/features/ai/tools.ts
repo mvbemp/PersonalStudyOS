@@ -30,6 +30,7 @@ import { confirmAction } from '@/lib/confirm';
 import { addDaysISO, daysBetween, formatShortDate, fromISODate, todayISO } from '@/lib/dates';
 import { createId } from '@/lib/id';
 import { formatMoney } from '@/lib/money';
+import { DEFAULT_LEVELS, usePrivacyStore, type AgentLevel } from '@/features/privacy/store';
 import { useActionLogStore, type ActionStatus } from './actionLog';
 import { MEMORY_KINDS, useMemoryStore, type MemoryKind } from './memory';
 import { describeStudyAction, executeStudyTool, STUDY_READ_ONLY, STUDY_TOOLS, STUDY_UNTRUSTED } from '@/features/studyCenter/agentTools';
@@ -147,9 +148,11 @@ const MEMORY_TOOL: ToolDecl = {
   parameters: obj({ kind: E(MEMORY_KINDS.map((k) => k.value)), text: S('Qisqa, 1 gap') }, ['kind', 'text']),
 };
 
-// Xotira faqat foydalanuvchi yoqqan bo'lsa taklif qilinadi
-export function getToolDeclarations({ memoryEnabled }: { memoryEnabled: boolean }): ToolDecl[] {
-  return memoryEnabled ? [...BASE_TOOLS, MEMORY_TOOL] : BASE_TOOLS;
+// Xotira faqat foydalanuvchi yoqqan bo'lsa taklif qilinadi.
+// Maxfiylik markazida o'chirilgan darajadagi amallar modelga UMUMAN berilmaydi.
+export function getToolDeclarations({ memoryEnabled, levels = DEFAULT_LEVELS }: { memoryEnabled: boolean; levels?: Record<AgentLevel, boolean> }): ToolDecl[] {
+  const all = memoryEnabled ? [...BASE_TOOLS, MEMORY_TOOL] : BASE_TOOLS;
+  return all.filter((t) => levels[toolLevel(t.name)]);
 }
 export const TOOL_DECLARATIONS = BASE_TOOLS; // eski nom (moslik uchun)
 
@@ -578,6 +581,16 @@ export const UNTRUSTED_READS = new Set(['list_tasks', 'finance_summary', 'financ
 export const CONFIRM_TOOLS = new Set(['delete_lesson', 'delete_task', 'delete_transaction', 'update_lesson', 'update_task', 'create_day_plan', 'create_exam_prep_plan', 'remember']);
 export const FINANCE_READS = new Set(['finance_summary', 'finance_report']);
 export const DESTRUCTIVE_TOOLS = new Set(['delete_lesson', 'delete_task', 'delete_transaction']);
+const FINANCE_TOOLS = new Set(['add_transaction', 'delete_transaction', 'finance_summary', 'finance_report']);
+
+// Har amalning ruxsat darajasi (Maxfiylik markazi → AI agent ruxsatlari)
+export function toolLevel(name: string): AgentLevel {
+  if (FINANCE_TOOLS.has(name)) return 'finance';
+  if (DESTRUCTIVE_TOOLS.has(name) || name.startsWith('delete_')) return 'delete';
+  if (READ_ONLY.has(name)) return 'read';
+  if (name.startsWith('update_') || name.startsWith('complete_') || name === 'mark_attendance') return 'edit';
+  return 'create';
+}
 
 // Tasdiq oynasida nima bo'lishini aniq yozish
 export function describeAction(name: string, args: Args): string | null {
@@ -665,6 +678,11 @@ export async function runToolCall(name: string, rawArgs: unknown, confirmOrCtx: 
     return { response: { ok: false, error: `Argument xatosi: ${invalid}. To‘g‘rilab qayta chaqir.` } };
   }
   const args = (rawArgs ?? {}) as Args;
+  const level = toolLevel(name);
+  if (!usePrivacyStore.getState().agentLevels[level]) {
+    log(name, 'rad etildi', 'Maxfiylik markazida bu turdagi amallar o‘chirilgan');
+    return { response: { ok: false, error: 'Bu turdagi amallar foydalanuvchi tomonidan o‘chirilgan (Maxfiylik markazi). Foydalanuvchiga buni o‘zi qilishini yoki ruxsatni yoqishini ayt.' } };
+  }
   if (name === 'remember' && !useMemoryStore.getState().enabled) {
     return { response: { ok: false, error: 'Xotira o‘chirilgan — foydalanuvchi ruxsat bermagan. Eslab qolishga urinma.' } };
   }
@@ -682,7 +700,8 @@ export async function runToolCall(name: string, rawArgs: unknown, confirmOrCtx: 
 
   // b) + c) Tasdiq: muhim amal yoki ishonchsiz matndan keyingi har qanday o'zgartirish
   const mutating = !READ_ONLY.has(name);
-  if (mutating && (CONFIRM_TOOLS.has(name) || ctx.tainted)) {
+  // O'chirish — har qanday holatda tasdiq bilan
+  if (mutating && (CONFIRM_TOOLS.has(name) || level === 'delete' || ctx.tainted)) {
     const what = describeAction(name, args);
     if (what) {
       const ok = await confirm({

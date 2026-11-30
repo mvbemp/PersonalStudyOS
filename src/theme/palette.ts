@@ -77,6 +77,24 @@ export const lightColors: Colors = {
   shadow: '#1B2440',
 };
 
+// AKSENT RANG TO'PLAMLARI (Sozlamalar → Ko'rinish).
+// `blue` — asosiy amal rangi (tugma, faol tab), `violet` — ikkinchi (AI, gradient).
+// Har to'plam ikkala rejim uchun kontrast testidan o'tadi (contrast.test.ts).
+export type AccentId = 'kok' | 'zumrad' | 'quyosh' | 'pushti';
+type AccentPair = { blue: string; violet: string };
+export const ACCENTS: { id: AccentId; label: string; dark: AccentPair; light: AccentPair }[] = [
+  { id: 'kok', label: 'Ko‘k-binafsha', dark: { blue: darkColors.blue, violet: darkColors.violet }, light: { blue: lightColors.blue, violet: lightColors.violet } },
+  { id: 'zumrad', label: 'Zumrad', dark: { blue: '#1E9E8A', violet: '#3E8FE0' }, light: { blue: '#0F766E', violet: '#0E7490' } },
+  { id: 'quyosh', label: 'Quyosh', dark: { blue: '#D9692B', violet: '#E0558F' }, light: { blue: '#C2410C', violet: '#BE185D' } },
+  { id: 'pushti', label: 'Pushti', dark: { blue: '#D84B8A', violet: '#8B6CF5' }, light: { blue: '#BE185D', violet: '#7C3AED' } },
+];
+
+export function withAccent(base: Colors, scheme: 'light' | 'dark', accent: AccentId): Colors {
+  const a = ACCENTS.find((x) => x.id === accent);
+  if (!a || accent === 'kok') return base;
+  return { ...base, ...a[scheme] };
+}
+
 // Rangli belgilar (kategoriya, bo'lim) uchun ohanglar — qiymati rejimga qarab olinadi
 export type Tone = 'blue' | 'violet' | 'cyan' | 'green' | 'amber' | 'pink' | 'red' | 'lime' | 'textMuted';
 

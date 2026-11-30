@@ -136,6 +136,7 @@ export async function extractDocument(docId: string, opts: { onProgress?: (p: Ex
       const rendered = big ? await ImageManipulator.manipulate(src.uri).resize(probe.width >= probe.height ? { width: 2000 } : { height: 2000 }).renderAsync() : probe;
       const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
       const r = await aiJson<{ pages: { page: number; text: string }[] }>({
+        feature: 'Hujjatdan matn ajratish', data: ['Hujjat'],
         instruction: OCR_INSTRUCTION,
         prompt: 'Rasmdagi barcha matnni ko‘chir (bitta bet).',
         schema: PAGES_SCHEMA,
@@ -165,6 +166,7 @@ export async function extractDocument(docId: string, opts: { onProgress?: (p: Ex
       if (opts.signal?.aborted) return fail('To‘xtatildi', true);
       const to = Math.min(total, from + partSize - 1);
       const r = await aiJson<{ pages: { page: number; text: string }[] }>({
+        feature: 'Hujjatdan matn ajratish', data: ['Hujjat'],
         instruction: OCR_INSTRUCTION,
         prompt: `Bu PDF ${to - from + 1} betdan iborat (asl hujjatning ${from}–${to}-betlari). Har bir betning matnini ko‘chir.`,
         schema: PAGES_SCHEMA,

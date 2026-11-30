@@ -71,6 +71,6 @@ export async function askGeminiJson<T>(
   prompt: string,
   schema: Record<string, unknown>,
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
-  const r = await aiJson<T>({ apiKey, instruction, prompt, schema, kind: 'plan' });
+  const r = await aiJson<T>({ feature: 'AI kunlik reja', data: ['Jadval va vazifalar'], apiKey, instruction, prompt, schema, kind: 'plan' });
   return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
 }

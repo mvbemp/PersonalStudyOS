@@ -1,6 +1,7 @@
 // TUZILGAN AI SO'ROVI (JSON) — O'quv markazi va Smart Planner uchun yagona kirish nuqtasi.
 // Model tanlash (Auto/foydalanuvchi), so'rovlar limiti, 404 → zaxira model, 429 → kutish.
 
+import { logAiRequest } from '@/features/privacy/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { blockFor, checkLimit, loadLimitState, recordRequest, saveLimitState } from '@/lib/rateLimit';
 import { getApiKey } from '@/lib/secureKey';
@@ -16,9 +17,17 @@ export type AiJsonOptions = {
   maxOutputTokens?: number;
   signal?: AbortSignal;
   apiKey?: string | null;
+  feature?: string; // Maxfiylik jurnali uchun: "Konspekt", "Oylik tahlil" ...
+  data?: string[]; // yuboriladigan ma'lumot turlari: "Hujjat", "Moliya" ...
 };
 
 export async function aiJson<T>(opts: AiJsonOptions): Promise<JsonResult<T> & { model?: string }> {
+  const r = await aiJsonInner<T>(opts);
+  if (opts.feature || opts.data) logAiRequest({ feature: opts.feature ?? 'AI so‘rov', data: [...(opts.data ?? []), ...(opts.attachments?.length ? ['Fayl/rasm'] : [])], model: r.ok ? r.model : undefined, ok: r.ok });
+  return r;
+}
+
+async function aiJsonInner<T>(opts: AiJsonOptions): Promise<JsonResult<T> & { model?: string }> {
   const key = opts.apiKey ?? (await getApiKey());
   if (!key) return { ok: false, error: 'AI ulanmagan: AI sozlamalarida Gemini API kalitini kiriting.' };
   let resolved = resolveModel(
@@ -35,7 +44,7 @@ export async function aiJson<T>(opts: AiJsonOptions): Promise<JsonResult<T> & { 
     limit = recordRequest(limit, Date.now());
     await saveLimitState(limit);
 
-    const { apiKey: _ignored, kind: _kind, ...rest } = opts;
+    const { apiKey: _ignored, kind: _kind, feature: _f, data: _d, ...rest } = opts;
     const r = await resolved.provider.generateJson<T>({ ...rest, apiKey: key, model: resolved.model.id });
     if (r.ok) return { ...r, model: resolved.model.label };
     if (r.status === 404 && attempt === 0) {
