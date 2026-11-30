@@ -28,6 +28,7 @@ import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStu
 import { useStudyStore } from '@/features/study/store';
 import { buildManifest, encrypt, FILE_DIRS, hashHex, isEncrypted, packZip, parseBackup, relinkFileUris, summarize, validateManifest, type FileEntry, type Manifest, type ParsedBackup } from './backupFormat';
 import { todayISO } from './dates';
+import { useLearningPathStore } from '@/features/learningPath/store';
 import { usePrivacyStore } from '@/features/privacy/store';
 import { useProductivityStore } from '@/features/productivity/store';
 import { flushPendingWrites, kv, STORAGE_KEYS } from './storage';
@@ -51,6 +52,7 @@ const SECTIONS = {
   examPrep: useExamPrepStore,
   privacy: usePrivacyStore, // AI ruxsat darajalari va so'rovlar jurnali (3.0)
   productivity: useProductivityStore, // maqsadlar, odatlar, kunlik hisobot sozlamalari (3.0)
+  learningPaths: useLearningPathStore, // o'quv yo'l xaritalari (3.0)
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

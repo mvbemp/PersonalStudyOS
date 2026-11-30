@@ -11,7 +11,7 @@ import { Card, ProgressBar, SectionTitle, Stat, toneForPercent, useStudyStyles }
 import { useAcademicStore, useQuizStore } from '@/features/studyCenter/stores';
 import { useScheduleSubjects } from '@/features/studyCenter/subjects';
 import { addDaysISO, formatShortDate, fromISODate, todayISO } from '@/lib/dates';
-import { ATTENDANCE_STATUSES, attendanceRate, computeGpa, GRADE_TYPES, subjectResults, type AttendanceStatus } from '@/lib/gpa';
+import { ATTENDANCE_STATUSES, attendanceRate, computeGpa, forSemester, GRADE_TYPES, subjectResults, type AttendanceStatus } from '@/lib/gpa';
 import { normalize } from '@/lib/search';
 import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
 import { useShallow } from 'zustand/react/shallow';
@@ -29,13 +29,19 @@ export default function AcademicScreen() {
   const colors = useColors();
   const router = useRouter();
   const lessons = useScheduleStore((x) => x.lessons);
-  const { grades, attendance, scale, credits, markAttendance, setCredits } = useAcademicStore(useShallow((s) => ({ grades: s.grades, attendance: s.attendance, scale: s.scale, credits: s.credits, markAttendance: s.markAttendance, setCredits: s.setCredits })));
+  const { allGrades, allAttendance, scale, credits, markAttendance, setCredits, policy, semId, semesters } = useAcademicStore(
+    useShallow((s) => ({ allGrades: s.grades, allAttendance: s.attendance, scale: s.scale, credits: s.credits, markAttendance: s.markAttendance, setCredits: s.setCredits, policy: s.policy, semId: s.activeSemesterId, semesters: s.semesters })),
+  );
+  // Faol semestr (University Hub da almashtiriladi)
+  const grades = useMemo(() => forSemester(allGrades, semId), [allGrades, semId]);
+  const attendance = useMemo(() => forSemester(allAttendance, semId), [allAttendance, semId]);
+  const semName = semesters.find((x) => x.id === semId)?.name ?? '';
   const { quizzes, attempts } = useQuizStore(useShallow((s) => ({ quizzes: s.quizzes, attempts: s.attempts })));
   const subjects = useScheduleSubjects();
   const [date, setDate] = useState(todayISO());
   const [open, setOpen] = useState<string | null>(null);
 
-  const results = useMemo(() => subjectResults(subjects, grades, attendance, scale, credits), [subjects, grades, attendance, scale, credits]);
+  const results = useMemo(() => subjectResults(subjects, grades, attendance, scale, credits, policy), [subjects, grades, attendance, scale, credits, policy]);
   const gpa = computeGpa(results);
   const att = attendanceRate(attendance);
   const dayLessons = getLessonsForDay(lessons, fromISODate(date).getDay());
@@ -54,6 +60,10 @@ export default function AcademicScreen() {
       <Pressable onPress={() => router.push('/oquv-markazi/baholash')} style={s.row} accessibilityRole="button" accessibilityLabel="Baholash tizimini sozlash">
         <Ionicons name="options-outline" size={16} color={colors.blue} />
         <Text style={styles.link}>Baholash tizimi: {scale.name}</Text>
+      </Pressable>
+      <Pressable onPress={() => router.push('/universitet')} style={s.row} accessibilityRole="button" accessibilityLabel={`University Hub. Semestr: ${semName}`}>
+        <Ionicons name="school-outline" size={16} color={colors.violet} />
+        <Text style={styles.link}>Semestr: {semName} · University Hub</Text>
       </Pressable>
 
       {/* Davomat */}

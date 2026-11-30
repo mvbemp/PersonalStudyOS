@@ -6,7 +6,7 @@ import { useScheduleStore } from '@/features/schedule/store';
 import { getDayName } from '@/features/schedule/utils';
 import { useStudyStore } from '@/features/study/store';
 import { daysBetween, fromISODate, todayISO } from '@/lib/dates';
-import { ATTENDANCE_STATUSES, computeGpa, GRADE_TYPES, subjectResults, type AttendanceStatus, type GradeType } from '@/lib/gpa';
+import { ATTENDANCE_STATUSES, computeGpa, forSemester, GRADE_TYPES, subjectResults, type AttendanceStatus, type GradeType } from '@/lib/gpa';
 import { chunkPages, rankChunks } from '@/lib/textSearch';
 import { deckProgress, topicStats, weakTopics } from './stats';
 import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStudyDocsStore } from './stores';
@@ -91,13 +91,14 @@ export async function executeStudyTool(name: string, args: Record<string, unknow
     case 'academic_summary': {
       const a = useAcademicStore.getState();
       const subjects = [...new Set(useScheduleStore.getState().lessons.map((l) => l.subject))];
-      const results = subjectResults(subjects, a.grades, a.attendance, a.scale, a.credits);
+      const results = subjectResults(subjects, forSemester(a.grades, a.activeSemesterId), forSemester(a.attendance, a.activeSemesterId), a.scale, a.credits, a.policy);
       const { quizzes, attempts } = useQuizStore.getState();
       const tasks = useStudyStore.getState().tasks;
       return {
         response: {
           ok: true,
           grading_system: a.scale.name,
+          semester: a.semesters.find((x) => x.id === a.activeSemesterId)?.name ?? null,
           gpa: computeGpa(results),
           subjects: results.map((r) => ({ subject: r.subject, percent: r.percent, grade: r.band?.label ?? null, attendance_percent: r.attendance, absences: r.absences })),
           weak_topics: weakTopics(topicStats(quizzes, attempts)).map((t) => `${t.topic} (${t.percent}%)`),

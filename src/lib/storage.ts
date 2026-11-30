@@ -36,6 +36,7 @@ export const STORAGE_KEYS = {
   examPrep: 'pso.imtihon-tayyorlov',
   privacy: 'pso.maxfiylik',
   productivity: 'pso.samaradorlik',
+  learningPaths: 'pso.yol-xaritalari',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

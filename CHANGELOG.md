@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) uslubida, sanalar — 20
 
 ## [3.0.0-dev] — ishlanmoqda
 
+### Bosqich 4 — Akademik: University Hub va O‘quv yo‘l xaritasi (30-noyabr)
+- **University Hub** (`/universitet`): semestrlar (qo‘shish, almashtirish, nomlash; bahosi bor semestr o‘chirilmaydi), semestr va **umumiy (kumulyativ) GPA** kredit bo‘yicha, o‘tilgan kreditlar, fanlar kartochkasi (o‘qituvchi, xona, haftalik darslar, natija, JN/ON/MT/YN bo‘yicha foizlar), yaqin imtihon sanalari.
+- **Baholash qoidasi** (`/universitet/sozlama`): «har baho vazni» (avvalgi usul, standart) yoki **JN/ON/MT/YN ulushlari** (yig‘indi 100% tekshiriladi); o‘tish chegarasi, **YN ga kirish sharti**, qoldirilgan darslar chegarasi — ogohlantirishlar bilan. Kiritilmagan nazoratlar bo‘lsa natija «taxminiy».
+- Akademik store v1 → v2: eski baholar «Joriy semestr»ga tegishli, baholash usuli o‘zgarmaydi (GPA avvalgidek). Yangi baho turi — «Mustaqil ta’lim». Akademik ekran, O‘quv markazi va AI `academic_summary` faol semestrni hisobga oladi.
+- **HEMIS** integratsiyasi qilinmadi (rasmiy ochiq API tasdiqlanmagan) — ilovada ogohlantirish.
+- **O‘quv yo‘l xaritasi** (`/yol-xaritasi`): mavzu, daraja, maqsad, muddat (≤ 6 oy), kunlik vaqt va haftalik kunlar; reja AI bilan (faqat mavzu/daraja/maqsad yuboriladi, javob tekshiriladi va haftalar soniga moslanadi) yoki **AI’siz shablon** bilan. Kunlik vazifalar: o‘qish → amaliyot, o‘tgan hafta takrorlanadi, har hafta nazorat testi (AI Test’ga o‘tish); progress va «ortda qolish», **rejani qayta moslash**, keyingi 7 kunni bo‘sh vaqtlarga **Smart Planner** kalendariga qo‘shish (takrorsiz).
+
 ### Bosqich 3 — Second Brain (30-noyabr)
 - **Bilimlar bazasi** (`/hujjatlar`): konspektlar va O‘quv markazi hujjatlari bitta ro‘yxatda — ma’lumot **ko‘chirilmadi**, yangi maydonlar faqat qo‘shildi (eski yozuvlar «konspekt» hisoblanadi). Yozuv turlari: konspekt, g‘oya, qayd, kitob, havola; teglar, papkalar, sevimlilar; kirill/lotin qidiruv.
 - `[[Sarlavha]]` ichki havolalari, **backlinks**, topilmagan havoladan yangi yozuv yaratish; sarlavha o‘zgarsa boshqa yozuvlardagi havolalar avtomatik yangilanadi.

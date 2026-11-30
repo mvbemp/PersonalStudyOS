@@ -90,6 +90,11 @@ export default function RootLayout() {
           <Stack.Screen name="kunlik-hisobot" options={{ title: 'Kunlik hisobot' }} />
           <Stack.Screen name="samaradorlik" options={{ title: 'Samaradorlik' }} />
           <Stack.Screen name="odat" options={{ title: 'Odat', presentation: 'modal' }} />
+          <Stack.Screen name="universitet/index" options={{ title: 'University Hub' }} />
+          <Stack.Screen name="universitet/sozlama" options={{ title: 'Baholash qoidasi' }} />
+          <Stack.Screen name="yol-xaritasi/index" options={{ title: 'O‘quv yo‘l xaritasi' }} />
+          <Stack.Screen name="yol-xaritasi/yangi" options={{ title: 'Yangi yo‘l xaritasi' }} />
+          <Stack.Screen name="yol-xaritasi/reja" options={{ title: 'Yo‘l xaritasi' }} />
         </Stack>
       </AppLock>
     </ThemeProvider>

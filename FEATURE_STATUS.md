@@ -21,8 +21,8 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | 2 | Second Brain | ✅ (Bosqich 3; semantik qidiruv — keyin) | Konspektlar, fayllar, O‘quv markazi hujjatlari, manbali savol-javob (IDF qidiruv) | Teglar, papkalar, sevimlilar, `[[havolalar]]`, backlinks, graf, butun baza bo‘yicha AI javob | Go |
 | 3 | AI Lecture Recorder | 🔨 | Gemini fayl tahlili, kartochka va test generatori | Audio yozish, pleyer, ovozdan matn, vaqt belgilari | Go (oldingi rejim) / DB (fonda yozish) |
 | 4 | AI Smart Scanner | 🟡 | Kamera/galereya, kesish/aylantirish (`expo-image-manipulator`), rasm OCR, chek o‘qish, chatda rasm tahlili, `pdf-lib` | Ko‘p sahifali skan, PDF yaratish, AI rejimlari (yechish, tekshirish, tarjima) | Go / DB (perspektiva) |
-| 5 | AI Learning Path | 🟡 | Imtihonga tayyorgarlik: diagnostika, zaif mavzular, bo‘sh vaqtga reja | Har qanday mavzu uchun yo‘l xaritasi, haftalik bosqichlar, ortda qolganda qayta moslash | Go |
-| 6 | University Hub | 🟡 | Baholar, sozlanadigan GPA shkalalari, kreditlar, davomat, imtihonlar, dars xonasi va o‘qituvchi | O‘quv yili va semestrlar, ON/YN og‘irliklari, mustaqil ta’lim, semestr GPA | Go |
+| 5 | AI Learning Path | ✅ (Bosqich 4) | Imtihonga tayyorgarlik: diagnostika, zaif mavzular, bo‘sh vaqtga reja | Har qanday mavzu uchun yo‘l xaritasi, haftalik bosqichlar, ortda qolganda qayta moslash | Go |
+| 6 | University Hub | ✅ (Bosqich 4; HEMIS — yo‘q) | Baholar, sozlanadigan GPA shkalalari, kreditlar, davomat, imtihonlar, dars xonasi va o‘qituvchi | O‘quv yili va semestrlar, ON/YN og‘irliklari, mustaqil ta’lim, semestr GPA | Go |
 | 7 | AI Personal Agent | 🟡 | 27 ta amal, tasdiq, takror himoyasi, amallar tarixi, «Bekor qilish», ishonchsiz matn qoidasi | Ruxsat darajalari (o‘qish/yaratish/tahrir/o‘chirish), reja ko‘rsatish, natijani tekshirish, maqsad/eslatma amallari | Go |
 | 8 | Multi AI Engine | 🟡 | Provayder interfeysi, Gemini ulangan, OpenAI/Claude/Perplexity «ulanmagan», Auto Mode | Rejimlar (tezkor, chuqur…), model imkoniyatlari va limitlari jadvali, AI Gateway rejasi | Go · 🌐 |
 | 9 | Productivity Center | ✅ (Bosqich 2; Focus Mode — Pomodoro ekrani) | Pomodoro (tugash vaqtiga asoslangan), fokus statistikasi, kalendar rejalari | Odatlar, streak, Eisenhower, kunlik va haftalik maqsad, AI samaradorlik tahlili | Go |
@@ -91,11 +91,11 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 ### 5. AI Learning Path
 | Funksiya | Holat | Izoh |
 |---|---|---|
-| Mavzu, daraja, maqsad, muddat, kunlik vaqt | 🔨 | Forma |
-| Yo‘l xaritasi, haftalik mavzular, kunlik vazifalar | 🟡 | `prepPlan` algoritmi (imtihon uchun) qayta ishlatiladi |
-| Nazorat testlari, takrorlash | 🟡 | AI test va SM-2 kartochkalar |
-| Progress, ortda qolganda qayta moslash | 🔨 | |
-| Smart Planner bilan integratsiya | 🟡 | Imtihon rejasi allaqachon kalendarga yoziladi |
+| Mavzu, daraja, maqsad, muddat, kunlik vaqt | ✅ | |
+| Yo‘l xaritasi, haftalik mavzular, kunlik vazifalar | ✅ | AI yoki shablon (AI’siz) |
+| Nazorat testlari, takrorlash | ✅ | Har hafta nazorat testi, o‘tgan hafta takrorlanadi |
+| Progress, ortda qolganda qayta moslash | ✅ | |
+| Smart Planner bilan integratsiya | ✅ | Keyingi 7 kun bo‘sh vaqtlarga |
 
 ### 6. University Hub
 | Funksiya | Holat | Izoh |
@@ -104,8 +104,8 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | Davomat | ✅ | |
 | O‘qituvchi, xona | ✅ | Dars jadvalida |
 | Imtihon sanalari | ✅ | Vazifa turi «imtihon» |
-| O‘quv yili, semestrlar | 🔨 | Hozir baholar semestrsiz |
-| Oraliq/yakuniy nazorat, mustaqil ta’lim | 🟡 | Baho turlari bor, og‘irlik qoidasi yo‘q |
+| O‘quv yili, semestrlar | ✅ | Semestr va kumulyativ GPA |
+| Oraliq/yakuniy nazorat, mustaqil ta’lim | ✅ | JN/ON/MT/YN ulushlari, YN ga kirish sharti |
 | Akademik statistika | ✅ | Akademik ekran |
 | HEMIS | 🌐 | Rasmiy ochiq API tasdiqlanmagan, integratsiya **qilinmaydi**. Faqat import interfeysi uchun joy qoldiriladi |
 

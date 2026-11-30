@@ -11,7 +11,7 @@ import { deckProgress, topicStats, weakTopics } from '@/features/studyCenter/sta
 import { useAcademicStore, useCardsStore, useExamPrepStore, useQuizStore, useStudyDocsStore } from '@/features/studyCenter/stores';
 import { useScheduleSubjects } from '@/features/studyCenter/subjects';
 import { useStudyStore } from '@/features/study/store';
-import { attendanceRate, computeGpa, subjectResults } from '@/lib/gpa';
+import { attendanceRate, computeGpa, forSemester, subjectResults } from '@/lib/gpa';
 import { daysBetween, formatShortDate, todayISO } from '@/lib/dates';
 import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
 import { useShallow } from 'zustand/react/shallow';
@@ -26,13 +26,18 @@ export default function StudyCenterScreen() {
   const docs = useStudyDocsStore((x) => x.docs);
   const cards = useCardsStore((x) => x.cards);
   const { quizzes, attempts } = useQuizStore(useShallow((s) => ({ quizzes: s.quizzes, attempts: s.attempts })));
-  const { grades, attendance, scale, credits } = useAcademicStore(useShallow((s) => ({ grades: s.grades, attendance: s.attendance, scale: s.scale, credits: s.credits })));
+  const { grades, attendance, scale, credits, policy, semId } = useAcademicStore(
+    useShallow((s) => ({ grades: s.grades, attendance: s.attendance, scale: s.scale, credits: s.credits, policy: s.policy, semId: s.activeSemesterId })),
+  );
   const preps = useExamPrepStore((x) => x.preps);
   const tasks = useStudyStore((x) => x.tasks);
   const subjects = useScheduleSubjects();
 
   const progress = useMemo(() => deckProgress(cards, today), [cards, today]);
-  const gpa = useMemo(() => computeGpa(subjectResults(subjects, grades, attendance, scale, credits)), [subjects, grades, attendance, scale, credits]);
+  const gpa = useMemo(
+    () => computeGpa(subjectResults(subjects, forSemester(grades, semId), forSemester(attendance, semId), scale, credits, policy)),
+    [subjects, grades, attendance, scale, credits, policy, semId],
+  );
   const att = attendanceRate(attendance);
   const weak = useMemo(() => weakTopics(topicStats(quizzes, attempts)).slice(0, 3), [quizzes, attempts]);
   const exams = useMemo(
@@ -50,6 +55,8 @@ export default function StudyCenterScreen() {
     { icon: 'albums-outline', tone: 'cyan', title: 'Kartochkalar', subtitle: `${cards.length} ta · ${progress.percent}% o‘zlashtirilgan`, route: '/oquv-markazi/kartochkalar' },
     { icon: 'flag-outline', tone: 'amber', title: 'Imtihonga tayyorgarlik', subtitle: `${preps.length} ta reja · zaif mavzular va bilim darajasi`, route: '/oquv-markazi/imtihon' },
     { icon: 'school-outline', tone: 'green', title: 'Akademik statistika', subtitle: 'Baholar, GPA, davomat, fanlar', route: '/oquv-markazi/akademik' },
+    { icon: 'business-outline', tone: 'violet', title: 'University Hub', subtitle: 'Semestrlar, umumiy GPA, kreditlar, JN/ON/YN qoidasi', route: '/universitet' },
+    { icon: 'map-outline', tone: 'pink', title: 'O‘quv yo‘l xaritasi', subtitle: 'Istalgan mavzu: haftalik reja, kunlik vazifalar, nazorat', route: '/yol-xaritasi' },
   ];
 
   return (

@@ -63,6 +63,8 @@ export default function ProfileScreen() {
           value={`${notes + files}`}
           onPress={() => router.push('/hujjatlar')}
         />
+        <ListRow icon="school-outline" tone="violet" title="University Hub" subtitle="Semestrlar, GPA, kreditlar, JN/ON/YN" onPress={() => router.push('/universitet')} />
+        <ListRow icon="map-outline" tone="green" title="O‘quv yo‘l xaritasi" subtitle="Istalgan mavzu bo‘yicha shaxsiy reja" onPress={() => router.push('/yol-xaritasi')} />
         <ListRow icon="sunny-outline" tone="amber" title="Kunlik hisobot" subtitle="Ertalabki va kechki AI hisobot" onPress={() => router.push('/kunlik-hisobot')} />
         <ListRow icon="flag-outline" tone="blue" title="Samaradorlik" subtitle="Maqsadlar, odatlar, Eisenhower, hafta tahlili" onPress={() => router.push('/samaradorlik')} />
         <ListRow icon="timer-outline" tone="red" title="Pomodoro" subtitle="Fokus taymeri" onPress={() => router.push('/pomodoro')} />

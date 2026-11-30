@@ -53,6 +53,7 @@ export const GRADE_TYPES = [
   { value: 'joriy', label: 'Joriy' },
   { value: 'oraliq', label: 'Oraliq' },
   { value: 'yakuniy', label: 'Yakuniy' },
+  { value: 'mustaqil', label: 'Mustaqil ta’lim' },
   { value: 'test', label: 'Test' },
   { value: 'boshqa', label: 'Boshqa' },
 ] as const;
@@ -68,6 +69,7 @@ export type Grade = {
   type: GradeType;
   date: string;
   createdAt: number;
+  semesterId?: string; // 3.0 — yo'q bo'lsa birinchi semestr (DEFAULT_SEMESTER_ID)
 };
 
 export const ATTENDANCE_STATUSES = [
@@ -77,7 +79,77 @@ export const ATTENDANCE_STATUSES = [
   { value: 'sababli', label: 'Sababli' },
 ] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]['value'];
-export type AttendanceRecord = { id: string; lessonId: string; subject: string; date: string; status: AttendanceStatus };
+export type AttendanceRecord = { id: string; lessonId: string; subject: string; date: string; status: AttendanceStatus; semesterId?: string };
+
+// ---------- 3.0: semestrlar va baholash qoidasi (University Hub) ----------
+
+export const DEFAULT_SEMESTER_ID = 'sem-1';
+export type Semester = { id: string; name: string; start: string | null; end: string | null };
+
+// Ko'p universitetlarda: JN (joriy), ON (oraliq), MT (mustaqil ta'lim), YN (yakuniy) — har biri ulush (%)
+export type AssessmentPolicy = {
+  mode: 'vazn' | 'ulush'; // vazn — har baho o'z vazni bilan (eski usul); ulush — tur bo'yicha foiz ulushlari
+  shares: Record<GradeType, number>; // yig'indisi 100 bo'lishi kerak (ulush rejimida)
+  passPercent: number; // o'tish chegarasi, %
+  admissionMin: number | null; // YN ga kirish uchun YN'dan oldingi natija kamida, % (yo'q — null)
+  absenceLimit: number; // qoldirilgan darslar ulushi chegarasi, %
+};
+
+export const DEFAULT_POLICY: AssessmentPolicy = {
+  mode: 'vazn',
+  shares: { joriy: 20, oraliq: 30, mustaqil: 10, yakuniy: 40, test: 0, boshqa: 0 },
+  passPercent: 55,
+  admissionMin: null,
+  absenceLimit: 25,
+};
+
+export function forSemester<T extends { semesterId?: string }>(list: T[], semesterId: string): T[] {
+  return list.filter((x) => (x.semesterId ?? DEFAULT_SEMESTER_ID) === semesterId);
+}
+
+export function validatePolicy(p: AssessmentPolicy): string | null {
+  if (p.mode === 'ulush') {
+    const values = Object.values(p.shares);
+    if (values.some((v) => !Number.isFinite(v) || v < 0 || v > 100)) return 'Ulushlar 0 dan 100 gacha bo‘lsin';
+    const sum = values.reduce((n, v) => n + v, 0);
+    if (Math.round(sum) !== 100) return `Ulushlar yig‘indisi 100% bo‘lishi kerak (hozir ${Math.round(sum)}%)`;
+  }
+  if (!Number.isFinite(p.passPercent) || p.passPercent < 0 || p.passPercent > 100) return 'O‘tish chegarasi 0–100%';
+  if (p.admissionMin !== null && (!Number.isFinite(p.admissionMin) || p.admissionMin < 0 || p.admissionMin > 100)) return 'YN ga kirish chegarasi 0–100%';
+  if (!Number.isFinite(p.absenceLimit) || p.absenceLimit <= 0 || p.absenceLimit > 100) return 'Qoldirish chegarasi 1–100%';
+  return null;
+}
+
+export type PolicyResult = {
+  percent: number | null; // yakuniy (ulush bo'yicha) foiz; kiritilmagan turlar hisobga olinmay normallashtiriladi
+  partial: boolean; // hamma turlar bo'yicha baho yo'q — natija taxminiy
+  byType: Partial<Record<GradeType, number>>;
+  beforeFinal: number | null; // YN'dan oldingi turlar natijasi (YN ga kirish uchun)
+  admitted: boolean | null; // YN ga ruxsat (qoida bo'lsa)
+};
+
+export function policyPercent(grades: Grade[], policy: AssessmentPolicy): PolicyResult {
+  const byType: Partial<Record<GradeType, number>> = {};
+  for (const t of GRADE_TYPES.map((x) => x.value)) {
+    const p = weightedPercent(grades.filter((g) => g.type === t));
+    if (p !== null) byType[t] = p;
+  }
+  const active = (Object.keys(policy.shares) as GradeType[]).filter((t) => policy.shares[t] > 0);
+  const combine = (types: GradeType[]) => {
+    const present = types.filter((t) => byType[t] !== undefined);
+    const w = present.reduce((n, t) => n + policy.shares[t], 0);
+    return w === 0 ? null : round1(present.reduce((n, t) => n + byType[t]! * policy.shares[t], 0) / w);
+  };
+  const percent = combine(active);
+  const beforeFinal = combine(active.filter((t) => t !== 'yakuniy'));
+  return {
+    percent,
+    partial: active.some((t) => byType[t] === undefined),
+    byType,
+    beforeFinal,
+    admitted: policy.admissionMin === null || beforeFinal === null ? null : beforeFinal >= policy.admissionMin,
+  };
+}
 
 // Chegaralar to'g'riligini tekshirish (tahrirlashda)
 export function validateScale(bands: GradeBand[]): string | null {
@@ -127,13 +199,14 @@ export function subjectResults(
   attendance: AttendanceRecord[],
   scale: GradingScale,
   credits: Record<string, number>,
+  policy?: AssessmentPolicy,
 ): SubjectResult[] {
   const all = [...new Set([...subjects, ...grades.map((g) => g.subject), ...attendance.map((a) => a.subject)])].filter(Boolean);
   return all
     .map((subject) => {
       const gs = grades.filter((g) => g.subject === subject);
       const at = attendance.filter((a) => a.subject === subject);
-      const percent = weightedPercent(gs);
+      const percent = policy?.mode === 'ulush' ? policyPercent(gs, policy).percent : weightedPercent(gs);
       return {
         subject,
         percent,
@@ -145,6 +218,16 @@ export function subjectResults(
       };
     })
     .sort((a, b) => a.subject.localeCompare(b.subject));
+}
+
+// Kumulyativ GPA — semestrlar natijalari birlashtiriladi (kredit bo'yicha vaznlanadi)
+export function cumulativeGpa(perSemester: SubjectResult[][]): number | null {
+  return computeGpa(perSemester.flat());
+}
+
+// O'tilgan kreditlar — natijasi o'tish chegarasidan yuqori fanlar
+export function earnedCredits(results: SubjectResult[], passPercent: number): number {
+  return results.filter((r) => r.percent !== null && r.percent >= passPercent).reduce((n, r) => n + r.credits, 0);
 }
 
 // GPA = Σ(kredit × ball) / Σ kredit — faqat bahosi bor fanlar

@@ -3,9 +3,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { todayISO } from '@/lib/dates';
-import { SCALE_PRESETS, type AttendanceRecord, type AttendanceStatus, type Grade, type GradingScale } from '@/lib/gpa';
+import { DEFAULT_POLICY, DEFAULT_SEMESTER_ID, forSemester, SCALE_PRESETS, type AssessmentPolicy, type AttendanceRecord, type AttendanceStatus, type Grade, type GradingScale, type Semester } from '@/lib/gpa';
 import { createId } from '@/lib/id';
-import { persistOptions } from '@/lib/persist';
+import { persistOptions, type Migrations } from '@/lib/persist';
 import { newSrs, review, type Rating } from '@/lib/srs';
 import { STORAGE_KEYS } from '@/lib/storage';
 import { deletePages } from './textCache';
@@ -127,11 +127,28 @@ export const useCardsStore = create<CardsState>()(
 
 // ---------- Akademik natijalar ----------
 
+const DEFAULT_SEMESTER: Semester = { id: DEFAULT_SEMESTER_ID, name: 'Joriy semestr', start: null, end: null };
+
+// v1 → v2: semestrlar va baholash qoidasi. Eski baholar "Joriy semestr"ga tegishli (semesterId yo'q = birinchi
+// semestr), baholash usuli o'zgarmaydi (mode: 'vazn') — GPA avvalgidek chiqadi.
+export const ACADEMIC_MIGRATIONS: Migrations = {
+  2: (s) => ({ ...s, semesters: [DEFAULT_SEMESTER], activeSemesterId: DEFAULT_SEMESTER_ID, policy: DEFAULT_POLICY }),
+};
+
 type AcademicState = {
   grades: Grade[];
   attendance: AttendanceRecord[];
   scale: GradingScale;
   credits: Record<string, number>;
+  // v2 (3.0, University Hub)
+  semesters: Semester[];
+  activeSemesterId: string;
+  policy: AssessmentPolicy;
+  addSemester: (name: string, start?: string | null, end?: string | null) => string | null;
+  updateSemester: (id: string, patch: Partial<Omit<Semester, 'id'>>) => void;
+  deleteSemester: (id: string) => boolean; // bahosi/davomati bor semestr o'chirilmaydi
+  setActiveSemester: (id: string) => void;
+  setPolicy: (policy: AssessmentPolicy) => void;
   addGrade: (g: Omit<Grade, 'id' | 'createdAt'>) => string;
   updateGrade: (id: string, g: Omit<Grade, 'id' | 'createdAt'>) => void;
   deleteGrade: (id: string) => void;
@@ -143,29 +160,49 @@ type AcademicState = {
 
 export const useAcademicStore = create<AcademicState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       grades: [],
       attendance: [],
       scale: SCALE_PRESETS[0],
       credits: {},
+      semesters: [DEFAULT_SEMESTER],
+      activeSemesterId: DEFAULT_SEMESTER_ID,
+      policy: DEFAULT_POLICY,
       addGrade: (g) => {
         const id = createId();
-        set((s) => ({ grades: [...s.grades, { ...g, id, createdAt: Date.now() }] }));
+        set((s) => ({ grades: [...s.grades, { ...g, semesterId: g.semesterId ?? s.activeSemesterId, id, createdAt: Date.now() }] }));
         return id;
       },
+      addSemester: (name, start = null, end = null) => {
+        const n = name.replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!n || get().semesters.some((x) => x.name.toLowerCase() === n.toLowerCase())) return null;
+        const id = createId();
+        set((s) => ({ semesters: [...s.semesters, { id, name: n, start, end }], activeSemesterId: id }));
+        return id;
+      },
+      updateSemester: (id, patch) => set((s) => ({ semesters: s.semesters.map((x) => (x.id === id ? { ...x, ...patch, name: (patch.name ?? x.name).trim().slice(0, 40) || x.name } : x)) })),
+      deleteSemester: (id) => {
+        const s = get();
+        if (s.semesters.length <= 1 || forSemester(s.grades, id).length || forSemester(s.attendance, id).length) return false;
+        const semesters = s.semesters.filter((x) => x.id !== id);
+        set({ semesters, activeSemesterId: s.activeSemesterId === id ? semesters[semesters.length - 1].id : s.activeSemesterId });
+        return true;
+      },
+      setActiveSemester: (activeSemesterId) => set((s) => (s.semesters.some((x) => x.id === activeSemesterId) ? { activeSemesterId } : {})),
+      setPolicy: (policy) => set({ policy }),
       updateGrade: (id, g) => set((s) => ({ grades: s.grades.map((x) => (x.id === id ? { ...x, ...g } : x)) })),
       deleteGrade: (id) => set((s) => ({ grades: s.grades.filter((g) => g.id !== id) })),
       // Bir dars + bir sana uchun bitta yozuv; status null — belgini olib tashlash
       markAttendance: (lessonId, subject, date, status) =>
         set((s) => {
           const rest = s.attendance.filter((a) => !(a.lessonId === lessonId && a.date === date));
-          return { attendance: status ? [...rest, { id: createId(), lessonId, subject, date, status }] : rest };
+          return { attendance: status ? [...rest, { id: createId(), lessonId, subject, date, status, semesterId: s.activeSemesterId }] : rest };
         }),
       setScale: (scale) => set({ scale }),
       setCredits: (subject, credits) => set((s) => ({ credits: { ...s.credits, [subject]: credits } })),
       clearAll: () => set({ grades: [], attendance: [] }),
     }),
-    persistOptions<AcademicState>({ name: STORAGE_KEYS.academic, version: 1 }),
+    persistOptions<AcademicState>({ name: STORAGE_KEYS.academic, version: 2, migrations: ACADEMIC_MIGRATIONS }),
   ),
 );
 
