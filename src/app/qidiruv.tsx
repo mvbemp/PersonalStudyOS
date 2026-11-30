@@ -26,7 +26,7 @@ export const SEARCH_GROUPS: Record<SearchKind, { title: string; short: string; i
   dars: { title: 'Darslar', short: 'Darslar', icon: 'calendar-outline', tone: 'cyan' },
   vazifa: { title: 'Vazifalar va imtihonlar', short: 'Vazifalar', icon: 'checkbox-outline', tone: 'blue' },
   reja: { title: 'Kalendar rejalari', short: 'Rejalar', icon: 'time-outline', tone: 'violet' },
-  konspekt: { title: 'Konspektlar', short: 'Konspektlar', icon: 'document-text-outline', tone: 'amber' },
+  konspekt: { title: 'Bilimlar bazasi (yozuvlar)', short: 'Yozuvlar', icon: 'document-text-outline', tone: 'amber' },
   hujjat: { title: 'O‘quv markazi hujjatlari', short: 'Hujjatlar', icon: 'library-outline', tone: 'violet' },
   fayl: { title: 'Fayllar', short: 'Fayllar', icon: 'attach-outline', tone: 'pink' },
   test: { title: 'Testlar', short: 'Testlar', icon: 'help-circle-outline', tone: 'blue' },

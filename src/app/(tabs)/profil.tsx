@@ -58,8 +58,8 @@ export default function ProfileScreen() {
         <ListRow
           icon="document-text-outline"
           tone="amber"
-          title="Hujjatlar"
-          subtitle="Konspektlar va fayllar"
+          title="Bilimlar bazasi"
+          subtitle="Konspekt, g‘oya, kitob, havola, fayllar"
           value={`${notes + files}`}
           onPress={() => router.push('/hujjatlar')}
         />

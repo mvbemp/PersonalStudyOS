@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) uslubida, sanalar — 20
 
 ## [3.0.0-dev] — ishlanmoqda
 
+### Bosqich 3 — Second Brain (30-noyabr)
+- **Bilimlar bazasi** (`/hujjatlar`): konspektlar va O‘quv markazi hujjatlari bitta ro‘yxatda — ma’lumot **ko‘chirilmadi**, yangi maydonlar faqat qo‘shildi (eski yozuvlar «konspekt» hisoblanadi). Yozuv turlari: konspekt, g‘oya, qayd, kitob, havola; teglar, papkalar, sevimlilar; kirill/lotin qidiruv.
+- `[[Sarlavha]]` ichki havolalari, **backlinks**, topilmagan havoladan yangi yozuv yaratish; sarlavha o‘zgarsa boshqa yozuvlardagi havolalar avtomatik yangilanadi.
+- **Bilimlar xaritasi** (`/hujjatlar/graf`): havola, umumiy teg va fan bo‘yicha bog‘lanishlar (deterministik joylashuv, tugunni bosib ochish).
+- **O‘xshash yozuvlar** (TF-IDF, telefonda) va **takroriy yozuvlar** (bir xil sarlavha yoki matn ≥ 60% bir xil) — birlashtirish havolalarni ham ko‘chiradi.
+- **Bazadan so‘rash** (`/hujjatlar/savol`): savolga mos parchalar telefonda tanlanadi, faqat ular (tasdiq bilan) AI’ga ketadi; javobda [#raqam] manbalar, to‘qilgan manba rad etiladi; AI ruxsati berilmagan hujjatlar ishlatilmaydi. Semantik qidiruv uchun interfeys tayyor.
+- Yozuvni **AI bilan umumlashtirish** (xulosa + asosiy fikrlar, matnga qo‘shish).
+- Fayllar ro‘yxatidagi ichma-ich tugma tuzatildi.
+
 ### Bosqich 2 — Kundalik foyda (30-noyabr)
 - **Kunlik hisobot** (`/kunlik-hisobot`): ertalab — darslar, keyingi dars, bugungi va kechikkan vazifalar, yaqin imtihonlar, bo‘sh vaqtlar, maqsad va odatlar, (ixtiyoriy) moliya, mahalliy tavsiyalar; kechqurun — bajarilgan/bajarilmagan, o‘qish vaqti, odatlar, kun ko‘rsatkichi (0–100), ertangi kun. Hammasi AI’siz hisoblanadi; «AI tavsiyasi» — ixtiyoriy (faqat sarlavha va raqamlar yuboriladi, moliya — ruxsat bilan). Belgilangan vaqtda mahalliy eslatma, bosilganda hisobot ochiladi.
 - **Samaradorlik markazi** (`/samaradorlik`): kunlik, haftalik va shaxsiy maqsadlar (takror himoyasi, progress); odatlar (hafta kunlari, ikonka, rang) va streak (faqat rejadagi kunlar sanaladi); Eisenhower matritsasi; haftalik statistika — o‘qish vaqti grafigi, eng samarali soat, kam vaqt ajratilgan fanlar, kechiktirilgan vazifalar, odatlar foizi, o‘tgan haftaga solishtirish, mahalliy va AI tahlil.

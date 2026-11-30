@@ -33,6 +33,10 @@ export type StudyDoc = {
   qa: QaItem[];
   createdAt: number;
   updatedAt: number;
+  // 3.0 — bilimlar bazasi (ixtiyoriy)
+  tags?: string[];
+  folder?: string;
+  favorite?: boolean;
 };
 
 // ---------- Testlar ----------

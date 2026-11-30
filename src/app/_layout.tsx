@@ -78,8 +78,11 @@ export default function RootLayout() {
           <Stack.Screen name="moliya/tahlil" options={{ title: 'AI moliyaviy tahlil' }} />
           <Stack.Screen name="moliya/chek" options={{ title: 'Chek rasmi' }} />
 
-          <Stack.Screen name="hujjatlar/index" options={{ title: 'Hujjatlar' }} />
-          <Stack.Screen name="hujjatlar/konspekt" options={{ title: 'Konspekt' }} />
+          <Stack.Screen name="hujjatlar/index" options={{ title: 'Bilimlar bazasi' }} />
+          <Stack.Screen name="hujjatlar/konspekt" options={{ title: 'Yozuv' }} />
+          <Stack.Screen name="hujjatlar/graf" options={{ title: 'Bilimlar xaritasi' }} />
+          <Stack.Screen name="hujjatlar/savol" options={{ title: 'Bazadan so‘rash' }} />
+          <Stack.Screen name="hujjatlar/takroriy" options={{ title: 'Takroriy yozuvlar' }} />
 
           <Stack.Screen name="sozlamalar" options={{ title: 'Sozlamalar' }} />
           <Stack.Screen name="korinish" options={{ title: 'Ko‘rinish' }} />

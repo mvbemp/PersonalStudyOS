@@ -110,7 +110,7 @@ src/features/
   briefing/     buildBriefing(sana, ma'lumotlar) — sof funksiya; ertalab/kechqurun eslatmasi
   goals/        maqsadlar (kunlik, haftalik, shaxsiy, moliyaviy maqsadga havola)
   habits/       odatlar va streak (Productivity va Life OS uchun umumiy)
-  knowledge/    Second Brain: yagona "Bilim" yozuvi (konspekt, g'oya, kitob, havola, hujjat)
+  knowledge/    Second Brain: KItem (konspekt/g'oya/qayd/kitob/havola + O'quv markazi hujjati), havolalar, graf, RAG
   university/   semestrlar, nazorat og'irliklari (studyCenter akademik qismini kengaytiradi)
   learningPath/ yo'l xaritasi (prepPlan motorini umumlashtiradi)
   scanner/      skan sessiyasi, sahifalar, PDF, AI rejimlari
@@ -144,7 +144,7 @@ querySearch(index, query, { kinds, range }): SearchResult[]   // har harfda; Sea
 |---|---|---|
 | `pso.settings` | aksent, shrift, Bosh sahifa tartibi, AI nomi/uslubi | 1 |
 | `pso.privacy` (yangi) | eski ruxsatlarni yig‘ish | 1 |
-| `pso.documents` + `pso.studyCenter.docs` → `pso.knowledge` | yagona bilimlar ombori (asl kalitlar o‘chirilmaydi) | 3, **alohida tasdiq** |
+| `pso.documents`, `pso.oquv-hujjatlar` | **Amalga oshirildi (Bosqich 3):** ko‘chirish yo‘q — ixtiyoriy maydonlar (`kind`, `tags`, `folder`, `favorite`, `url`) qo‘shildi; `features/knowledge` ikkala manbani `KItem` ko‘rinishiga jamlaydi | 3 |
 | `pso.studyCenter.academic` | semestr, nazorat og‘irliklari | 4 |
 | `pso.finance` v2 → v3 | hamyonlar, o‘tkazmalar (`type: 'otkazma'`) | 6 |
 

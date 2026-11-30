@@ -109,7 +109,13 @@ export function buildSearchIndex(data: SearchData): SearchDoc[] {
   }
 
   for (const n of data.notes) {
-    out.push(doc({ kind: 'konspekt', id: n.id, title: n.title, subtitle: n.subject || n.body.slice(0, 60), date: isoOf(n.updatedAt), href: { pathname: '/hujjatlar/konspekt', params: { id: n.id } } }, n.body));
+    out.push(
+      doc(
+        { kind: 'konspekt', id: n.id, title: n.title, subtitle: [n.subject || n.body.slice(0, 60), ...(n.tags ?? []).map((t) => `#${t}`)].filter(Boolean).join(' · '), date: isoOf(n.updatedAt), href: { pathname: '/hujjatlar/konspekt', params: { id: n.id } } },
+        n.body,
+        n.folder,
+      ),
+    );
   }
 
   for (const d of data.studyDocs ?? []) {

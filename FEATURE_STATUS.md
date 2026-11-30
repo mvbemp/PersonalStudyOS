@@ -18,7 +18,7 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 | # | Modul | Holat | Mavjud asos | Asosiy yetishmayotgan qism | Build |
 |---|---|---|---|---|---|
 | 1 | AI Daily Briefing | ✅ (Bosqich 2) | Bosh sahifa (bugungi darslar, vazifalar, imtihon), `get_day_overview`, AI kunlik reja, bo‘sh vaqtlar | Ertalabki/kechki hisobot ekrani, kechki tahlil, belgilangan vaqtdagi eslatma | Go |
-| 2 | Second Brain | 🟡 | Konspektlar, fayllar, O‘quv markazi hujjatlari, manbali savol-javob (IDF qidiruv) | Teglar, papkalar, sevimlilar, `[[havolalar]]`, backlinks, graf, butun baza bo‘yicha AI javob | Go |
+| 2 | Second Brain | ✅ (Bosqich 3; semantik qidiruv — keyin) | Konspektlar, fayllar, O‘quv markazi hujjatlari, manbali savol-javob (IDF qidiruv) | Teglar, papkalar, sevimlilar, `[[havolalar]]`, backlinks, graf, butun baza bo‘yicha AI javob | Go |
 | 3 | AI Lecture Recorder | 🔨 | Gemini fayl tahlili, kartochka va test generatori | Audio yozish, pleyer, ovozdan matn, vaqt belgilari | Go (oldingi rejim) / DB (fonda yozish) |
 | 4 | AI Smart Scanner | 🟡 | Kamera/galereya, kesish/aylantirish (`expo-image-manipulator`), rasm OCR, chek o‘qish, chatda rasm tahlili, `pdf-lib` | Ko‘p sahifali skan, PDF yaratish, AI rejimlari (yechish, tekshirish, tarjima) | Go / DB (perspektiva) |
 | 5 | AI Learning Path | 🟡 | Imtihonga tayyorgarlik: diagnostika, zaif mavzular, bo‘sh vaqtga reja | Har qanday mavzu uchun yo‘l xaritasi, haftalik bosqichlar, ortda qolganda qayta moslash | Go |
@@ -52,14 +52,14 @@ Sana: 2026-yil 30-noyabr · Asos: `main` (ec193a9), Personal Study OS 2.0 · Exp
 ### 2. Second Brain
 | Funksiya | Holat | Izoh |
 |---|---|---|
-| Konspektlar, hujjatlar, fanlar | ✅ | **Diqqat:** ikkita alohida hujjat tizimi bor: `features/documents` (konspekt va fayl) va `studyCenter` (PDF/DOCX). Birlashtirish rejalashtiriladi |
-| G‘oyalar, kitoblar, havolalar | 🔨 | Konspekt turlari sifatida |
-| Teglar, papkalar, sevimlilar | 🔨 | |
-| `[[Ichki havola]]` va backlinks | 🔨 | |
-| Bilimlar xaritasi (graf) | 🔨 | `react-native-svg` mavjud |
-| Mahalliy qidiruv | 🟡 | `textSearch` (IDF), hozir faqat bitta hujjat ichida ishlaydi |
-| Butun baza bo‘yicha AI javob va manbalar | 🔨 | Faqat tegishli bo‘laklar yuboriladi |
-| O‘xshash mavzular, takroriy ma’lumot | 🔨 | Avval mahalliy (so‘z o‘xshashligi), keyin AI |
+| Konspektlar, hujjatlar, fanlar | ✅ | Ikki tizim ko‘chirilmasdan bitta «Bilimlar bazasi» ko‘rinishiga jamlandi (Bosqich 3) |
+| G‘oyalar, kitoblar, havolalar | ✅ | Yozuv turlari |
+| Teglar, papkalar, sevimlilar | ✅ | |
+| `[[Ichki havola]]` va backlinks | ✅ | Qayta nomlashda havolalar yangilanadi |
+| Bilimlar xaritasi (graf) | ✅ | |
+| Mahalliy qidiruv | ✅ | Butun baza bo‘ylab |
+| Butun baza bo‘yicha AI javob va manbalar | ✅ | Faqat tegishli bo‘laklar, tasdiq bilan |
+| O‘xshash mavzular, takroriy ma’lumot | ✅ | Mahalliy (TF-IDF, Jaccard) |
 | Semantik qidiruv / RAG | 🌐 | Arxitektura tayyorlanadi; embedding API ruxsat bilan |
 
 ### 3. AI Lecture Recorder
