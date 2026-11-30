@@ -39,7 +39,12 @@ Haqiqiy telefonda sinash va EAS build — [docs/QURILMADA_SINASH.md](docs/QURILM
 
 ## Hujjatlar
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — tuzilma, ma’lumotlar oqimi, saqlash, AI, xavfsizlik, Supabase rejasi
+- [MASTER_ROADMAP.md](MASTER_ROADMAP.md) — 3.0 yo‘l xaritasi va bosqichlar
+- [FEATURE_STATUS.md](FEATURE_STATUS.md) — 15 modul bo‘yicha funksiyalar holati
+- [ARCHITECTURE.md](ARCHITECTURE.md) — tuzilma, ma’lumotlar oqimi, saqlash, AI, xavfsizlik, Supabase rejasi, 3.0 arxitekturasi
+- [SECURITY.md](SECURITY.md) — xavfsizlik va maxfiylik
+- [TEST_PLAN.md](TEST_PLAN.md) — test rejasi va qabul qilish mezonlari
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — ranglar, komponentlar, holatlar, navigatsiya
 - [CHANGELOG.md](CHANGELOG.md) — versiyalar tarixi
 - [TEST_REPORT.md](TEST_REPORT.md) — yakuniy tekshiruv natijalari
 - [docs/QURILMADA_SINASH.md](docs/QURILMADA_SINASH.md) — telefonda sinash, development/production build

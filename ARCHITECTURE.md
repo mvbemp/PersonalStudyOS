@@ -98,3 +98,74 @@ Keyingi bosqich: katta bo‘limlarni yozuv darajasidagi jadvallarga ajratish, ox
 - Expo Go: SQLite, kriptografiya, ovoz (TTS), mahalliy eslatmalar, kamera ishlaydi. Push bildirishnoma, SQLCipher, ovozdan matnga — development build talab qiladi (ilovada ishlatilmaydi; ovozli kiritish uchun klaviatura diktovkasi tavsiya etiladi).
 - Gemini: PDF ≤ 50 MB, ≤ 1000 bet; ilova chegarasi — 30 MB, 300 bet (telefon xotirasi va bepul kunlik limit uchun).
 - iOS: ko‘pi bilan 64 rejalashtirilgan eslatma — ilova eng yaqin 60 tasini qo‘yadi.
+
+## 9. 3.0 uchun rejalashtirilgan arxitektura (hali amalga oshirilmagan)
+
+Batafsil reja [MASTER_ROADMAP.md](MASTER_ROADMAP.md) da. Bu bo‘limdagi hamma narsa **taklif**, har bosqich tasdiqdan keyin boshlanadi.
+
+### 9.1 Yangi xususiyat papkalari
+```
+src/features/
+  privacy/      ruxsatlar markazi: consent turlari, agent darajalari, AI so'rovlari jurnali
+  briefing/     buildBriefing(sana, ma'lumotlar) — sof funksiya; ertalab/kechqurun eslatmasi
+  goals/        maqsadlar (kunlik, haftalik, shaxsiy, moliyaviy maqsadga havola)
+  habits/       odatlar va streak (Productivity va Life OS uchun umumiy)
+  knowledge/    Second Brain: yagona "Bilim" yozuvi (konspekt, g'oya, kitob, havola, hujjat)
+  university/   semestrlar, nazorat og'irliklari (studyCenter akademik qismini kengaytiradi)
+  learningPath/ yo'l xaritasi (prepPlan motorini umumlashtiradi)
+  scanner/      skan sessiyasi, sahifalar, PDF, AI rejimlari
+  recorder/     audio yozuvlar, matnga aylantirish, segmentlar
+  lifeos/       ixtiyoriy modullar (har biri yoqib-o'chiriladi)
+src/lib/
+  searchIndex.ts   SearchSource interfeysi — har modul o'z manbasini ro'yxatdan o'tkazadi
+  textNormalize.ts o'/o', x/h, kirill → lotin
+```
+
+### 9.2 Ruxsatlar modeli
+```ts
+type ConsentKind = 'documents' | 'finance' | 'memory' | 'audio' | 'images' | 'health';
+type AgentLevel = 'read' | 'create' | 'edit' | 'delete' | 'finance';
+// Har bir AI amali: { name, level, consent?, confirm: 'never' | 'important' | 'always' }
+// toolsForPermissions(levels) → modelga faqat ruxsat etilgan amallar beriladi
+```
+Hozirgi alohida ruxsatlar (`studyCenter/consent`, `finance.aiConsent`, AI xotirasi) bitta `privacy` store'ga **ko‘chiriladi** (migratsiya). Eski kalitlar bir versiya davomida o‘qilib turadi.
+
+### 9.3 Qidiruv indeksi
+```ts
+interface SearchSource { kind: string; title: string; collect(): SearchDoc[]; route(id: string): Href }
+type SearchDoc = { id: string; title: string; text: string; tags?: string[]; date?: string };
+```
+- **1-bosqich:** mahalliy normalizatsiya va so‘z bo‘yicha moslik (hozirgi `searchAll` shu interfeysga o‘tkaziladi).
+- **Keyingi bosqich:** `SemanticIndex` (embedding) xuddi shu interfeys orqali ulanadi. RAG uchun `textSearch` bo‘laklari qayta ishlatiladi.
+
+### 9.4 Ma’lumot migratsiyalari (har biri: avval zaxira → testlangan `vN → vN+1`)
+| Store | O‘zgarish | Bosqich |
+|---|---|---|
+| `pso.settings` | aksent, shrift, Bosh sahifa tartibi, AI nomi/uslubi | 1 |
+| `pso.privacy` (yangi) | eski ruxsatlarni yig‘ish | 1 |
+| `pso.documents` + `pso.studyCenter.docs` → `pso.knowledge` | yagona bilimlar ombori (asl kalitlar o‘chirilmaydi) | 3, **alohida tasdiq** |
+| `pso.studyCenter.academic` | semestr, nazorat og‘irliklari | 4 |
+| `pso.finance` v2 → v3 | hamyonlar, o‘tkazmalar (`type: 'otkazma'`) | 6 |
+
+Katta yozuvlar (audio, skan sahifalari) fayl sifatida `Documents/audio` va `Documents/skan` papkalarida saqlanadi. Zaxiraga ular `files/` ichida kiradi, shu sabab zaxira formati o‘zgarmaydi, faqat yangi papkalar qo‘shiladi.
+
+### 9.5 AI provayderlari va rejimlar
+```ts
+type ProviderStatus = 'connected' | 'no-key' | 'not-connected' | 'error';
+type ModelInfo = { id; provider; capabilities: ('text'|'image'|'pdf'|'audio'|'tools'|'web')[];
+                   tier: 'free' | 'paid'; limits?: { rpm?: number; rpd?: number }; status: ProviderStatus };
+type AiMode = 'auto' | 'fast' | 'deep' | 'research' | 'image' | 'document';
+```
+- Auto Mode faqat `status === 'connected'` va foydalanuvchi ruxsat bergan modellar orasidan tanlaydi.
+- `research` rejimi faqat internet qidiruvli model ulangan bo‘lsa ko‘rinadi.
+- Kalitlar: `pso.apiKey.<provider>` SecureStore'da.
+
+**Ommaviy versiya uchun AI Gateway (reja):**
+- Ilova → Gateway (Edge Function) → provayder.
+- Gateway vazifalari: foydalanuvchi limiti, model ruxsatlari, maxfiy kalitlarni serverda saqlash, so‘rov hajmini cheklash, prompt-log'siz monitoring.
+- Ilovada `GatewayProvider` ham shu `AIProvider` interfeysini amalga oshiradi, shuning uchun ekranlar o‘zgarmaydi.
+
+### 9.6 Native qatlam (Bosqich 8, development build)
+- `expo-widgets`: widget faqat ilova yozgan qisqa «snapshot» ma’lumotni ko‘radi. Moliya maydonlari yashirilgan holda yoziladi.
+- `expo-calendar`: faqat foydalanuvchi tanlagan kalendarga yoziladi.
+- Expo Go'da bu modullar yo‘q. Kod `isAvailable` tekshiruvi bilan ishlaydi, mavjud bo‘lmasa tugma ko‘rinmaydi.
