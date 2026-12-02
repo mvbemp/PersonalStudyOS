@@ -10,6 +10,7 @@ import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@
 import type { SeriesPoint } from '../analytics';
 
 const BAR_HEIGHT = 140;
+const DENSE_COL = 16; // ko'p ustunli rejimda bitta ustun kengligi
 
 export function BarChart({ points, showIncome = true }: { points: SeriesPoint[]; showIncome?: boolean }) {
   const styles = useStyles();
@@ -19,6 +20,21 @@ export function BarChart({ points, showIncome = true }: { points: SeriesPoint[];
   const dense = points.length > 12;
   const sel = selected !== null ? points[selected] : null;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const viewW = useRef(0);
+  // Ko'p ustunli grafikda bugungi kun (yoki oxirgi yozuvli kun) ko'rinsin — oy oxiridagi bo'sh kunlar emas
+  const focusIndex = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const t = points.findIndex((p) => p.key === today);
+    if (t >= 0) return t;
+    for (let i = points.length - 1; i >= 0; i--) if (points[i].income || points[i].expense) return i;
+    return points.length - 1;
+  };
+  const scrollToFocus = () => {
+    if (!dense || !viewW.current) return;
+    const colW = DENSE_COL + 3;
+    const x = (focusIndex() + 1) * colW - viewW.current + colW * 3;
+    scroll.current?.scrollTo({ x: Math.max(0, x), animated: false });
+  };
 
   return (
     <View>
@@ -32,8 +48,18 @@ export function BarChart({ points, showIncome = true }: { points: SeriesPoint[];
           <Text style={styles.hint}>Ustunni bosing — aniq summa ko‘rinadi · eng katta: {formatCompact(max)}</Text>
         )}
       </View>
-      {/* Ko'p ustunli grafik (oy) — oxirgi kunlar ko'rinsin: avtomatik oxiriga aylantiriladi */}
-      <ScrollView ref={scroll} horizontal={dense} showsHorizontalScrollIndicator={false} contentContainerStyle={!dense && { flexGrow: 1 }} onContentSizeChange={() => dense && scroll.current?.scrollToEnd({ animated: false })}>
+      {/* Ko'p ustunli grafik (oy) — bugungi kun atrofi ko'rinadigan joyga avtomatik aylantiriladi */}
+      <ScrollView
+        ref={scroll}
+        horizontal={dense}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={!dense && { flexGrow: 1 }}
+        onLayout={(e) => {
+          viewW.current = e.nativeEvent.layout.width;
+          scrollToFocus();
+        }}
+        onContentSizeChange={scrollToFocus}
+      >
         <View style={[styles.bars, !dense && { flex: 1 }]}>
           {points.map((p, i) => {
             const active = selected === i;
@@ -41,7 +67,7 @@ export function BarChart({ points, showIncome = true }: { points: SeriesPoint[];
               <Pressable
                 key={p.key}
                 onPress={() => setSelected(active ? null : i)}
-                style={[styles.col, dense ? { width: 16 } : { flex: 1 }]}
+                style={[styles.col, dense ? { width: DENSE_COL } : { flex: 1 }]}
                 accessibilityRole="button"
                 accessibilityLabel={`${p.label}: xarajat ${formatMoney(p.expense)}${showIncome ? `, daromad ${formatMoney(p.income)}` : ''}`}
               >

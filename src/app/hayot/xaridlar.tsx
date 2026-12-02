@@ -36,8 +36,8 @@ export default function ShoppingScreen() {
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <View style={s.row}>
-        <TextInput value={title} onChangeText={setTitle} onSubmitEditing={add} placeholder="Non, sut, daftar…" placeholderTextColor={colors.textMuted} style={[styles.input, { flex: 2 }]} maxLength={80} accessibilityLabel="Xarid nomi" />
-        <TextInput value={price} onChangeText={(t) => setPrice(formatAmountInput(t))} placeholder="Narx" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={[styles.input, { flex: 1 }]} accessibilityLabel="Taxminiy narx" />
+        <TextInput value={title} onChangeText={setTitle} onSubmitEditing={add} placeholder="Non, sut, daftar…" placeholderTextColor={colors.textMuted} style={[styles.input, { flex: 2, minWidth: 0 }]} maxLength={80} accessibilityLabel="Xarid nomi" />
+        <TextInput value={price} onChangeText={(t) => setPrice(formatAmountInput(t))} placeholder="Narx" placeholderTextColor={colors.textMuted} keyboardType="number-pad" style={[styles.input, { flex: 1, minWidth: 0 }]} accessibilityLabel="Taxminiy narx" />
         <Pressable onPress={add} style={styles.add} accessibilityRole="button" accessibilityLabel="Ro‘yxatga qo‘shish">
           <Ionicons name="add" size={22} color={colors.onAccent} />
         </Pressable>

@@ -111,10 +111,12 @@ const useStyles = makeStyles((colors) => ({
     shadowColor: colors.shadow,
     shadowOpacity: 0,
   },
+  // Ixcham "pill" o'ng pastda — butun kenglikdagi tugma kontentni doim yopib turardi
   floating: {
     position: 'absolute',
-    left: spacing.md,
     right: spacing.md,
+    borderRadius: 999,
+    paddingHorizontal: spacing.lg,
     backgroundColor: colors.blue,
     borderColor: colors.blue,
     shadowOpacity: 0.25,

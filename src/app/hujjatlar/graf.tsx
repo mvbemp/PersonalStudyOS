@@ -4,7 +4,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useDocumentsStore } from '@/features/documents/store';
@@ -12,6 +12,9 @@ import { KIND_META } from '@/features/knowledge/kinds';
 import { buildGraph, buildLinkGraph, toItems } from '@/features/knowledge/knowledge';
 import { useStudyDocsStore } from '@/features/studyCenter/stores';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+
+// Brauzerda SVG matni standart holatda serif shriftda chiqadi — ilova shriftiga tenglashtiramiz
+const SVG_FONT = Platform.select({ web: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', default: undefined });
 
 export default function GraphScreen() {
   const styles = useStyles();
@@ -88,8 +91,13 @@ export default function GraphScreen() {
             .filter((n) => n.degree >= 2 || n.key === selected || neighbours.has(n.key) || graph.nodes.length <= 20)
             .map((n) => {
               const p = pos.get(n.key)!;
+              const r = 6 + Math.min(10, n.degree * 1.5);
+              // Chetdagi tugun nomi kesilmasin: chap/o'ng chetda matn ichkariga tekislanadi, tepada esa tugun ostiga tushadi
+              const anchor = n.x < 0.22 ? 'start' : n.x > 0.78 ? 'end' : 'middle';
+              const x = anchor === 'start' ? p.x - r : anchor === 'end' ? p.x + r : p.x;
+              const y = n.y < 0.15 ? p.y + r + 13 : p.y - r - 6;
               return (
-                <SvgText key={`t-${n.key}`} x={p.x} y={p.y - 12 - Math.min(10, n.degree * 1.5)} fontSize={11} fill={colors.text} fillOpacity={selected && n.key !== selected && !neighbours.has(n.key) ? 0.3 : 0.9} textAnchor="middle">
+                <SvgText key={`t-${n.key}`} x={x} y={y} fontSize={11} fontWeight="600" fontFamily={SVG_FONT} fill={colors.text} fillOpacity={selected && n.key !== selected && !neighbours.has(n.key) ? 0.3 : 0.9} textAnchor={anchor}>
                   {n.title.length > 18 ? `${n.title.slice(0, 17)}…` : n.title}
                 </SvgText>
               );

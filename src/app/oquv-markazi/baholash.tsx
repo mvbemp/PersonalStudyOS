@@ -59,16 +59,16 @@ export default function GradingScaleScreen() {
         <ChipSelect options={[...SCALE_PRESETS.map((p) => ({ value: p.id, label: p.name })), { value: 'custom', label: 'Shaxsiy' }]} value={presetId} onChange={choose} />
         <Card>
           <View style={styles.head}>
-            <Text style={[styles.headText, { flex: 1 }]}>Foizdan (≥)</Text>
-            <Text style={[styles.headText, { flex: 1.4 }]}>Baho</Text>
-            <Text style={[styles.headText, { flex: 1 }]}>Ball</Text>
+            <Text style={[styles.headText, { flex: 1, minWidth: 0 }]}>Foizdan (≥)</Text>
+            <Text style={[styles.headText, { flex: 1.4, minWidth: 0 }]}>Baho</Text>
+            <Text style={[styles.headText, { flex: 1, minWidth: 0 }]}>Ball</Text>
             <View style={{ width: 28 }} />
           </View>
           {rows.map((r, i) => (
             <View key={i} style={styles.row}>
-              <TextInput value={r.min} onChangeText={(v) => edit(i, 'min', v)} keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} accessibilityLabel={`${i + 1}-qator foiz`} />
-              <TextInput value={r.label} onChangeText={(v) => edit(i, 'label', v)} style={[styles.input, { flex: 1.4 }]} accessibilityLabel={`${i + 1}-qator baho`} />
-              <TextInput value={r.points} onChangeText={(v) => edit(i, 'points', v)} keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} accessibilityLabel={`${i + 1}-qator ball`} />
+              <TextInput value={r.min} onChangeText={(v) => edit(i, 'min', v)} keyboardType="decimal-pad" style={[styles.input, { flex: 1, minWidth: 0 }]} accessibilityLabel={`${i + 1}-qator foiz`} />
+              <TextInput value={r.label} onChangeText={(v) => edit(i, 'label', v)} style={[styles.input, { flex: 1.4, minWidth: 0 }]} accessibilityLabel={`${i + 1}-qator baho`} />
+              <TextInput value={r.points} onChangeText={(v) => edit(i, 'points', v)} keyboardType="decimal-pad" style={[styles.input, { flex: 1, minWidth: 0 }]} accessibilityLabel={`${i + 1}-qator ball`} />
               <Pressable onPress={() => rows.length > 2 && setRows((x) => x.filter((_, j) => j !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Qatorni o‘chirish">
                 <Ionicons name="close" size={20} color={colors.textMuted} />
               </Pressable>
