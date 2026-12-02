@@ -77,6 +77,8 @@ export default function RootLayout() {
           <Stack.Screen name="moliya/qidiruv" options={{ title: 'Qidiruv va eksport' }} />
           <Stack.Screen name="moliya/tahlil" options={{ title: 'AI moliyaviy tahlil' }} />
           <Stack.Screen name="moliya/chek" options={{ title: 'Chek rasmi' }} />
+          <Stack.Screen name="moliya/hamyonlar" options={{ title: 'Hamyonlar' }} />
+          <Stack.Screen name="moliya/prognoz" options={{ title: 'Prognoz va obunalar' }} />
 
           <Stack.Screen name="hujjatlar/index" options={{ title: 'Bilimlar bazasi' }} />
           <Stack.Screen name="hujjatlar/konspekt" options={{ title: 'Yozuv' }} />
@@ -90,6 +92,12 @@ export default function RootLayout() {
           <Stack.Screen name="kunlik-hisobot" options={{ title: 'Kunlik hisobot' }} />
           <Stack.Screen name="samaradorlik" options={{ title: 'Samaradorlik' }} />
           <Stack.Screen name="odat" options={{ title: 'Odat', presentation: 'modal' }} />
+          <Stack.Screen name="hayot/index" options={{ title: 'Life OS' }} />
+          <Stack.Screen name="hayot/kundalik" options={{ title: 'Kundalik' }} />
+          <Stack.Screen name="hayot/xaridlar" options={{ title: 'Xaridlar ro‘yxati' }} />
+          <Stack.Screen name="hayot/loyihalar" options={{ title: 'Shaxsiy loyihalar' }} />
+          <Stack.Screen name="hayot/sanalar" options={{ title: 'Muhim sanalar' }} />
+          <Stack.Screen name="hayot/salomatlik" options={{ title: 'Salomatlik' }} />
           <Stack.Screen name="skaner" options={{ title: 'Aqlli skaner' }} />
           <Stack.Screen name="maruza/index" options={{ title: 'Ma’ruzalar' }} />
           <Stack.Screen name="maruza/yozish" options={{ title: 'Ma’ruzani yozish' }} />

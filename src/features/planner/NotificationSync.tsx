@@ -7,12 +7,30 @@ import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { nextOccurrence } from '@/features/lifeos/life';
+import { useHealthStore, useLifeStore } from '@/features/lifeos/store';
 import { useProductivityStore } from '@/features/productivity/store';
+import { todayISO } from '@/lib/dates';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
 import { buildNotificationPlan, cancelPlanNotifications, hasPermission, notificationsSupported, syncNotifications } from './notifications';
 import { usePlannerStore } from './store';
+
+// Life OS eslatmalari — faqat modul yoqilgan bo'lsa
+function lifeReminders() {
+  const life = useLifeStore.getState();
+  const today = todayISO();
+  return {
+    water: life.modules.suv ? useHealthStore.getState().water.reminders : [],
+    dates: life.modules.sanalar
+      ? life.dates
+          .filter((d) => d.remindDays !== null)
+          .map((d) => ({ id: d.id, title: d.title, date: nextOccurrence(d, today) ?? '', remindDays: d.remindDays! }))
+          .filter((d) => d.date)
+      : [],
+  };
+}
 
 export async function runNotificationSync(): Promise<void> {
   if (!notificationsSupported) return;
@@ -27,6 +45,7 @@ export async function runNotificationSync(): Promise<void> {
       tasks: useStudyStore.getState().tasks,
       events: usePlannerStore.getState().events,
       briefing: useProductivityStore.getState().briefing,
+      life: lifeReminders(),
     },
     prefs,
   );
@@ -67,6 +86,8 @@ export function NotificationSync() {
       usePlannerStore.subscribe((s, p) => s.events !== p.events && schedule()),
       useSettingsStore.subscribe((s, p) => s.reminders !== p.reminders && schedule()),
       useProductivityStore.subscribe((s, p) => s.briefing !== p.briefing && schedule()),
+      useLifeStore.subscribe((s, p) => (s.dates !== p.dates || s.modules !== p.modules) && schedule()),
+      useHealthStore.subscribe((s, p) => s.water !== p.water && schedule()),
     ];
     const app = AppState.addEventListener('change', (state) => state === 'active' && schedule());
     return () => {

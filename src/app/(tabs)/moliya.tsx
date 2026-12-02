@@ -14,7 +14,8 @@ import { budgetStatus, byCategory, debtSummary, goalSaved, inRange, periodFor, P
 import { BarChart, DonutChart } from '@/features/finance/components/Charts';
 import { TransactionItem } from '@/features/finance/components/TransactionItem';
 import { useFinanceStore } from '@/features/finance/store';
-import { getBalance, groupByDate } from '@/features/finance/utils';
+import { groupByDate } from '@/features/finance/utils';
+import { totalBalance } from '@/features/finance/wallets';
 import { formatRelativeDate, todayISO } from '@/lib/dates';
 import { formatMoney, formatNumber } from '@/lib/money';
 import { makeStyles, radius, readableWidth, spacing, typography, useColors, type Tone } from '@/theme';
@@ -27,13 +28,17 @@ const TOOLS: { icon: IconName; tone: Tone; label: string; route: string }[] = [
   { icon: 'repeat-outline', tone: 'violet', label: 'Takroriy', route: '/moliya/takroriy' },
   { icon: 'calendar-outline', tone: 'cyan', label: 'Kalendar', route: '/moliya/kalendar' },
   { icon: 'search-outline', tone: 'pink', label: 'Qidiruv va CSV', route: '/moliya/qidiruv' },
+  { icon: 'card-outline', tone: 'blue', label: 'Hamyonlar va o‘tkazma', route: '/moliya/hamyonlar' },
+  { icon: 'trending-up-outline', tone: 'violet', label: 'Prognoz va obunalar', route: '/moliya/prognoz' },
 ];
 
 export default function FinanceScreen() {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { transactions, budget, goals, debts } = useFinanceStore(useShallow((s) => ({ transactions: s.transactions, budget: s.budget, goals: s.goals, debts: s.debts })));
+  const { transactions, budget, goals, debts, wallets, transfers } = useFinanceStore(
+    useShallow((s) => ({ transactions: s.transactions, budget: s.budget, goals: s.goals, debts: s.debts, wallets: s.wallets, transfers: s.transfers })),
+  );
   const today = todayISO();
   const [kind, setKind] = useState<PeriodKind>('oy');
   const [shift, setShift] = useState(0);
@@ -44,7 +49,9 @@ export default function FinanceScreen() {
   const series = useMemo(() => seriesFor(transactions, period), [transactions, period]);
   const cats = useMemo(() => byCategory(items), [items]);
   const groups = useMemo(() => groupByDate(items).slice(0, 10), [items]);
-  const balance = useMemo(() => getBalance(transactions), [transactions]);
+  // Hamyonlarning boshlang'ich qoldig'i bilan; o'tkazmalar umumiy balansni o'zgartirmaydi
+  const balance = useMemo(() => totalBalance(wallets, transactions, transfers), [wallets, transactions, transfers]);
+  const activeWallets = wallets.filter((w) => !w.archived).length;
   const saved = useMemo(() => goals.reduce((n, g) => n + goalSaved(g), 0), [goals]);
   const status = useMemo(() => budgetStatus(transactions, budget, today.slice(0, 7)), [transactions, budget, today]);
   const warnings = [status.total, ...status.categories].filter((s) => s && s.level !== 'normal');
@@ -61,7 +68,7 @@ export default function FinanceScreen() {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: FLOATING_BUTTON_SPACE }]}>
         {/* Balans */}
         <LinearGradient colors={[colors.blue, colors.violet]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.balance}>
-          <Text style={styles.balanceLabel}>Umumiy balans</Text>
+          <Text style={styles.balanceLabel}>Umumiy balans{activeWallets > 1 ? ` · ${activeWallets} ta hamyon` : ''}</Text>
           <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
             {formatMoney(balance)}
           </Text>

@@ -29,6 +29,7 @@ import { useStudyStore } from '@/features/study/store';
 import { buildManifest, encrypt, FILE_DIRS, hashHex, isEncrypted, packZip, parseBackup, relinkFileUris, summarize, validateManifest, type FileEntry, type Manifest, type ParsedBackup } from './backupFormat';
 import { todayISO } from './dates';
 import { useLearningPathStore } from '@/features/learningPath/store';
+import { useHealthStore, useLifeStore } from '@/features/lifeos/store';
 import { usePrivacyStore } from '@/features/privacy/store';
 import { useLectureStore } from '@/features/recorder/store';
 import { useProductivityStore } from '@/features/productivity/store';
@@ -55,6 +56,8 @@ const SECTIONS = {
   productivity: useProductivityStore, // maqsadlar, odatlar, kunlik hisobot sozlamalari (3.0)
   learningPaths: useLearningPathStore, // o'quv yo'l xaritalari (3.0)
   lectures: useLectureStore, // ma'ruza yozuvlari (audio fayllar — files/audio)
+  life: useLifeStore, // Life OS
+  health: useHealthStore, // sport, suv, uyqu (faqat zaxirada, AI'ga emas)
 } as const;
 
 type SectionKey = keyof typeof SECTIONS;

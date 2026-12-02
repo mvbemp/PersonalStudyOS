@@ -9,6 +9,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -16,7 +17,7 @@ import { makeStyles, radius, spacing, useColors } from '@/theme';
 import { ensureFinanceConsent, aiCategorize, guessCategory } from '@/features/finance/aiFinance';
 import { findDuplicate, limitWarnings } from '@/features/finance/analytics';
 import { useFinanceStore, useTransaction } from '@/features/finance/store';
-import { categoriesFor, type TransactionInput, type TransactionType } from '@/features/finance/types';
+import { categoriesFor, DEFAULT_WALLET_ID, type TransactionInput, type TransactionType } from '@/features/finance/types';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
@@ -43,6 +44,9 @@ export default function TransactionFormScreen() {
   const [category, setCategory] = useState(existing?.category ?? categoriesFor(initialType)[0].key);
   const [date, setDate] = useState<string | null>(existing?.date ?? todayISO());
   const [note, setNote] = useState(existing?.note ?? '');
+  const wallets = useFinanceStore((s) => s.wallets);
+  const activeWallets = wallets.filter((w) => !w.archived || w.id === existing?.walletId);
+  const [walletId, setWalletId] = useState(existing?.walletId ?? DEFAULT_WALLET_ID);
   const [error, setError] = useState<string | null>(null);
   const [categoryTouched, setCategoryTouched] = useState(Boolean(existing));
   const [aiBusy, setAiBusy] = useState(false);
@@ -90,7 +94,16 @@ export default function TransactionFormScreen() {
       haptics.error();
       return;
     }
-    const input: TransactionInput = { type, amount, category, date, note: note.trim(), ...(existing ? {} : { source: 'qolda' as const }) };
+    const input: TransactionInput = {
+      type,
+      amount,
+      category,
+      date,
+      note: note.trim(),
+      ...(existing ? {} : { source: 'qolda' as const }),
+      // «Asosiy hamyon» — maydonsiz (eski yozuvlar bilan bir xil)
+      ...(walletId !== DEFAULT_WALLET_ID ? { walletId } : existing?.walletId ? { walletId: undefined } : {}),
+    };
     const { transactions, budget } = useFinanceStore.getState();
     if (!existing) {
       const dup = findDuplicate(transactions, input, Date.now());
@@ -192,6 +205,13 @@ export default function TransactionFormScreen() {
             );
           })}
         </View>
+
+        {activeWallets.length > 1 ? (
+          <>
+            <FieldLabel>Hamyon</FieldLabel>
+            <ChipSelect options={activeWallets.map((w) => ({ value: w.id, label: w.name }))} value={walletId} onChange={setWalletId} />
+          </>
+        ) : null}
 
         <DateField
           label="Sana"

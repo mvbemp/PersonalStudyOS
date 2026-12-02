@@ -43,7 +43,14 @@ export type PlannedTrigger =
 export type PlannedNotification = { id: string; title: string; body: string; trigger: PlannedTrigger; nextAt: number; url?: string };
 
 // briefing — kunlik hisobot eslatmasi vaqtlari ("07:30" yoki null)
-type Data = { lessons: Lesson[]; tasks: Task[]; events: PlanEvent[]; briefing?: { morning: string | null; evening: string | null } };
+// life — Life OS: suv eslatmalari va muhim sanalar (date — keyingi kelish sanasi)
+type Data = {
+  lessons: Lesson[];
+  tasks: Task[];
+  events: PlanEvent[];
+  briefing?: { morning: string | null; evening: string | null };
+  life?: { water: string[]; dates: { id: string; title: string; date: string; remindDays: number }[] };
+};
 
 const hm = (minutes: number) => ({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
 const at = (iso: string, minutes: number) => fromISODate(iso).getTime() + minutes * 60_000;
@@ -153,6 +160,27 @@ export function buildNotificationPlan(data: Data, prefs: ReminderSettings, now: 
   }
   if (data.briefing?.evening) {
     out.push({ id: `${PLAN_PREFIX}hisobot:kechqurun`, title: 'Kun yakuni 🌙', body: 'Bugun nima bajarildi va ertangi reja', url: '/kunlik-hisobot?tur=kechqurun', ...daily(data.briefing.evening) });
+  }
+
+  // Life OS: suv ichish (har kuni) va muhim sanalar (oldindan va o'sha kuni)
+  for (const t of data.life?.water ?? []) {
+    out.push({ id: `${PLAN_PREFIX}suv:${t}`, title: 'Suv ichish vaqti 💧', body: 'Bir stakan suv iching', url: '/hayot/salomatlik?tab=suv', ...daily(t) });
+  }
+  for (const d of data.life?.dates ?? []) {
+    const points = d.remindDays > 0 ? [d.remindDays, 0] : [0];
+    for (const before of points) {
+      const day = addDaysISO(-before, fromISODate(d.date));
+      const when = at(day, reminderTime);
+      if (when <= nowMs || day > addDaysISO(60, now)) continue;
+      out.push({
+        id: `${PLAN_PREFIX}sana:${d.id}:${before}`,
+        title: before === 0 ? `Bugun: ${d.title} 🎉` : `${before} kundan keyin: ${d.title}`,
+        body: 'Muhim sana',
+        url: '/hayot/sanalar',
+        trigger: { kind: 'date', at: when },
+        nextAt: when,
+      });
+    }
   }
 
   // Eng yaqinlari birinchi — limitdan oshganlari keyingi sinxronda qo'shiladi

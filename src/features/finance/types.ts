@@ -22,7 +22,26 @@ export type Transaction = {
   source?: TransactionSource; // kim/qanday yaratgan (v2)
   recurringId?: string; // takrorlanuvchi qoidadan yaratilgan bo'lsa (v2)
   receiptKey?: string; // chekdan — takrorni aniqlash uchun (v2)
+  walletId?: string; // qaysi hamyon/hisob (v3); yo'q — «Asosiy hamyon»
 };
+
+// ---------- Smart Finance Pro (v3): hamyonlar va o'tkazmalar ----------
+
+export const WALLET_KINDS = [
+  { value: 'naqd', label: 'Naqd pul', icon: 'cash-outline' },
+  { value: 'karta', label: 'Bank kartasi', icon: 'card-outline' },
+  { value: 'jamgarma', label: 'Jamg‘arma hisobi', icon: 'wallet-outline' },
+  { value: 'boshqa', label: 'Boshqa', icon: 'ellipsis-horizontal-circle-outline' },
+] as const;
+export type WalletKind = (typeof WALLET_KINDS)[number]['value'];
+
+// Bank hisobiga ulanilmaydi, karta raqami/parol saqlanmaydi — faqat nom va boshlang'ich qoldiq
+export type Wallet = { id: string; name: string; kind: WalletKind; initialBalance: number; archived: boolean; createdAt: number };
+
+export const DEFAULT_WALLET_ID = 'asosiy';
+
+// Hisoblar orasidagi o'tkazma — daromad ham, xarajat ham EMAS (umumiy hisobotlarga kirmaydi)
+export type Transfer = { id: string; from: string; to: string; amount: number; date: string; note: string; createdAt: number };
 
 export type TransactionInput = Omit<Transaction, 'id' | 'createdAt'>;
 

@@ -9,9 +9,11 @@ import { createId } from '@/lib/id';
 import { isValidAmount } from '@/lib/money';
 import { persistOptions, type Migrations } from '@/lib/persist';
 import { STORAGE_KEYS } from '@/lib/storage';
-import type { Budget, Debt, MonthAnalysis, RecurringRule, SavingsGoal, Transaction, TransactionInput } from './types';
+import { DEFAULT_WALLET_ID, type Budget, type Debt, type MonthAnalysis, type RecurringRule, type SavingsGoal, type Transaction, type TransactionInput, type Transfer, type Wallet, type WalletKind } from './types';
+import { validateTransfer } from './wallets';
 
 export const DEFAULT_BUDGET: Budget = { monthlyLimit: null, categoryLimits: {}, warnAt: 0.8 };
+export const DEFAULT_WALLET: Wallet = { id: DEFAULT_WALLET_ID, name: 'Asosiy hamyon', kind: 'naqd', initialBalance: 0, archived: false, createdAt: 0 };
 
 export const FINANCE_MIGRATIONS: Migrations = {
   2: (s) => ({
@@ -24,6 +26,9 @@ export const FINANCE_MIGRATIONS: Migrations = {
     aiConsent: false,
     analyses: {},
   }),
+  // v2 → v3 (Smart Finance Pro): hamyonlar va o'tkazmalar. Mavjud yozuvlar «Asosiy hamyon»ga tegishli
+  // (walletId yo'q = asosiy), shuning uchun umumiy qoldiq va hisobotlar o'zgarmaydi.
+  3: (s) => ({ ...s, wallets: [DEFAULT_WALLET], transfers: [] }),
 };
 
 type FinanceState = {
@@ -34,6 +39,14 @@ type FinanceState = {
   recurring: RecurringRule[];
   aiConsent: boolean; // moliyaviy ma'lumotlarni AI ga yuborishga alohida ruxsat
   analyses: Record<string, MonthAnalysis>; // AI oylik tahlili (oy → natija), qayta so'ralmasligi uchun
+  wallets: Wallet[]; // v3
+  transfers: Transfer[]; // v3
+
+  addWallet: (w: { name: string; kind: WalletKind; initialBalance: number }) => string | null;
+  updateWallet: (id: string, patch: Partial<Pick<Wallet, 'name' | 'kind' | 'initialBalance' | 'archived'>>) => void;
+  deleteWallet: (id: string) => boolean; // yozuvi yoki o'tkazmasi bor hamyon o'chirilmaydi (arxivlanadi)
+  addTransfer: (t: Omit<Transfer, 'id' | 'createdAt'>) => string | null;
+  deleteTransfer: (id: string) => void;
 
   addTransaction: (input: TransactionInput) => string;
   addTransactions: (inputs: TransactionInput[]) => string[];
@@ -71,8 +84,35 @@ function checked(input: TransactionInput): TransactionInput {
 
 export const useFinanceStore = create<FinanceState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       transactions: [],
+      wallets: [DEFAULT_WALLET],
+      transfers: [],
+
+      addWallet: ({ name, kind, initialBalance }) => {
+        const n = name.replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!n || !Number.isSafeInteger(initialBalance) || Math.abs(initialBalance) > 1e12) return null;
+        if (get().wallets.some((w) => !w.archived && w.name.toLowerCase() === n.toLowerCase())) return null;
+        const id = createId();
+        set((s) => ({ wallets: [...s.wallets, { id, name: n, kind, initialBalance, archived: false, createdAt: Date.now() }] }));
+        return id;
+      },
+      updateWallet: (id, patch) => set((s) => ({ wallets: s.wallets.map((w) => (w.id === id ? { ...w, ...patch, name: (patch.name ?? w.name).trim().slice(0, 40) || w.name } : w)) })),
+      deleteWallet: (id) => {
+        const s = get();
+        if (id === DEFAULT_WALLET_ID) return false;
+        const used = s.transactions.some((t) => t.walletId === id) || s.transfers.some((t) => t.from === id || t.to === id);
+        if (used) return false;
+        set({ wallets: s.wallets.filter((w) => w.id !== id) });
+        return true;
+      },
+      addTransfer: (t) => {
+        if (validateTransfer(t, get().wallets)) return null;
+        const id = createId();
+        set((s) => ({ transfers: [...s.transfers, { ...t, note: t.note.trim().slice(0, 200), id, createdAt: Date.now() }] }));
+        return id;
+      },
+      deleteTransfer: (id) => set((s) => ({ transfers: s.transfers.filter((t) => t.id !== id) })),
       budget: DEFAULT_BUDGET,
       goals: [],
       debts: [],
@@ -142,9 +182,9 @@ export const useFinanceStore = create<FinanceState>()(
 
       setAiConsent: (aiConsent) => set({ aiConsent }),
       saveAnalysis: (month, a) => set((s) => ({ analyses: { ...s.analyses, [month]: a } })),
-      clearAll: () => set({ transactions: [], goals: [], debts: [], recurring: [], budget: DEFAULT_BUDGET, analyses: {} }),
+      clearAll: () => set({ transactions: [], goals: [], debts: [], recurring: [], budget: DEFAULT_BUDGET, analyses: {}, wallets: [DEFAULT_WALLET], transfers: [] }),
     }),
-    persistOptions<FinanceState>({ name: STORAGE_KEYS.finance, version: 2, migrations: FINANCE_MIGRATIONS }),
+    persistOptions<FinanceState>({ name: STORAGE_KEYS.finance, version: 3, migrations: FINANCE_MIGRATIONS }),
   ),
 );
 
