@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useDocumentsStore } from '@/features/documents/store';
@@ -12,9 +13,10 @@ import { KIND_META } from '@/features/knowledge/kinds';
 import { buildGraph, buildLinkGraph, toItems } from '@/features/knowledge/knowledge';
 import { useStudyDocsStore } from '@/features/studyCenter/stores';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { fonts } from '@/theme/fonts';
 
-// Brauzerda SVG matni standart holatda serif shriftda chiqadi — ilova shriftiga tenglashtiramiz
-const SVG_FONT = Platform.select({ web: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', default: undefined });
+// SVG matni Text komponenti emas — ilova shrifti (Inter) qo'lda beriladi
+const SVG_FONT = fonts.semibold;
 
 export default function GraphScreen() {
   const styles = useStyles();
@@ -97,7 +99,7 @@ export default function GraphScreen() {
               const x = anchor === 'start' ? p.x - r : anchor === 'end' ? p.x + r : p.x;
               const y = n.y < 0.15 ? p.y + r + 13 : p.y - r - 6;
               return (
-                <SvgText key={`t-${n.key}`} x={x} y={y} fontSize={11} fontWeight="600" fontFamily={SVG_FONT} fill={colors.text} fillOpacity={selected && n.key !== selected && !neighbours.has(n.key) ? 0.3 : 0.9} textAnchor={anchor}>
+                <SvgText key={`t-${n.key}`} x={x} y={y} fontSize={11} fontFamily={SVG_FONT} fill={colors.text} fillOpacity={selected && n.key !== selected && !neighbours.has(n.key) ? 0.3 : 0.9} textAnchor={anchor}>
                   {n.title.length > 18 ? `${n.title.slice(0, 17)}…` : n.title}
                 </SvgText>
               );
@@ -140,7 +142,7 @@ function Legend({ color, label, thick }: { color: string; label: string; thick?:
   const styles = useStyles();
   return (
     <View style={styles.legendItem}>
-      <View style={{ width: 18, height: thick ? 3 : 1.5, backgroundColor: color, borderRadius: 2 }} />
+      <View style={{ width: 18, height: thick ? 3 : 1.5, backgroundColor: color, borderRadius: radius.xs }} />
       <Text style={styles.muted}>{label}</Text>
     </View>
   );
@@ -152,7 +154,7 @@ const useStyles = makeStyles((colors) => ({
   legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   canvas: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  hit: { position: 'absolute', width: 40, height: 40, borderRadius: 20 },
+  hit: { position: 'absolute', width: 40, height: 40, borderRadius: radius.full },
   muted: { ...typography.footnote, color: colors.textMuted },
   selCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
   selTitle: { ...typography.headline, color: colors.text },

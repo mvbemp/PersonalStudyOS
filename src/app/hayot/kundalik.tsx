@@ -1,7 +1,8 @@
 // KUNDALIK — kunlik yozuv va kayfiyat (1–5), oxirgi 14 kun kayfiyati. Faqat telefonda, AI'ga yuborilmaydi.
 
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
@@ -10,7 +11,7 @@ import { useLifeStore } from '@/features/lifeos/store';
 import { confirmAction } from '@/lib/confirm';
 import { formatShortDate, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, textSize, typography, useColors } from '@/theme';
 
 const MOODS = ['😞', '🙁', '😐', '🙂', '😄'] as const;
 
@@ -89,11 +90,11 @@ export default function JournalScreen() {
 
 const useStyles = makeStyles((colors) => ({
   moods: { flexDirection: 'row', justifyContent: 'space-between' },
-  mood: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  moodText: { fontSize: 28 },
+  mood: { width: 52, height: 52, borderRadius: radius.full, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  moodText: { fontSize: textSize.title1 },
   input: { ...typography.body, color: colors.text, backgroundColor: colors.surfaceLight, borderRadius: radius.md, padding: spacing.md, minHeight: 110, textAlignVertical: 'top' },
   chart: { flexDirection: 'row', alignItems: 'flex-end', height: 90, gap: 4 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
-  bar: { width: '80%', borderRadius: 4 },
+  bar: { width: '80%', borderRadius: radius.xs },
   del: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.sm },
 }));

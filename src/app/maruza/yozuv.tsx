@@ -6,7 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Markdown } from '@/components/Markdown';
 import { Button } from '@/components/ui/Button';
 import { Card, Notice, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
@@ -224,8 +225,8 @@ function LectureView({ id }: { id: string }) {
 const useStyles = makeStyles((colors) => ({
   player: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   small: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  play: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
+  play: { width: 64, height: 64, borderRadius: radius.full, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
+  track: { height: 6, borderRadius: radius.full, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.blue },
   seg: { flexDirection: 'row', gap: spacing.sm, paddingVertical: 6, borderRadius: radius.sm },
   stamp: { ...typography.footnote, fontWeight: '700', color: colors.blue, width: 52, fontVariant: ['tabular-nums'] },

@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';

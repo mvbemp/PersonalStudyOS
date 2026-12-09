@@ -6,7 +6,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
@@ -19,7 +20,7 @@ import { useSettingsStore } from '@/features/settings/store';
 import { confirmAction } from '@/lib/confirm';
 import { addDaysISO, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors } from '@/theme';
 import { closeScreen } from '@/lib/navigation';
 
 export default function PlanEventScreen() {
@@ -155,7 +156,7 @@ export default function PlanEventScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
-  muted: { color: colors.textMuted, fontSize: 15 },
+  muted: { color: colors.textMuted, fontSize: textSize.callout },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   row: { flexDirection: 'row', gap: spacing.md },
   block: { marginBottom: spacing.md },
@@ -163,5 +164,5 @@ const useStyles = makeStyles((colors) => ({
   aiBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.violet + '1A', borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.md },
   aiBadgeText: { ...typography.footnote, color: colors.violet, fontWeight: '600' },
   errorBox: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.red + '1A', borderWidth: 1, borderColor: colors.red + '55', borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
-  errorText: { flex: 1, color: colors.red, fontSize: 14 },
+  errorText: { flex: 1, color: colors.red, fontSize: textSize.subhead },
 }));

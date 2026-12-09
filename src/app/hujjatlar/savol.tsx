@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { Markdown } from '@/components/Markdown';
 import { Card, Notice, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
 import { useDocumentsStore } from '@/features/documents/store';

@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { usePlannerStore } from '@/features/planner/store';
 import { freeSlotsFor } from '@/features/planner/freeTime';
@@ -256,5 +257,5 @@ export default function PrepScreen() {
 
 const useStyles = makeStyles((colors) => ({
   input: { flex: 1, minHeight: 44, backgroundColor: colors.surfaceLight, borderRadius: radius.md, paddingHorizontal: spacing.md, color: colors.text, ...typography.callout },
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
+  add: { width: 44, height: 44, borderRadius: radius.full, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
 }));

@@ -3,7 +3,8 @@
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';

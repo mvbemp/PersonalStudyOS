@@ -7,13 +7,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { ensureFinanceConsent, aiCategorize, guessCategory } from '@/features/finance/aiFinance';
 import { findDuplicate, limitWarnings } from '@/features/finance/analytics';
 import { useFinanceStore, useTransaction } from '@/features/finance/store';
@@ -262,7 +263,7 @@ export default function TransactionFormScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
-  muted: { color: colors.textMuted, fontSize: 15 },
+  muted: { color: colors.textMuted, fontSize: textSize.callout },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   block: { marginBottom: spacing.md },
   amountBox: {
@@ -276,12 +277,12 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
   },
   amountInput: {
-    fontSize: 30,
+    fontSize: textSize.title1,
     fontWeight: '800',
     borderWidth: 0,
     backgroundColor: 'transparent',
   },
-  currency: { color: colors.textMuted, fontSize: 16, fontWeight: '600', marginRight: spacing.sm, marginBottom: spacing.md },
+  currency: { color: colors.textMuted, fontSize: textSize.body, fontWeight: '600', marginRight: spacing.sm, marginBottom: spacing.md },
   categories: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -300,8 +301,8 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
   },
   aiLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -spacing.sm, marginBottom: spacing.md, minHeight: 32 },
-  aiLinkText: { fontSize: 13, fontWeight: '700' },
-  categoryText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  aiLinkText: { fontSize: textSize.footnote, fontWeight: '700' },
+  categoryText: { color: colors.textMuted, fontSize: textSize.caption, fontWeight: '600' },
   errorBox: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -312,5 +313,5 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  errorText: { flex: 1, color: colors.red, fontSize: 14 },
+  errorText: { flex: 1, color: colors.red, fontSize: textSize.subhead },
 }));

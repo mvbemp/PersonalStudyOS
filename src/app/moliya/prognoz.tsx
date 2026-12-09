@@ -3,7 +3,8 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Card, Notice, ProgressBar, SectionTitle, Stat, useBlockStyles } from '@/components/ui/Blocks';
 import { useFinanceStore } from '@/features/finance/store';

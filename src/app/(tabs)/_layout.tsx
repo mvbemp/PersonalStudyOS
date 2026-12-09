@@ -5,12 +5,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
-import { Pressable, Text, useWindowDimensions, View, type ColorValue } from 'react-native';
+import { Pressable, useWindowDimensions, View, type ColorValue } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, typography, useColors } from '@/theme';
+import { makeStyles, radius, textSize, typography, useColors } from '@/theme';
+import { fonts } from '@/theme/fonts';
 
 function TabIcon({ name, active, color, focused }: { name: IconName; active: IconName; color: ColorValue; focused: boolean }) {
   return <Ionicons name={focused ? active : name} size={24} color={color as string} />;
@@ -64,11 +66,11 @@ export default function TabsLayout() {
         },
         // Tor ekranlarda (iPhone SE) "Bosh sahifa" to'liq sig'ishi uchun shrift biroz kichikroq
         // lineHeight — 'j', 'g', 'y' kabi harflarning pastki qismi kesilmasin ("Reja")
-        tabBarLabelStyle: { fontSize: width < 360 ? 10 : 11, lineHeight: 15, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: width < 360 ? 10 : 11, lineHeight: 15, fontFamily: fonts.semibold },
         tabBarHideOnKeyboard: true,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontFamily: fonts.bold, fontSize: textSize.headline },
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: colors.background },
       }}
@@ -99,7 +101,7 @@ const useStyles = makeStyles((colors) => ({
   aiRing: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: radius.full,
     padding: 3,
     marginTop: -20, // panel ustiga biroz chiqib turadi (yozuv panel ichida qoladi)
     shadowColor: colors.violet,
@@ -110,11 +112,11 @@ const useStyles = makeStyles((colors) => ({
   },
   aiInner: {
     flex: 1,
-    borderRadius: 23,
+    borderRadius: radius.full,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  aiLabel: { ...typography.caption, fontSize: 11, fontWeight: '700', marginTop: 1 },
+  aiLabel: { ...typography.caption, fontSize: textSize.caption2, fontWeight: '700', marginTop: 1 },
 }));

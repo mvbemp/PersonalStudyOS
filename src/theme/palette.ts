@@ -100,21 +100,47 @@ export type Tone = 'blue' | 'violet' | 'cyan' | 'green' | 'amber' | 'pink' | 're
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 20, xl: 28 } as const;
+// Burchaklar: xs — kichik belgi/progress, sm — chip, md — tugma/maydon, lg — kartochka, xl — katta blok,
+// full — doira va "pill" (kenglik/balandlikning yarmidan katta bo'lgani uchun har doim to'liq yumaloq)
+export const radius = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28, full: 999 } as const;
 
-// Apple HIG matn o'lchamlari (pt)
+// MATN O'LCHAMLARI — ilovadagi yagona shkala (pt). Raqamni to'g'ridan-to'g'ri yozmang: `textSize.footnote`.
+// display/hero — faqat katta raqamlar uchun (taymer, balans, natija).
+export const textSize = {
+  caption2: 11,
+  caption: 12,
+  footnote: 13,
+  subhead: 14,
+  callout: 15,
+  body: 16,
+  headline: 17,
+  title3: 20,
+  title2: 22,
+  title1: 28,
+  largeTitle: 34,
+  display: 44,
+  hero: 72,
+} as const;
+
+// Matn uslublari (Inter). Katta sarlavhalarda harflar orasi biroz qisqartiriladi —
+// Inter katta o'lchamda shunday zichroq va "o'ziniki" ko'rinadi.
 export const typography = {
-  largeTitle: { fontSize: 32, fontWeight: '800' as const, letterSpacing: 0.2 },
-  title1: { fontSize: 26, fontWeight: '800' as const },
-  title2: { fontSize: 21, fontWeight: '700' as const },
-  title3: { fontSize: 19, fontWeight: '700' as const },
-  headline: { fontSize: 17, fontWeight: '600' as const },
-  body: { fontSize: 16, fontWeight: '400' as const },
-  callout: { fontSize: 15, fontWeight: '400' as const },
-  subhead: { fontSize: 14, fontWeight: '400' as const },
-  footnote: { fontSize: 13, fontWeight: '400' as const },
-  caption: { fontSize: 12, fontWeight: '500' as const },
+  largeTitle: { fontSize: textSize.largeTitle, fontWeight: '800' as const, letterSpacing: -0.8 },
+  title1: { fontSize: textSize.title1, fontWeight: '800' as const, letterSpacing: -0.6 },
+  title2: { fontSize: textSize.title2, fontWeight: '700' as const, letterSpacing: -0.4 },
+  title3: { fontSize: textSize.title3, fontWeight: '700' as const, letterSpacing: -0.3 },
+  headline: { fontSize: textSize.headline, fontWeight: '600' as const, letterSpacing: -0.2 },
+  body: { fontSize: textSize.body, fontWeight: '400' as const },
+  callout: { fontSize: textSize.callout, fontWeight: '400' as const },
+  subhead: { fontSize: textSize.subhead, fontWeight: '400' as const },
+  footnote: { fontSize: textSize.footnote, fontWeight: '400' as const },
+  caption: { fontSize: textSize.caption, fontWeight: '500' as const },
+  // Bo'lim sarlavhasi (ro'yxat ustidagi) — oddiy yozuv, KATTA HARFSIZ
+  section: { fontSize: textSize.footnote, fontWeight: '600' as const },
 };
+
+// O'zgaruvchan raqamlar (balans, GPA, taymer) — har raqam bir xil kenglikda, qiymat o'zgarganda matn "sakramaydi"
+export const numeric = { fontVariant: ['tabular-nums' as const] };
 
 // Apple tavsiyasi: bosiladigan element kamida 44×44 pt
 export const MIN_TOUCH = 44;
@@ -122,3 +148,12 @@ export const MIN_TOUCH = 44;
 // Katta ekranlarda (iPad) matn juda cho'zilib ketmasligi uchun kontent kengligi chegarasi
 export const CONTENT_MAX_WIDTH = 680;
 export const readableWidth = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' } as const;
+
+// Kichik ko'rinadigan tugma (chip, ikonka) uchun bosish maydonini 44 pt gacha kengaytirish.
+// Ko'rinish o'zgarmaydi — faqat barmoq tegadigan hudud kattalashadi.
+//   <Pressable hitSlop={touchSlop(36)} …>   — 36 pt balandlikdagi chip
+export function touchSlop(height: number, width = MIN_TOUCH) {
+  const v = Math.max(0, Math.ceil((MIN_TOUCH - height) / 2));
+  const h = Math.max(0, Math.ceil((MIN_TOUCH - width) / 2));
+  return { top: v, bottom: v, left: h, right: h };
+}

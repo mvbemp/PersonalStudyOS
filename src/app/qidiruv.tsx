@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
@@ -200,7 +201,7 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: 14,
     minHeight: 36,
     justifyContent: 'center',
-    borderRadius: 18,
+    borderRadius: radius.full,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,

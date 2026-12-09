@@ -5,12 +5,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore, useTask } from '@/features/study/store';
 import { PRIORITIES, TASK_KINDS, type TaskInput } from '@/features/study/types';
@@ -188,7 +189,7 @@ export default function TaskFormScreen() {
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center' },
-  muted: { color: colors.textMuted, fontSize: 15 },
+  muted: { color: colors.textMuted, fontSize: textSize.callout },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   block: { marginTop: -spacing.sm, marginBottom: spacing.md },
   gap: { marginTop: spacing.md },
@@ -202,5 +203,5 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  errorText: { flex: 1, color: colors.red, fontSize: 14 },
+  errorText: { flex: 1, color: colors.red, fontSize: textSize.subhead },
 }));

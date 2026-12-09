@@ -4,7 +4,8 @@
 //   qoldirilgan darslar chegarasi.
 
 import { useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card, Notice, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';

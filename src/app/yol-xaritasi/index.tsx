@@ -2,7 +2,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { FloatingButton, FLOATING_BUTTON_SPACE } from '@/components/ui/Button';
 import { Card, ProgressBar, useBlockStyles } from '@/components/ui/Blocks';
 import { EmptyState } from '@/components/ui/EmptyState';

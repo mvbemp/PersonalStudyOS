@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { todayISO } from '@/lib/dates';
 import { isDue } from '@/lib/srs';
 import { makeStyles, radius, spacing, typography, useColors } from '@/theme';

@@ -2,13 +2,14 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MEMORY_KINDS, MEMORY_MAX_ITEMS, MEMORY_TEXT_MAX, useMemoryStore, type MemoryItem, type MemoryKind } from '@/features/ai/memory';
 import { confirmAction } from '@/lib/confirm';
 import { showError } from '@/lib/dialog';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useShallow } from 'zustand/react/shallow';
 
 export default function AiMemoryScreen() {
@@ -136,19 +137,19 @@ const useStyles = makeStyles((colors) => ({
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   flex: { flex: 1 },
   notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.amber + '1A', marginBottom: spacing.sm },
-  noticeText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 19 },
-  section: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: spacing.md, marginBottom: spacing.sm },
+  noticeText: { flex: 1, color: colors.text, fontSize: textSize.footnote, lineHeight: 19 },
+  section: { color: colors.textMuted, fontSize: textSize.footnote, fontWeight: '600', marginTop: spacing.md, marginBottom: spacing.sm },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingLeft: spacing.sm },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  itemText: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 21, paddingVertical: spacing.sm },
+  itemText: { flex: 1, color: colors.text, fontSize: textSize.callout, lineHeight: 21, paddingVertical: spacing.sm },
   iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
   chipActive: { backgroundColor: colors.violet + '26', borderColor: colors.violet },
-  chipText: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },
+  chipText: { color: colors.textMuted, fontSize: textSize.footnote, fontWeight: '600' },
   chipTextActive: { color: colors.text },
-  input: { color: colors.text, fontSize: 15, minHeight: 64, backgroundColor: colors.surfaceLight, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, textAlignVertical: 'top' },
+  input: { color: colors.text, fontSize: textSize.callout, minHeight: 64, backgroundColor: colors.surfaceLight, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, textAlignVertical: 'top' },
   buttons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm, paddingHorizontal: spacing.xs },
+  hint: { color: colors.textMuted, fontSize: textSize.caption, lineHeight: 17, marginTop: spacing.sm, paddingHorizontal: spacing.xs },
 }));

@@ -3,7 +3,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors, type Tone } from '@/theme';
@@ -79,7 +80,7 @@ export function ListSection({ title, children }: { title?: string; children: Rea
 
 const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.md, minHeight: MIN_TOUCH + 8 },
-  icon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 32, height: 32, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   body: {
     flex: 1,
     flexDirection: 'row',
@@ -98,8 +99,6 @@ const useStyles = makeStyles((colors) => ({
     ...typography.footnote,
     fontWeight: '600',
     color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
     marginBottom: spacing.sm,
     marginLeft: spacing.md,
   },

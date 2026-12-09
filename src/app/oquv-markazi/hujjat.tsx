@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { Markdown } from '@/components/Markdown';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +20,7 @@ import { useStudyDocsStore } from '@/features/studyCenter/stores';
 import { confirmAction } from '@/lib/confirm';
 import { showError, showInfo } from '@/lib/dialog';
 import { closeScreen } from '@/lib/navigation';
-import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors } from '@/theme';
 
 type Tab = 'tushuntirish' | 'konspekt' | 'tushunchalar' | 'savol';
 const TABS: { value: Tab; label: string }[] = [
@@ -301,7 +302,7 @@ const useStyles = makeStyles((colors) => ({
   sourceLabel: { ...typography.caption, color: colors.text, fontWeight: '700' },
   quote: { ...typography.caption, color: colors.textMuted, fontStyle: 'italic', marginTop: 2 },
   askRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 22, color: colors.text, fontSize: 15, paddingHorizontal: spacing.md, paddingVertical: 12 },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, color: colors.text, fontSize: textSize.callout, paddingHorizontal: spacing.md, paddingVertical: 12 },
+  send: { width: 44, height: 44, borderRadius: radius.full, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
   preview: { ...typography.footnote, color: colors.text, lineHeight: 19 },
 }));

@@ -4,7 +4,8 @@
 
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Card, ProgressBar, Stat, useStudyStyles } from '@/features/studyCenter/components/ui';
 import { useCardsStore } from '@/features/studyCenter/stores';
@@ -12,7 +13,7 @@ import { daysBetween, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { closeScreen } from '@/lib/navigation';
 import { isDue, RATINGS, review, type Rating } from '@/lib/srs';
-import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors, type Tone } from '@/theme';
 
 const MAX_SESSION = 50;
 const RATING_TONE: Record<Rating, Tone> = { qayta: 'red', qiyin: 'amber', yaxshi: 'green', oson: 'blue' };
@@ -116,7 +117,7 @@ export default function ReviewScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  big: { fontSize: 48 },
+  big: { fontSize: textSize.display },
   card: { minHeight: 260, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, justifyContent: 'center', alignItems: 'center', gap: spacing.sm },
   front: { ...typography.title3, color: colors.text, textAlign: 'center', lineHeight: 28 },
   divider: { height: 1, alignSelf: 'stretch', backgroundColor: colors.border, marginVertical: spacing.sm },

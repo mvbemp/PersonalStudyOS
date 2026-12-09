@@ -4,12 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import type { IconName } from '@/constants/modules';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { clearStudyCenter } from '@/features/studyCenter/stores';
 import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
@@ -427,10 +428,8 @@ const useStyles = makeStyles((colors) => ({
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   section: {
     color: colors.textMuted,
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: textSize.footnote,
+    fontWeight: '600',
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -442,17 +441,17 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
   },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  hintInline: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 },
-  backupText: { color: colors.text, fontSize: 14, lineHeight: 20, marginBottom: spacing.md },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm },
-  error: { color: colors.red, fontSize: 13, marginTop: -spacing.sm, marginBottom: spacing.sm },
+  hintInline: { color: colors.textMuted, fontSize: textSize.caption, lineHeight: 17, marginTop: 2 },
+  backupText: { color: colors.text, fontSize: textSize.subhead, lineHeight: 20, marginBottom: spacing.md },
+  hint: { color: colors.textMuted, fontSize: textSize.caption, lineHeight: 17, marginTop: spacing.sm },
+  error: { color: colors.red, fontSize: textSize.footnote, marginTop: -spacing.sm, marginBottom: spacing.sm },
   keyStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  keyStatusText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  keyStatusText: { color: colors.text, fontSize: textSize.callout, fontWeight: '600' },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
-  linkText: { color: colors.blue, fontSize: 13, fontWeight: '600' },
+  linkText: { color: colors.blue, fontSize: textSize.footnote, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 14 },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowText: { flex: 1, color: colors.text, fontSize: 15 },
+  rowText: { flex: 1, color: colors.text, fontSize: textSize.callout },
   aboutRow: { flexDirection: 'row', alignItems: 'center' },
-  muted: { color: colors.textMuted, fontSize: 14 },
+  muted: { color: colors.textMuted, fontSize: textSize.subhead },
 }));

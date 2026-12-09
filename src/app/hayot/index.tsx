@@ -3,7 +3,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
 import { Notice, useBlockStyles } from '@/components/ui/Blocks';

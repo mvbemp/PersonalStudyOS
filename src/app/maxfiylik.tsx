@@ -6,7 +6,8 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Blocks';

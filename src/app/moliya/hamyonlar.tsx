@@ -4,7 +4,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
@@ -19,7 +20,7 @@ import { addDaysISO, formatShortDate, todayISO } from '@/lib/dates';
 import { showInfo } from '@/lib/dialog';
 import { haptics } from '@/lib/haptics';
 import { formatAmountInput, formatMoney, parseAmountInput } from '@/lib/money';
-import { makeStyles, MIN_TOUCH, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, numeric, spacing, typography, useColors } from '@/theme';
 
 export default function WalletsScreen() {
   const s = useBlockStyles();
@@ -172,7 +173,7 @@ export default function WalletsScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  total: { fontSize: 30, fontWeight: '800', color: colors.text },
+  total: { ...typography.title1, ...numeric, color: colors.text },
   amount: { ...typography.headline, color: colors.text },
   icon: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.sm },
 }));

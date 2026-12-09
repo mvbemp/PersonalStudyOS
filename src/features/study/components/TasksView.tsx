@@ -3,11 +3,12 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { TaskItem } from '@/features/study/components/TaskItem';
 import { useStudyStore } from '@/features/study/store';
 import { groupActiveTasks } from '@/features/study/utils';
@@ -154,17 +155,17 @@ const useStyles = makeStyles((colors) => ({
   },
   summaryTitle: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '700',
   },
   summaryValue: {
     color: colors.blue,
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '800',
   },
   track: {
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     backgroundColor: colors.border,
     overflow: 'hidden',
     marginVertical: spacing.sm,
@@ -175,7 +176,7 @@ const useStyles = makeStyles((colors) => ({
   },
   summaryHint: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
   },
   tabs: {
     marginBottom: spacing.md,
@@ -185,10 +186,8 @@ const useStyles = makeStyles((colors) => ({
   },
   groupTitle: {
     color: colors.textMuted,
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: textSize.footnote,
+    fontWeight: '600',
     marginBottom: spacing.sm,
   },
   clear: {
@@ -197,7 +196,7 @@ const useStyles = makeStyles((colors) => ({
   },
   clearText: {
     color: colors.red,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     fontWeight: '600',
   },
 }));

@@ -6,7 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import { QuickAddSheet } from '@/components/QuickAddSheet';
@@ -139,7 +140,7 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
-  aiAvatar: { borderRadius: 18, backgroundColor: colors.surface, padding: 2 },
+  aiAvatar: { borderRadius: radius.lg, backgroundColor: colors.surface, padding: 2 },
   aiTitle: { ...typography.headline, color: colors.onAccent },
   aiText: { ...typography.footnote, color: colors.onAccentMuted, marginTop: 2, lineHeight: 18 },
   fab: {
@@ -148,7 +149,7 @@ const useStyles = makeStyles((colors) => ({
     bottom: spacing.md,
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: radius.full,
     backgroundColor: colors.blue,
     alignItems: 'center',
     justifyContent: 'center',

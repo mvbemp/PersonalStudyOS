@@ -2,14 +2,15 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Card, ProgressBar, useBlockStyles } from '@/components/ui/Blocks';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useLifeStore } from '@/features/lifeos/store';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 const STATUS = { reja: 'Rejada', jarayonda: 'Jarayonda', tugadi: 'Tugadi ✓' } as const;
 
@@ -67,7 +68,7 @@ export default function ProjectsScreen() {
 function Small({ label, a11y, onPress }: { label: string; a11y: string; onPress: () => void }) {
   const styles = useStyles();
   return (
-    <Pressable onPress={onPress} style={styles.small} accessibilityRole="button" accessibilityLabel={a11y}>
+    <Pressable hitSlop={touchSlop(36)} onPress={onPress} style={styles.small} accessibilityRole="button" accessibilityLabel={a11y}>
       <Text style={styles.smallText}>{label}</Text>
     </Pressable>
   );

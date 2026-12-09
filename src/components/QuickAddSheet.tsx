@@ -3,7 +3,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
@@ -86,11 +87,11 @@ const useStyles = makeStyles((colors) => ({
     shadowRadius: 24,
     elevation: 16,
   },
-  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginBottom: spacing.md },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: radius.full, backgroundColor: colors.border, marginBottom: spacing.md },
   title: { ...typography.headline, color: colors.text, textAlign: 'center', marginBottom: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
   item: { width: '25%', alignItems: 'center', gap: 6, minHeight: MIN_TOUCH },
-  itemIcon: { width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  itemIcon: { width: 54, height: 54, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   itemLabel: { ...typography.caption, color: colors.text, textAlign: 'center' },
   cancel: { alignItems: 'center', justifyContent: 'center', minHeight: MIN_TOUCH, marginTop: spacing.md },
   cancelText: { ...typography.headline, color: colors.blue },

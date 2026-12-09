@@ -15,13 +15,13 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   View,
 } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { TimeField } from '@/components/form/TimeField';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useLesson, useScheduleStore } from '@/features/schedule/store';
 import { LESSON_TYPES, type LessonInput } from '@/features/schedule/types';
 import { validateLesson, WEEK_DAYS } from '@/features/schedule/utils';
@@ -200,7 +200,7 @@ const useStyles = makeStyles((colors) => ({
   },
   notFound: {
     color: colors.textMuted,
-    fontSize: 15,
+    fontSize: textSize.callout,
   },
   content: {
     padding: spacing.md,
@@ -227,7 +227,7 @@ const useStyles = makeStyles((colors) => ({
   errorText: {
     flex: 1,
     color: colors.red,
-    fontSize: 14,
+    fontSize: textSize.subhead,
     lineHeight: 20,
   },
   saveButton: {
@@ -239,7 +239,7 @@ const useStyles = makeStyles((colors) => ({
   },
   saveText: {
     color: colors.onAccent,
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '700',
   },
   deleteButton: {
@@ -255,7 +255,7 @@ const useStyles = makeStyles((colors) => ({
   },
   deleteText: {
     color: colors.red,
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '600',
   },
 }));

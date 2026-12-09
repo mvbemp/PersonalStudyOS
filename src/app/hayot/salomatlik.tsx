@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { TimeField } from '@/components/form/TimeField';
@@ -16,7 +17,7 @@ import { useHealthStore } from '@/features/lifeos/store';
 import { useSettingsStore } from '@/features/settings/store';
 import { formatShortDate, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, spacing, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 type Tab = 'sport' | 'suv' | 'uyqu';
 const KINDS = ['Yugurish', 'Yurish', 'Zal', 'Futbol', 'Suzish', 'Yoga', 'Velosiped'].map((k) => ({ value: k, label: k }));
@@ -188,9 +189,9 @@ function Sleep() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  big: { fontSize: 44, fontWeight: '800', textAlign: 'center' },
+  big: { fontSize: textSize.display, fontWeight: '800', textAlign: 'center' },
   waterRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.lg, marginTop: spacing.sm },
-  round: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center' },
-  main: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.cyan },
+  round: { width: 56, height: 56, borderRadius: radius.full, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center' },
+  main: { width: 72, height: 72, borderRadius: radius.full, backgroundColor: colors.cyan },
   del: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 }));

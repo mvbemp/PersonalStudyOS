@@ -3,7 +3,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useAnimatedFill } from '@/components/ui/Blocks';
+import { Text } from '@/components/ui/Text';
 import { useScheduleStore } from '@/features/schedule/store';
 import { getLessonStatus, getLessonsForDay } from '@/features/schedule/utils';
 import { daysBetween, formatShortDate, todayISO } from '@/lib/dates';
@@ -26,6 +29,8 @@ export function DailyProgress({ now }: { now: Date }) {
   const total = today.length + t.total;
   const done = lessonsDone + t.done;
   const percent = total ? Math.round((done / total) * 100) : 0;
+  // Bosh sahifaning yagona "kirish" harakati: kun natijasi noldan to'ladi
+  const fill = useAnimatedFill(percent, true);
 
   const label =
     total === 0
@@ -50,7 +55,7 @@ export function DailyProgress({ now }: { now: Date }) {
         <Text style={styles.percent}>{percent}%</Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }]} />
+        <Animated.View style={[styles.fill, fill]} />
       </View>
       <View style={styles.metrics}>
         <Text style={styles.metric}>
@@ -134,18 +139,18 @@ const useStyles = makeStyles((colors) => ({
   cardTitle: { ...typography.headline, color: colors.text },
   muted: { ...typography.footnote, color: colors.textMuted, marginTop: 2 },
   percent: { ...typography.title1, color: colors.blue },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceLight, overflow: 'hidden', marginTop: spacing.md },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: colors.blue },
+  track: { height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, overflow: 'hidden', marginTop: spacing.md },
+  fill: { height: '100%', borderRadius: radius.full, backgroundColor: colors.blue },
   metrics: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.sm },
   metric: { ...typography.footnote, color: colors.textMuted },
   metricValue: { color: colors.text, fontWeight: '700' },
   examCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   examMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6 },
   examEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH + 12 },
-  examIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  caption: { ...typography.caption, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.4 },
+  examIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  caption: { ...typography.caption, color: colors.textMuted, fontWeight: '600' },
   examTitle: { ...typography.headline, color: colors.text, marginTop: 2 },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  badge: { borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 5 },
   badgeText: { ...typography.caption, fontWeight: '700' },
   link: { ...typography.subhead, fontWeight: '700', color: colors.blue },
 }));

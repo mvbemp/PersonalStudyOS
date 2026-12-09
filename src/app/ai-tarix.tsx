@@ -2,10 +2,11 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { IconName } from '@/constants/modules';
-import { makeStyles, radius, spacing, useColors, type Tone } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors, type Tone } from '@/theme';
 import { useActionLogStore, type ActionStatus } from '@/features/ai/actionLog';
 import { confirmAction } from '@/lib/confirm';
 import { formatRelativeDate, toISODate } from '@/lib/dates';
@@ -88,6 +89,6 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
-  text: { color: colors.text, fontSize: 14, lineHeight: 20 },
-  meta: { color: colors.textMuted, fontSize: 12, marginTop: 4 },
+  text: { color: colors.text, fontSize: textSize.subhead, lineHeight: 20 },
+  meta: { color: colors.textMuted, fontSize: textSize.caption, marginTop: 4 },
 }));

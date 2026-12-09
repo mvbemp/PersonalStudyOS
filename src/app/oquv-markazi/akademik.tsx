@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { useScheduleStore } from '@/features/schedule/store';
 import { getDayName, getLessonsForDay } from '@/features/schedule/utils';
@@ -229,7 +230,7 @@ const useStyles = makeStyles((colors) => ({
   chip: {
     minHeight: 36,
     paddingHorizontal: 12,
-    borderRadius: 999,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceLight,

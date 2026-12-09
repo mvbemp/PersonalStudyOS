@@ -10,11 +10,12 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, Text, View } from 'react-native';
+import { AppState, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
 import { HomeSkeleton } from '@/components/ui/Skeleton';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useActionLogStore } from '@/features/ai/actionLog';
 import { useChatStore } from '@/features/ai/store';
 import { useDocumentsStore } from '@/features/documents/store';
@@ -145,6 +146,6 @@ const useStyles = makeStyles((colors) => ({
   cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.background, zIndex: 100 },
   center: { alignItems: 'center', justifyContent: 'center' },
   lock: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
-  title: { color: colors.text, fontSize: 22, fontWeight: '800', marginTop: spacing.sm },
-  text: { color: colors.textMuted, fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: spacing.lg },
+  title: { color: colors.text, fontSize: textSize.title2, fontWeight: '800', marginTop: spacing.sm },
+  text: { color: colors.textMuted, fontSize: textSize.subhead, textAlign: 'center', lineHeight: 20, marginBottom: spacing.lg },
 }));

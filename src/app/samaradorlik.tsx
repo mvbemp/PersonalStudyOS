@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card, Notice, ProgressBar, SectionTitle, Stat, toneForPercent, useBlockStyles } from '@/components/ui/Blocks';
@@ -20,7 +21,7 @@ import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore } from '@/features/study/store';
 import { formatShortDate, fromISODate, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 type Tab = 'bugun' | 'matritsa' | 'hafta';
 const TABS: { value: Tab; label: string }[] = [
@@ -92,7 +93,7 @@ function TodayTab() {
                   <View style={s.flex}>
                     <ProgressBar percent={g.progress} tone="violet" />
                   </View>
-                  <Pressable onPress={() => setGoalProgress(g.id, g.progress + 10)} style={styles.small} accessibilityRole="button" accessibilityLabel={`${g.title}: progressni 10% oshirish`}>
+                  <Pressable hitSlop={touchSlop(32)} onPress={() => setGoalProgress(g.id, g.progress + 10)} style={styles.small} accessibilityRole="button" accessibilityLabel={`${g.title}: progressni 10% oshirish`}>
                     <Text style={styles.smallText}>+10%</Text>
                   </Pressable>
                 </View>
@@ -354,7 +355,7 @@ const useStyles = makeStyles((colors) => ({
   taskRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: MIN_TOUCH - 8, borderTopWidth: 1, borderTopColor: colors.border },
   chart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 150, paddingTop: spacing.sm },
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  bar: { width: 18, borderRadius: 6 },
+  bar: { width: 18, borderRadius: radius.xs },
   barValue: { ...typography.caption, color: colors.textMuted },
   barLabel: { ...typography.caption, color: colors.textMuted },
 }));

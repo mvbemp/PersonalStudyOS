@@ -7,7 +7,8 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Notice, useBlockStyles } from '@/components/ui/Blocks';
@@ -21,7 +22,7 @@ import { formatShortDate, todayISO } from '@/lib/dates';
 import { showError } from '@/lib/dialog';
 import { haptics } from '@/lib/haptics';
 import { createId } from '@/lib/id';
-import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors } from '@/theme';
 
 const PRESET = { ...RecordingPresets.HIGH_QUALITY, ...SPEECH_QUALITY };
 
@@ -185,10 +186,10 @@ export default function RecordScreen() {
 const useStyles = makeStyles((colors) => ({
   recorder: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border },
   live: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.red },
+  dot: { width: 12, height: 12, borderRadius: radius.full, backgroundColor: colors.red },
   liveText: { ...typography.caption, fontWeight: '800', color: colors.red, letterSpacing: 1 },
-  time: { fontSize: 48, fontWeight: '300', color: colors.text, fontVariant: ['tabular-nums'] },
+  time: { fontSize: textSize.display, fontWeight: '300', color: colors.text, fontVariant: ['tabular-nums'] },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  round: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  main: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 60, height: 60, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  main: { width: 84, height: 84, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
 }));

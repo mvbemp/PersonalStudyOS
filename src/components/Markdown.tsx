@@ -5,10 +5,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { memo, useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { latexToUnicode } from '@/lib/latex';
 import { parseMarkdown, type Block, type Inline } from '@/lib/markdown';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
@@ -164,25 +165,25 @@ export const Markdown = memo(function Markdown({ text, streaming }: { text: stri
 const useStyles = makeStyles((colors) => ({
   root: { gap: spacing.sm },
   flex: { flex: 1 },
-  text: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  h1: { fontSize: 20, lineHeight: 26, fontWeight: '800' },
-  h2: { fontSize: 18, lineHeight: 24, fontWeight: '800' },
-  h3: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  text: { color: colors.text, fontSize: textSize.callout, lineHeight: 22 },
+  h1: { fontSize: textSize.title3, lineHeight: 26, fontWeight: '800' },
+  h2: { fontSize: textSize.title3, lineHeight: 24, fontWeight: '800' },
+  h3: { fontSize: textSize.body, lineHeight: 22, fontWeight: '700' },
   bold: { fontWeight: '700' },
   italic: { fontStyle: 'italic' },
   link: { color: colors.blue, textDecorationLine: 'underline' },
-  inlineCode: { fontFamily: MONO, fontSize: 13, color: colors.violet, backgroundColor: colors.surfaceLight },
-  inlineMath: { color: colors.cyan, fontSize: 15 },
+  inlineCode: { fontFamily: MONO, fontSize: textSize.footnote, color: colors.violet, backgroundColor: colors.surfaceLight },
+  inlineMath: { color: colors.cyan, fontSize: textSize.callout },
   list: { gap: 4 },
   listItem: { flexDirection: 'row', gap: 6 },
   bullet: { minWidth: 16, color: colors.textMuted },
   codeBox: { backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   codeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.sm, paddingVertical: 6, backgroundColor: colors.surfaceLight },
   codeCopy: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  codeLang: { color: colors.textMuted, fontSize: 12 },
-  code: { fontFamily: MONO, fontSize: 13, lineHeight: 19, color: colors.text, padding: spacing.sm },
+  codeLang: { color: colors.textMuted, fontSize: textSize.caption },
+  code: { fontFamily: MONO, fontSize: textSize.footnote, lineHeight: 19, color: colors.text, padding: spacing.sm },
   mathBox: { paddingVertical: 6, paddingHorizontal: spacing.sm, backgroundColor: colors.surfaceLight, borderRadius: radius.md, minWidth: '100%', justifyContent: 'center' },
-  math: { color: colors.cyan, fontSize: 17, lineHeight: 26, textAlign: 'center' },
+  math: { color: colors.cyan, fontSize: textSize.headline, lineHeight: 26, textAlign: 'center' },
   quote: { borderLeftWidth: 3, borderLeftColor: colors.violet, paddingLeft: spacing.sm },
   quoteText: { color: colors.textMuted },
   hr: { height: 1, backgroundColor: colors.border, marginVertical: 4 },
@@ -191,5 +192,5 @@ const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
   headRow: { backgroundColor: colors.surfaceLight },
   cell: { width: 120, paddingHorizontal: spacing.sm, paddingVertical: 6, borderRightWidth: 1, borderRightColor: colors.border },
-  cellText: { color: colors.text, fontSize: 13, lineHeight: 18 },
+  cellText: { color: colors.text, fontSize: textSize.footnote, lineHeight: 18 },
 }));

@@ -4,7 +4,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { AiAvatar } from '@/components/AiAvatar';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
@@ -199,7 +200,7 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.sm,
   },
   swatches: { flexDirection: 'row' },
-  swatch: { width: 22, height: 22, borderRadius: 11, marginRight: -6, borderWidth: 2, borderColor: colors.surface },
+  swatch: { width: 22, height: 22, borderRadius: radius.full, marginRight: -6, borderWidth: 2, borderColor: colors.surface },
   accentLabel: { ...typography.subhead, fontWeight: '600', color: colors.text, marginLeft: 6, flexShrink: 1 },
   preview: { ...typography.body, color: colors.text, marginTop: spacing.md },
   hint: { ...typography.footnote, color: colors.textMuted, marginTop: 4 },

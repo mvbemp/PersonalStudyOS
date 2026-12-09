@@ -2,8 +2,9 @@
 // Bosilganda — tahrirlash ekrani ochiladi.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import type { Lesson } from '../types';
 
 type Props = {
@@ -66,18 +67,18 @@ const useStyles = makeStyles((colors) => ({
   },
   start: {
     color: colors.text,
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '700',
   },
   end: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     marginTop: 2,
   },
   divider: {
     width: 3,
     alignSelf: 'stretch',
-    borderRadius: 2,
+    borderRadius: radius.full,
     backgroundColor: colors.blue,
     marginHorizontal: spacing.md,
   },
@@ -86,25 +87,25 @@ const useStyles = makeStyles((colors) => ({
   },
   subject: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '700',
   },
   meta: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     marginTop: 2,
   },
   typeBadge: {
     alignSelf: 'flex-start',
     backgroundColor: colors.violet + '26',
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2,
     marginTop: 6,
   },
   typeText: {
     color: colors.violet,
-    fontSize: 11,
+    fontSize: textSize.caption2,
     fontWeight: '700',
   },
 }));

@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Card, SectionTitle } from '@/components/ui/Blocks';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,7 +19,7 @@ import { groupByDate } from '@/features/finance/utils';
 import { totalBalance } from '@/features/finance/wallets';
 import { formatRelativeDate, todayISO } from '@/lib/dates';
 import { formatMoney, formatNumber } from '@/lib/money';
-import { makeStyles, radius, readableWidth, spacing, typography, useColors, type Tone } from '@/theme';
+import { makeStyles, numeric, radius, readableWidth, spacing, textSize, typography, useColors, type Tone } from '@/theme';
 import { useShallow } from 'zustand/react/shallow';
 
 const TOOLS: { icon: IconName; tone: Tone; label: string; route: string }[] = [
@@ -193,20 +194,20 @@ const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { ...readableWidth, padding: spacing.md, gap: spacing.md },
   balance: { borderRadius: radius.xl, padding: spacing.lg },
-  balanceLabel: { color: colors.onAccentMuted, fontSize: 14, fontWeight: '600' },
-  balanceValue: { color: colors.onAccent, fontSize: 32, fontWeight: '800', marginTop: 4 },
-  balanceSub: { color: colors.onAccentMuted, fontSize: 12, marginTop: 4 },
+  balanceLabel: { color: colors.onAccentMuted, fontSize: textSize.subhead, fontWeight: '600' },
+  balanceValue: { ...typography.largeTitle, ...numeric, color: colors.onAccent, marginTop: 4 },
+  balanceSub: { color: colors.onAccentMuted, fontSize: textSize.caption, marginTop: 4 },
   quickRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   quick: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.glass, borderRadius: radius.md, minHeight: 44 },
-  quickText: { color: colors.onAccent, fontSize: 14, fontWeight: '700' },
+  quickText: { color: colors.onAccent, fontSize: textSize.subhead, fontWeight: '700' },
   warn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, backgroundColor: colors.surface },
   warnText: { ...typography.footnote, color: colors.text, flex: 1 },
   periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
   periodTitle: { ...typography.headline, color: colors.text },
   statsRow: { flexDirection: 'row', gap: spacing.sm },
   stat: { flex: 1, minWidth: 0, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
-  statLabel: { color: colors.textMuted, fontSize: 13, marginBottom: 4 },
-  statValue: { fontSize: 15, fontWeight: '800' },
+  statLabel: { color: colors.textMuted, fontSize: textSize.footnote, marginBottom: 4 },
+  statValue: { fontSize: textSize.callout, fontWeight: '800', ...numeric },
   cardTitle: { ...typography.headline, color: colors.text },
   tools: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tool: { width: '31.5%', flexGrow: 1, minHeight: 84, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.sm, alignItems: 'center', justifyContent: 'center', gap: 6 },
@@ -216,5 +217,5 @@ const useStyles = makeStyles((colors) => ({
   aiText: { ...typography.footnote, color: colors.onAccentMuted, marginTop: 2 },
   link: { ...typography.footnote, fontWeight: '700', color: colors.blue },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
-  dateTitle: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  dateTitle: { color: colors.textMuted, fontSize: textSize.footnote, fontWeight: '600', marginBottom: 4 },
 }));

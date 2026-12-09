@@ -3,7 +3,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Card, Notice, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
 import { Button } from '@/components/ui/Button';
 import { aiCategorize, analyzeMonth, guessCategory } from '@/features/finance/aiFinance';

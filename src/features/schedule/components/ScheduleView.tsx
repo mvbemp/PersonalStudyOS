@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -14,7 +15,7 @@ import { useScheduleStore } from '@/features/schedule/store';
 import { getDayName, getLessonsForDay, WEEK_DAYS } from '@/features/schedule/utils';
 import { saveAutoSnapshot } from '@/lib/backup';
 import { confirmAction } from '@/lib/confirm';
-import { makeStyles, spacing, typography, useColors } from '@/theme';
+import { makeStyles, spacing, textSize, typography, useColors } from '@/theme';
 
 const dayOptions = WEEK_DAYS.map((d) => ({ value: d.day, label: d.short }));
 
@@ -91,7 +92,7 @@ const useStyles = makeStyles((colors) => ({
   days: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md },
   list: { paddingHorizontal: spacing.md },
   dayTitle: { ...typography.title2, color: colors.text, marginBottom: spacing.md },
-  dayCount: { color: colors.textMuted, fontSize: 15, fontWeight: '500' },
+  dayCount: { color: colors.textMuted, fontSize: textSize.callout, fontWeight: '500' },
   clearButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -100,5 +101,5 @@ const useStyles = makeStyles((colors) => ({
     marginTop: spacing.lg,
     minHeight: 44,
   },
-  clearText: { color: colors.red, fontSize: 13, fontWeight: '600' },
+  clearText: { color: colors.red, fontSize: textSize.footnote, fontWeight: '600' },
 }));

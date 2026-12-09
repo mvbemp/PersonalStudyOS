@@ -2,7 +2,8 @@
 // Ma'lumotlar saqlanib qoladi; "Qayta urinish" ekranni qayta chizadi.
 
 import type { ErrorBoundaryProps } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
 import { makeStyles, radius, spacing, typography } from '@/theme';

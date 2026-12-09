@@ -5,8 +5,9 @@
 // value — "2026-11-28" ko'rinishida yoki null (sana tanlanmagan)
 
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { makeStyles, spacing } from '@/theme';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, spacing, textSize } from '@/theme';
 import { displayToISO, isoToDisplay } from '@/lib/dates';
 import { ChipSelect } from './ChipSelect';
 import { FieldLabel, TextField } from './TextField';
@@ -83,7 +84,7 @@ const useStyles = makeStyles((colors) => ({
   },
   error: {
     color: colors.red,
-    fontSize: 12,
+    fontSize: textSize.caption,
     marginTop: -spacing.sm,
     marginBottom: spacing.sm,
   },

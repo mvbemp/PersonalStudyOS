@@ -3,13 +3,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { searchConversations, useChatStore, type Conversation } from '@/features/ai/store';
 import { confirmAction } from '@/lib/confirm';
 import { formatRelativeDate, toISODate } from '@/lib/dates';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 export default function ConversationsScreen() {
   const styles = useStyles();
@@ -136,17 +137,17 @@ const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, margin: spacing.md, marginBottom: 0, paddingHorizontal: spacing.md, minHeight: 44, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, color: colors.text, fontSize: 15, paddingVertical: 10 },
+  searchInput: { flex: 1, color: colors.text, fontSize: textSize.callout, paddingVertical: 10 },
   list: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.md, paddingRight: spacing.sm, marginBottom: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   itemActive: { borderColor: colors.violet + '88' },
-  title: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  preview: { color: colors.textMuted, fontSize: 13, marginTop: 2 },
-  meta: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
+  title: { color: colors.text, fontSize: textSize.callout, fontWeight: '700' },
+  preview: { color: colors.textMuted, fontSize: textSize.footnote, marginTop: 2 },
+  meta: { color: colors.textMuted, fontSize: textSize.caption2, marginTop: 4 },
   iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   dim: { flex: 1, backgroundColor: colors.dim, justifyContent: 'center', padding: spacing.lg },
   dialog: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderColor: colors.border },
-  dialogTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  input: { color: colors.text, fontSize: 15, backgroundColor: colors.surfaceLight, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, borderWidth: 1, borderColor: colors.border },
+  dialogTitle: { color: colors.text, fontSize: textSize.title3, fontWeight: '800' },
+  input: { color: colors.text, fontSize: textSize.callout, backgroundColor: colors.surfaceLight, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 12, borderWidth: 1, borderColor: colors.border },
   dialogButtons: { flexDirection: 'row', gap: spacing.sm },
 }));

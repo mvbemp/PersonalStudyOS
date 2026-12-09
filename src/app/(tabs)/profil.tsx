@@ -2,7 +2,8 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
 import { useActionLogStore } from '@/features/ai/actionLog';
@@ -10,7 +11,7 @@ import { useDocumentsStore } from '@/features/documents/store';
 import { useScheduleStore } from '@/features/schedule/store';
 import { THEME_MODES, useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
-import { makeStyles, radius, readableWidth, spacing, typography } from '@/theme';
+import { makeStyles, numeric, radius, readableWidth, spacing, textSize, typography } from '@/theme';
 
 export default function ProfileScreen() {
   const styles = useStyles();
@@ -130,18 +131,18 @@ const useStyles = makeStyles((colors) => ({
   avatar: {
     width: 76,
     height: 76,
-    borderRadius: 38,
+    borderRadius: radius.full,
     backgroundColor: colors.blue,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  avatarText: { color: colors.onAccent, fontSize: 32, fontWeight: '800' },
+  avatarText: { color: colors.onAccent, fontSize: textSize.largeTitle, fontWeight: '800' },
   name: { ...typography.title2, color: colors.text },
   caption: { ...typography.footnote, color: colors.textMuted, marginTop: 2 },
   stats: { flexDirection: 'row', marginTop: spacing.lg, alignSelf: 'stretch' },
   stat: { flex: 1, alignItems: 'center' },
-  statValue: { ...typography.title3, color: colors.text },
+  statValue: { ...typography.title3, ...numeric, color: colors.text },
   statLabel: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
   themePicker: { padding: spacing.md },
 }));

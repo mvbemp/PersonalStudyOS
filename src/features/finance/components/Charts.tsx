@@ -3,10 +3,11 @@
 //  • DonutChart — kategoriyalar ulushi; bo'lakni yoki ro'yxat qatorini bossangiz — tanlanadi.
 
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import Svg, { Circle, G } from 'react-native-svg';
 import { formatCompact, formatMoney } from '@/lib/money';
-import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors, type Tone } from '@/theme';
 import type { SeriesPoint } from '../analytics';
 
 const BAR_HEIGHT = 140;
@@ -161,13 +162,13 @@ const useStyles = makeStyles((colors) => ({
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   col: { alignItems: 'center', gap: 4 },
   barArea: { height: BAR_HEIGHT, flexDirection: 'row', alignItems: 'flex-end', gap: 1 },
-  bar: { width: 6, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  label: { ...typography.caption, fontSize: 10, color: colors.textMuted },
+  bar: { width: 6, borderTopLeftRadius: radius.full, borderTopRightRadius: radius.full },
+  label: { ...typography.caption, fontSize: textSize.caption2, color: colors.textMuted },
   donutRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   donutCenter: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
   donutValue: { ...typography.title3, color: colors.text },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 6, borderRadius: radius.sm },
   legendActive: { backgroundColor: colors.surfaceLight },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  dot: { width: 10, height: 10, borderRadius: radius.full },
   legendText: { ...typography.footnote, color: colors.text, flex: 1 },
 }));

@@ -1,8 +1,9 @@
 // Bir nechta variantdan bittasini tanlash (tugmachalar ko'rinishida).
 // Masalan: hafta kuni yoki dars turi.
 
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, spacing } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, touchSlop } from '@/theme';
 
 type Option<T> = {
   value: T;
@@ -29,6 +30,7 @@ export function ChipSelect<T extends string | number>({
         const selected = option.value === value;
         return (
           <Pressable
+            hitSlop={touchSlop(36)}
             key={String(option.value)}
             onPress={() => onChange(option.value)}
             style={[styles.chip, equalWidth && styles.equal, selected && styles.selected]}
@@ -55,7 +57,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 14,
     paddingVertical: 8,
     alignItems: 'center',
@@ -70,7 +72,7 @@ const useStyles = makeStyles((colors) => ({
   },
   label: {
     color: colors.textMuted,
-    fontSize: 14,
+    fontSize: textSize.subhead,
     fontWeight: '600',
   },
   labelSelected: {

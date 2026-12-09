@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 // Matn kiritish maydoni: tepasida nom (label), pastida kiritish oynasi.
 // Barcha formalarda bir xil ko'rinish uchun shu komponentdan foydalanamiz.
 
-import { type StyleProp, Text, TextInput, type TextInputProps, type TextStyle, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { type StyleProp, type TextInputProps, type TextStyle, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 type Props = TextInputProps & {
   label: string;
@@ -44,7 +45,7 @@ const useStyles = makeStyles((colors) => ({
   },
   label: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     fontWeight: '600',
     marginBottom: spacing.sm,
   },
@@ -57,7 +58,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     borderRadius: radius.md,
     color: colors.text,
-    fontSize: 16,
+    fontSize: textSize.body,
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
   },

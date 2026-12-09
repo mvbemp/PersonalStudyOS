@@ -2,9 +2,13 @@
 // Ko'rinishlar orasida almashish uchun (Jadval/Vazifalar, Faol/Bajarilgan, Xarajat/Daromad, rejim).
 // Bir nechta variantdan biror QIYMAT tanlash uchun esa ChipSelect ishlatiladi.
 
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { SPRING } from '@/components/ui/motion';
+import { Text } from '@/components/ui/Text';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, typography } from '@/theme';
+import { makeStyles, radius, touchSlop, typography } from '@/theme';
 
 type Option<T> = { value: T; label: string };
 
@@ -17,19 +21,36 @@ type Props<T> = {
 
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: Props<T>) {
   const styles = useStyles();
+  // Tanlangan bo'lak foni alohida qatlam: tanlov o'zgarganda yangi joyga sirpanib o'tadi
+  const [trackWidth, setTrackWidth] = useState(0);
+  const segment = trackWidth ? (trackWidth - TRACK_PAD * 2) / options.length : 0;
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const x = useSharedValue(0);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (!segment) return;
+    // Birinchi o'lchovda joyiga darhol qo'yiladi, keyingi tanlovlarda sirpanadi
+    x.set(placed.current ? withSpring(index * segment, SPRING) : index * segment);
+    placed.current = true;
+  }, [x, index, segment]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
   return (
-    <View style={styles.track} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
+    <View style={styles.track} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
+      {segment > 0 && <Animated.View pointerEvents="none" style={[styles.thumb, styles.selected, { width: segment }, thumb]} />}
       {options.map((o) => {
         const selected = o.value === value;
         return (
           <Pressable
+            hitSlop={touchSlop(36)}
             key={o.value}
             onPress={() => {
               if (selected) return;
               haptics.select();
               onChange(o.value);
             }}
-            style={[styles.segment, selected && styles.selected]}
+            // O'lcham hali noma'lum bo'lsa (birinchi kadr) — fon bo'lakning o'zida
+            style={[styles.segment, selected && !segment && styles.selected]}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={o.label}
@@ -44,19 +65,28 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
   );
 }
 
+const TRACK_PAD = 3;
+
 const useStyles = makeStyles((colors) => ({
   track: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceLight,
-    borderRadius: 12,
-    padding: 3,
+    borderRadius: radius.md,
+    padding: TRACK_PAD,
+  },
+  thumb: {
+    position: 'absolute',
+    top: TRACK_PAD,
+    bottom: TRACK_PAD,
+    left: TRACK_PAD,
+    borderRadius: radius.sm,
   },
   segment: {
     flex: 1,
     minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 9,
+    borderRadius: radius.sm,
     paddingHorizontal: 8,
   },
   selected: {

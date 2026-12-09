@@ -5,8 +5,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useStudyStore } from '../store';
 import { getUrgentTasks } from '../utils';
 import { TaskItem } from './TaskItem';
@@ -70,11 +71,11 @@ const useStyles = makeStyles((colors) => ({
   section: { marginBottom: spacing.lg },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '700' },
-  badge: { backgroundColor: colors.surfaceLight, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  sectionTitle: { color: colors.text, fontSize: textSize.title3, fontWeight: '700' },
+  badge: { backgroundColor: colors.surfaceLight, borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 2 },
+  badgeText: { color: colors.textMuted, fontSize: textSize.caption, fontWeight: '600' },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  seeAllText: { color: colors.blue, fontSize: 14, fontWeight: '600' },
+  seeAllText: { color: colors.blue, fontSize: textSize.subhead, fontWeight: '600' },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -84,7 +85,7 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: spacing.sm,
   },
   empty: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  emptyText: { flex: 1, color: colors.textMuted, fontSize: 14 },
-  addText: { color: colors.blue, fontSize: 14, fontWeight: '600' },
-  more: { color: colors.textMuted, fontSize: 13, paddingVertical: spacing.sm },
+  emptyText: { flex: 1, color: colors.textMuted, fontSize: textSize.subhead },
+  addText: { color: colors.blue, fontSize: textSize.subhead, fontWeight: '600' },
+  more: { color: colors.textMuted, fontSize: textSize.footnote, paddingVertical: spacing.sm },
 }));

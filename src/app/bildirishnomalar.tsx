@@ -2,7 +2,8 @@
 // Ruxsat faqat foydalanuvchi o'zi yoqqanda so'raladi. O'chirilsa — barcha reja eslatmalari bekor qilinadi.
 
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, Switch, Text, View } from 'react-native';
+import { Linking, ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { Button } from '@/components/ui/Button';
 import { ListRow, ListSection } from '@/components/ui/ListRow';

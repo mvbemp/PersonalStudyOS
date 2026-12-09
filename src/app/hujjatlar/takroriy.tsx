@@ -4,7 +4,8 @@
 
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Card, useBlockStyles } from '@/components/ui/Blocks';
 import { EmptyState } from '@/components/ui/EmptyState';

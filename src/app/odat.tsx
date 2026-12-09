@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
 import { SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
@@ -11,7 +12,7 @@ import { useProductivityStore } from '@/features/productivity/store';
 import { ALL_DAYS, HABIT_ICONS, HABIT_PRESETS, type Habit } from '@/features/productivity/types';
 import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors, type Tone } from '@/theme';
 
 const TONES: Tone[] = ['blue', 'violet', 'green', 'amber', 'pink', 'cyan', 'red', 'lime'];
 const DAY_LABEL: Record<number, string> = { 1: 'Du', 2: 'Se', 3: 'Ch', 4: 'Pa', 5: 'Ju', 6: 'Sh', 0: 'Ya' };
@@ -55,6 +56,7 @@ export default function HabitScreen() {
         <View style={s.wrap}>
           {HABIT_PRESETS.map((p) => (
             <Pressable
+              hitSlop={touchSlop(36)}
               key={p.title}
               onPress={() => {
                 setTitle(p.title);
@@ -101,7 +103,7 @@ export default function HabitScreen() {
       </View>
       <View style={s.wrap}>
         {TONES.map((t) => (
-          <Pressable key={t} onPress={() => setTone(t)} style={[styles.tone, { backgroundColor: colors[t] }, tone === t && styles.toneOn]} accessibilityRole="radio" accessibilityState={{ selected: tone === t }} accessibilityLabel={`Rang ${t}`} />
+          <Pressable hitSlop={touchSlop(36, 36)} key={t} onPress={() => setTone(t)} style={[styles.tone, { backgroundColor: colors[t] }, tone === t && styles.toneOn]} accessibilityRole="radio" accessibilityState={{ selected: tone === t }} accessibilityLabel={`Rang ${t}`} />
         ))}
       </View>
 
@@ -113,11 +115,11 @@ export default function HabitScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  preset: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, minHeight: 36, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  preset: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, minHeight: 36, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   presetText: { ...typography.subhead, color: colors.text },
   day: { flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   dayText: { ...typography.subhead, fontWeight: '700', color: colors.text },
   icon: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  tone: { width: 36, height: 36, borderRadius: 18, margin: 4 },
+  tone: { width: 36, height: 36, borderRadius: radius.full, margin: 4 },
   toneOn: { borderWidth: 3, borderColor: colors.text },
 }));

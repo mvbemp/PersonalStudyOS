@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { Card, Notice, ProgressBar, SectionTitle, Stat, toneForPercent, useBlockStyles } from '@/components/ui/Blocks';
 import { useScheduleStore } from '@/features/schedule/store';
@@ -16,7 +17,7 @@ import { daysBetween, formatShortDate, todayISO } from '@/lib/dates';
 import { computeGpa, cumulativeGpa, earnedCredits, forSemester, policyPercent, subjectResults } from '@/lib/gpa';
 import { haptics } from '@/lib/haptics';
 import { normalize } from '@/lib/search';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 export default function UniversityHub() {
   const s = useBlockStyles();
@@ -63,7 +64,7 @@ export default function UniversityHub() {
         {a.semesters.map((sem) => {
           const on = sem.id === a.semId;
           return (
-            <Pressable key={sem.id} onPress={() => a.setActive(sem.id)} style={[styles.sem, on && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Semestr: ${sem.name}`}>
+            <Pressable hitSlop={touchSlop(36)} key={sem.id} onPress={() => a.setActive(sem.id)} style={[styles.sem, on && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Semestr: ${sem.name}`}>
               <Text style={[styles.semText, on && { color: colors.onAccent }]}>{sem.name}</Text>
             </Pressable>
           );
@@ -173,7 +174,7 @@ function LinkChip({ icon, label, onPress }: { icon: 'create-outline' | 'options-
   const styles = useStyles();
   const colors = useColors();
   return (
-    <Pressable onPress={onPress} style={styles.chip} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable hitSlop={touchSlop(36)} onPress={onPress} style={styles.chip} accessibilityRole="button" accessibilityLabel={label}>
       <Ionicons name={icon} size={16} color={colors.blue} />
       <Text style={styles.chipText}>{label}</Text>
     </Pressable>
@@ -182,10 +183,10 @@ function LinkChip({ icon, label, onPress }: { icon: 'create-outline' | 'options-
 
 const useStyles = makeStyles((colors) => ({
   sems: { gap: spacing.sm },
-  sem: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  sem: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   semText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   grade: { ...typography.headline },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   chipText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   input: { ...typography.body, color: colors.text, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: MIN_TOUCH },
   add: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.md, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },

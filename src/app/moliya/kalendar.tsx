@@ -3,7 +3,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Card, useBlockStyles } from '@/components/ui/Blocks';
 import { calendarMonth, debtRemaining } from '@/features/finance/analytics';
 import { TransactionItem } from '@/features/finance/components/TransactionItem';
@@ -11,7 +12,7 @@ import { useFinanceStore } from '@/features/finance/store';
 import { monthMatrix } from '@/features/planner/utils';
 import { formatMonthYear, formatRelativeDate, todayISO } from '@/lib/dates';
 import { formatCompact, formatNumber } from '@/lib/money';
-import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, typography, useColors } from '@/theme';
 import { useShallow } from 'zustand/react/shallow';
 
 const WEEK = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
@@ -67,8 +68,8 @@ export default function FinanceCalendarScreen() {
                   accessibilityLabel={`${iso}${d?.expense ? `, xarajat ${formatNumber(d.expense)}` : ''}${d?.income ? `, daromad ${formatNumber(d.income)}` : ''}`}
                 >
                   <Text style={[styles.dayNum, !inMonth && { opacity: 0.35 }, iso === today && { color: colors.blue, fontWeight: '800' }]}>{Number(iso.slice(8))}</Text>
-                  {d?.expense ? <Text style={[styles.amt, { color: colors.red }]} numberOfLines={1}>{formatCompact(d.expense)}</Text> : null}
-                  {d?.income ? <Text style={[styles.amt, { color: colors.green }]} numberOfLines={1}>{formatCompact(d.income)}</Text> : null}
+                  {d?.expense ? <Text style={[styles.amt, { color: colors.red }]} numberOfLines={2}>{formatCompact(d.expense)}</Text> : null}
+                  {d?.income ? <Text style={[styles.amt, { color: colors.green }]} numberOfLines={2}>{formatCompact(d.income)}</Text> : null}
                   <View style={styles.dots}>
                     {d?.recurring.length ? <View style={[styles.dot, { backgroundColor: colors.violet }]} /> : null}
                     {d?.debtsDue.length ? <View style={[styles.dot, { backgroundColor: colors.amber }]} /> : null}
@@ -115,7 +116,7 @@ const useStyles = makeStyles((colors) => ({
   weekText: { flex: 1, textAlign: 'center', ...typography.caption, color: colors.textMuted, paddingVertical: 4 },
   cell: { flex: 1, minHeight: 56, margin: 1, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', paddingTop: 4 },
   dayNum: { ...typography.footnote, color: colors.text },
-  amt: { fontSize: 9, fontWeight: '700' },
+  amt: { fontSize: textSize.caption2, lineHeight: 12, fontWeight: '700', textAlign: 'center' }, // tor katakda summa ikki qatorga bo'linadi ("120 / ming")
   dots: { flexDirection: 'row', gap: 2, marginTop: 1 },
-  dot: { width: 5, height: 5, borderRadius: 3 },
+  dot: { width: 5, height: 5, borderRadius: radius.full },
 }));

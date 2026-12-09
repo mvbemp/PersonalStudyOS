@@ -1,18 +1,21 @@
 // UMUMIY BLOKLAR — kartochka, ko'rsatkich, progress, bo'lim sarlavhasi (O'quv markazi va Moliya).
 
 import { Ionicons } from '@expo/vector-icons';
-import type { ReactNode } from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { FILL_TIMING, PressScale } from '@/components/ui/motion';
+import { Text } from '@/components/ui/Text';
 import type { IconName } from '@/constants/modules';
-import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
+import { makeStyles, numeric, radius, spacing, typography, useColors, type Tone } from '@/theme';
 
 export function Card({ children, style, onPress, label }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; label?: string }) {
   const styles = useStyles();
   if (!onPress) return <View style={[styles.card, style]}>{children}</View>;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, style, pressed && { opacity: 0.75 }]} accessibilityRole="button" accessibilityLabel={label}>
+    <PressScale onPress={onPress} scaleTo={0.98} style={[styles.card, style]} accessibilityRole="button" accessibilityLabel={label}>
       {children}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -43,14 +46,27 @@ export function Stat({ value, label, tone = 'blue' }: { value: string; label: st
   );
 }
 
-export function ProgressBar({ percent, tone = 'blue' }: { percent: number; tone?: Tone }) {
+// Qiymat o'zgarganda silliq to'ladi. Ekran ochilganda esa darhol joyida turadi (ro'yxatdagi
+// o'nlab chiziq bir vaqtda "o'smasin") — `fromZero` faqat ekranning asosiy ko'rsatkichi uchun.
+export function ProgressBar({ percent, tone = 'blue', fromZero }: { percent: number; tone?: Tone; fromZero?: boolean }) {
   const styles = useStyles();
   const colors = useColors();
+  const value = Math.max(0, Math.min(100, percent));
+  const width = useAnimatedFill(value, fromZero);
   return (
     <View style={styles.bar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(percent) }}>
-      <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, percent))}%`, backgroundColor: colors[tone] }]} />
+      <Animated.View style={[styles.barFill, { backgroundColor: colors[tone] }, width]} />
     </View>
   );
+}
+
+// Progress to'lishi (foizda) — boshqa progress chiziqlari ham ishlatadi
+export function useAnimatedFill(value: number, fromZero = false) {
+  const fill = useSharedValue(fromZero ? 0 : value);
+  useEffect(() => {
+    fill.set(withTiming(value, FILL_TIMING));
+  }, [fill, value]);
+  return useAnimatedStyle(() => ({ width: `${fill.get()}%` }));
 }
 
 export function IconBadge({ icon, tone }: { icon: IconName; tone: Tone }) {
@@ -93,12 +109,12 @@ export const useStudyStyles = makeStyles((colors) => ({
 const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
-  section: { ...typography.caption, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  section: { ...typography.section, color: colors.textMuted },
   stat: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: spacing.sm },
-  statValue: { ...typography.title2 },
+  statValue: { ...typography.title2, ...numeric },
   statLabel: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: 2 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
-  barFill: { height: 8, borderRadius: 4 },
+  bar: { height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
+  barFill: { height: 8, borderRadius: radius.full },
   badge: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md },
   noticeText: { ...typography.footnote, flex: 1, color: colors.text, lineHeight: 19 },

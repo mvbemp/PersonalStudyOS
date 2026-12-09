@@ -2,7 +2,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel } from '@/components/form/TextField';
 import { Card, ProgressBar, SectionTitle, useBlockStyles } from '@/components/ui/Blocks';

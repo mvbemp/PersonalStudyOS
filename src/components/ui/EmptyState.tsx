@@ -2,7 +2,8 @@
 // Ikonka (rangli doira ichida), sarlavha, izoh va ixtiyoriy harakat tugmasi.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors, type Tone } from '@/theme';
@@ -60,7 +61,7 @@ const useStyles = makeStyles((colors) => ({
   iconWrap: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
@@ -73,7 +74,7 @@ const useStyles = makeStyles((colors) => ({
     gap: 6,
     marginTop: spacing.sm,
     backgroundColor: colors.blue,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.md + 4,
     minHeight: MIN_TOUCH,
   },

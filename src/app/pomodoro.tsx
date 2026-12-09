@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel } from '@/components/form/TextField';
 import { minutesOn } from '@/features/focus/stats';
@@ -13,7 +14,7 @@ import { formatMinutes } from '@/features/planner/utils';
 import { useScheduleStore } from '@/features/schedule/store';
 import { todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, readableWidth, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, readableWidth, spacing, textSize, typography, useColors } from '@/theme';
 
 const PRESETS = [
   { value: '25-5', label: '25 / 5' },
@@ -130,16 +131,16 @@ function Control({ icon, label, color, onPress }: { icon: 'play' | 'pause' | 'st
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { ...readableWidth, padding: spacing.md, paddingBottom: spacing.xl * 2 },
-  timerCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 28, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
+  timerCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
   phase: { ...typography.headline },
-  time: { fontSize: 72, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'], marginVertical: spacing.sm },
-  track: { alignSelf: 'stretch', height: 8, borderRadius: 4, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4 },
+  time: { fontSize: textSize.hero, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'], marginVertical: spacing.sm },
+  track: { alignSelf: 'stretch', height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.full },
   subject: { ...typography.subhead, color: colors.textMuted, marginTop: spacing.md },
   controls: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl, marginVertical: spacing.lg },
   control: { alignItems: 'center', gap: 6, minWidth: MIN_TOUCH },
-  controlIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  controlIcon: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   controlLabel: { ...typography.caption, color: colors.text },
-  today: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginTop: spacing.lg, minHeight: MIN_TOUCH + 8 },
+  today: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginTop: spacing.lg, minHeight: MIN_TOUCH + 8 },
   todayText: { ...typography.callout, color: colors.text, flex: 1 },
 }));

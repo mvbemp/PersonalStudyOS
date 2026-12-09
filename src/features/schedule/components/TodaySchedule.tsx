@@ -6,8 +6,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useScheduleStore } from '../store';
 import type { Lesson } from '../types';
 import { formatDuration, getLessonStatus, getLessonsForDay, toMinutes } from '../utils';
@@ -185,18 +186,18 @@ const useStyles = makeStyles((colors) => ({
   },
   sectionTitle: {
     color: colors.text,
-    fontSize: 18,
+    fontSize: textSize.title3,
     fontWeight: '700',
   },
   countBadge: {
     backgroundColor: colors.surfaceLight,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
   countText: {
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: textSize.caption,
     fontWeight: '600',
   },
   seeAll: {
@@ -206,7 +207,7 @@ const useStyles = makeStyles((colors) => ({
   },
   seeAllText: {
     color: colors.blue,
-    fontSize: 14,
+    fontSize: textSize.subhead,
     fontWeight: '600',
   },
   card: {
@@ -230,12 +231,12 @@ const useStyles = makeStyles((colors) => ({
   },
   timeStart: {
     color: colors.text,
-    fontSize: 14,
+    fontSize: textSize.subhead,
     fontWeight: '700',
   },
   timeEnd: {
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: textSize.caption,
     marginTop: 2,
   },
   timeline: {
@@ -245,7 +246,7 @@ const useStyles = makeStyles((colors) => ({
   dot: {
     width: 14,
     height: 14,
-    borderRadius: 7,
+    borderRadius: radius.full,
     marginTop: spacing.sm + 3,
     alignItems: 'center',
     justifyContent: 'center',
@@ -275,17 +276,17 @@ const useStyles = makeStyles((colors) => ({
   subject: {
     flexShrink: 1,
     color: colors.text,
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '700',
   },
   statusBadge: {
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
   statusText: {
     color: colors.onAccent,
-    fontSize: 11,
+    fontSize: textSize.caption2,
     fontWeight: '700',
   },
   metaRow: {
@@ -297,16 +298,16 @@ const useStyles = makeStyles((colors) => ({
   meta: {
     flexShrink: 1,
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
   },
   type: {
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: textSize.caption,
     marginTop: 2,
   },
   progressTrack: {
     height: 4,
-    borderRadius: 2,
+    borderRadius: radius.full,
     backgroundColor: colors.border,
     marginTop: spacing.sm,
     overflow: 'hidden',
@@ -317,7 +318,7 @@ const useStyles = makeStyles((colors) => ({
   },
   hint: {
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: textSize.caption,
     marginTop: 6,
   },
   empty: {
@@ -327,17 +328,17 @@ const useStyles = makeStyles((colors) => ({
   },
   emptyTitle: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '700',
   },
   emptyText: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     textAlign: 'center',
   },
   doneText: {
     color: colors.green,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     fontWeight: '600',
     textAlign: 'center',
     marginTop: spacing.md,

@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -302,7 +303,7 @@ const useStyles = makeStyles((colors) => ({
   nav: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.md },
   navBtn: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   navTitle: { ...typography.headline, color: colors.text, flex: 1, textAlign: 'center' },
-  todayBtn: { backgroundColor: colors.blue + '1F', borderRadius: 999, paddingHorizontal: 12, minHeight: 32, justifyContent: 'center' },
+  todayBtn: { backgroundColor: colors.blue + '1F', borderRadius: radius.full, paddingHorizontal: 12, minHeight: 32, justifyContent: 'center' },
   todayText: { ...typography.footnote, fontWeight: '700', color: colors.blue },
   tools: { gap: spacing.sm, paddingVertical: spacing.sm },
   tool: {
@@ -312,7 +313,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 14,
     minHeight: 38,
   },
@@ -348,8 +349,8 @@ const useStyles = makeStyles((colors) => ({
   monthCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.sm },
   monthRow: { flexDirection: 'row' },
   monthHead: { flex: 1, textAlign: 'center', ...typography.caption, color: colors.textMuted, paddingVertical: 6 },
-  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: MIN_TOUCH, borderRadius: 10, marginVertical: 1 },
+  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: MIN_TOUCH, borderRadius: radius.sm, marginVertical: 1 },
   cellText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   dots: { flexDirection: 'row', gap: 2, height: 6, marginTop: 2 },
-  dot: { width: 5, height: 5, borderRadius: 3 },
+  dot: { width: 5, height: 5, borderRadius: radius.full },
 }));

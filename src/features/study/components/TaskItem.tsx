@@ -2,8 +2,13 @@
 // Doirachani bosish — bajarildi/bajarilmadi, qatorni bosish — tahrirlash.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors, type Tone } from '@/theme';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { listExit, listLayout, SPRING } from '@/components/ui/motion';
+import { Text } from '@/components/ui/Text';
+import { haptics } from '@/lib/haptics';
+import { makeStyles, radius, spacing, textSize, useColors, type Tone } from '@/theme';
 import { daysBetween, formatRelativeDate, todayISO } from '@/lib/dates';
 import type { Priority, Task } from '../types';
 
@@ -20,6 +25,9 @@ type Props = {
   compact?: boolean; // Bosh sahifadagi ixcham ko'rinish (ramkasiz)
 };
 
+// Belgilangan qator ro'yxatdan chiqishidan oldin shuncha ko'rinib turadi
+const CHECK_HOLD_MS = 350;
+
 export function TaskItem({ task, onToggle, onPress, compact }: Props) {
   const styles = useStyles();
   const colors = useColors();
@@ -28,37 +36,64 @@ export function TaskItem({ task, onToggle, onPress, compact }: Props) {
     .filter(Boolean)
     .join(' · ');
 
+  // Bajarildi deb belgilash: avval doiracha to'ladi va bir "sakraydi", so'ng qator ro'yxatdan chiqadi.
+  // Aks holda vazifa bir zumda yo'qolib, foydalanuvchi belgilanganini ko'rmay qolardi.
+  const pop = useSharedValue(1);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
+  const [checking, setChecking] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+  const shownDone = task.done || checking;
+  const toggle = () => {
+    if (checking) return;
+    if (task.done) return onToggle();
+    setChecking(true);
+    haptics.success();
+    pop.set(withSequence(withTiming(1.2, { duration: 110 }), withSpring(1, SPRING)));
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setChecking(false);
+      onToggle();
+    }, CHECK_HOLD_MS);
+  };
+
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, !compact && styles.card, pressed && { opacity: 0.75 }]}
-      accessibilityRole="button"
-      accessibilityLabel={`${task.title}. Tahrirlash`}
-    >
+    // Ro'yxatdan chiqsa (bajarildi, o'chirildi) — silliq yo'qoladi, qolganlari joyiga suriladi
+    <Animated.View exiting={listExit} layout={listLayout}>
       <Pressable
-        onPress={onToggle}
-        hitSlop={10}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: task.done }}
-        accessibilityLabel={task.done ? 'Bajarilmagan deb belgilash' : 'Bajarildi deb belgilash'}
-        style={[styles.check, task.done && styles.checkDone]}
+        onPress={onPress}
+        style={({ pressed }) => [styles.row, !compact && styles.card, pressed && { opacity: 0.75 }]}
+        accessibilityRole="button"
+        accessibilityLabel={`${task.title}. Tahrirlash`}
       >
-        {task.done && <Ionicons name="checkmark" size={16} color={colors.onAccent} />}
-      </Pressable>
+        <Pressable
+          onPress={toggle}
+          hitSlop={10}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: shownDone }}
+          accessibilityLabel={shownDone ? 'Bajarilmagan deb belgilash' : 'Bajarildi deb belgilash'}
+        >
+          <Animated.View style={[styles.check, shownDone && styles.checkDone, popStyle]}>
+            {shownDone && <Ionicons name="checkmark" size={16} color={colors.onAccent} />}
+          </Animated.View>
+        </Pressable>
 
-      <View style={styles.info}>
-        <Text style={[styles.title, task.done && styles.titleDone]} numberOfLines={2}>
-          {task.title}
-        </Text>
-        {meta ? (
-          <Text style={[styles.meta, overdue && { color: colors.red }]} numberOfLines={1}>
-            {overdue ? `Muddati o‘tgan · ${meta}` : meta}
+        <View style={styles.info}>
+          <Text style={[styles.title, task.done && styles.titleDone]} numberOfLines={2}>
+            {task.title}
           </Text>
-        ) : null}
-      </View>
+          {meta ? (
+            <Text style={[styles.meta, overdue && { color: colors.red }]} numberOfLines={1}>
+              {overdue ? `Muddati o‘tgan · ${meta}` : meta}
+            </Text>
+          ) : null}
+        </View>
 
-      {!task.done && <View style={[styles.priority, { backgroundColor: colors[priorityTone[task.priority]] }]} />}
-    </Pressable>
+        {!task.done && <View style={[styles.priority, { backgroundColor: colors[priorityTone[task.priority]] }]} />}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -80,7 +115,7 @@ const useStyles = makeStyles((colors) => ({
   check: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: radius.full,
     borderWidth: 2,
     borderColor: colors.textMuted,
     alignItems: 'center',
@@ -95,7 +130,7 @@ const useStyles = makeStyles((colors) => ({
   },
   title: {
     color: colors.text,
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '600',
   },
   titleDone: {
@@ -104,12 +139,12 @@ const useStyles = makeStyles((colors) => ({
   },
   meta: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     marginTop: 2,
   },
   priority: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
   },
 }));

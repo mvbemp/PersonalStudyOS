@@ -1,8 +1,9 @@
 // Bitta daromad/xarajat qatori.
 
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { formatNumber } from '@/lib/money';
 import { getCategory, type Transaction } from '../types';
 
@@ -64,16 +65,16 @@ const useStyles = makeStyles((colors) => ({
   },
   title: {
     color: colors.text,
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '600',
   },
   note: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: textSize.footnote,
     marginTop: 2,
   },
   amount: {
-    fontSize: 15,
+    fontSize: textSize.callout,
     fontWeight: '700',
   },
 }));

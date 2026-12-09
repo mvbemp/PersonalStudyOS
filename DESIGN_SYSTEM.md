@@ -32,13 +32,32 @@ Bu hujjat hozirgi tizimni (2.0) va 3.0 uchun kengaytirish qoidalarini tavsiflayd
 
 ## 3. Tipografiya
 
-| Uslub | O‘lcham / qalinlik | Ishlatilishi |
-|---|---|---|
-| `largeTitle` | 32 / 800 | Tab ekran sarlavhasi |
-| `title1` – `title3` | 26 / 21 / 19 | Bo‘lim sarlavhalari |
-| `headline` | 17 / 600 | Kartochka sarlavhasi |
-| `body` | 16 | Asosiy matn |
-| `callout`, `subhead`, `footnote`, `caption` | 15 / 14 / 13 / 12 | Ikkinchi darajali matn |
+**Shrift: Inter** (`@expo-google-fonts/inter`, ilova ichida, internetsiz). Yuklanadigan qalinliklar: 300, 400, 500, 600, 700, 800.
+
+- Matn uchun har doim `@/components/ui/Text` dagi `Text` va `TextInput` ishlatiladi, `react-native` dagisi emas.
+  Ular `fontWeight: '700'` ni `fontFamily: 'Inter_700Bold'` ga aylantiradi (Expo'da har qalinlik alohida shrift).
+- Komponentlarda odatdagidek `fontWeight` yoziladi. `fontFamily` faqat Text bo‘lmagan joyda qo‘lda beriladi
+  (navigatsiya sarlavhasi, pastki panel, SVG matni): `fonts.bold` va h.k. (`@/theme/fonts`).
+- Ichma-ich `<Text>` o‘z qalinligini bermasa, ota-matnning shriftini meros oladi.
+
+**O‘lchamlar shkalasi** (`textSize`, pt). Raqam to‘g‘ridan-to‘g‘ri yozilmaydi: `fontSize: textSize.footnote`.
+
+| Kalit | pt | Uslub (`typography`) | Ishlatilishi |
+|---|---|---|---|
+| `caption2` | 11 | — | Eng kichik izoh, grafik o‘qi. 11 dan kichik matn yo‘q |
+| `caption` | 12 | `caption` 12/500 | Kichik izoh, belgi |
+| `footnote` | 13 | `footnote`, `section` 13/600 | Ikkinchi darajali matn, bo‘lim sarlavhasi |
+| `subhead` / `callout` | 14 / 15 | `subhead`, `callout` | Ro‘yxat izohi |
+| `body` | 16 | `body` | Asosiy matn |
+| `headline` | 17 | `headline` 17/600, −0.2 | Kartochka sarlavhasi |
+| `title3` / `title2` | 20 / 22 | 700, −0.3 / −0.4 | Bo‘lim sarlavhalari |
+| `title1` | 28 | 800, −0.6 | Katta sarlavha |
+| `largeTitle` | 34 | 800, −0.8 | Tab ekran sarlavhasi, balans |
+| `display` / `hero` | 44 / 72 | — | Faqat katta raqamlar (taymer, natija) |
+
+- Katta sarlavhalarda harflar orasi manfiy (`letterSpacing`): Inter katta o‘lchamda shunday zichroq ko‘rinadi.
+- O‘zgaruvchan raqamlar (balans, statistika, taymer) — `...numeric` (tabular raqamlar, qiymat o‘zgarganda matn sakramaydi).
+- **Bo‘lim sarlavhalari KATTA HARF bilan yozilmaydi** — `typography.section` (13/600, `textMuted`), oddiy yozuv.
 
 **3.0: shrift o‘lchami.**
 - Ilova ichida 90%, 100%, 115% va 130% tanlovi bo‘ladi. U tizim shrift o‘lchami bilan ko‘paytiriladi, lekin umumiy chegara 1.6.
@@ -47,14 +66,20 @@ Bu hujjat hozirgi tizimni (2.0) va 3.0 uchun kengaytirish qoidalarini tavsiflayd
 ## 4. Oraliq, burchak va o‘lcham
 
 - **Oraliq** (`spacing`): `xs 4 · sm 8 · md 16 · lg 24 · xl 32`. Ekran chetidan 16 pt.
-- **Burchak** (`radius`): `sm 10 · md 14 · lg 20 · xl 28`. Kartochkada `lg`, tugmada `md`.
-- **Bosish maydoni:** kamida `MIN_TOUCH = 44`.
+- **Burchak** (`radius`): `xs 6 · sm 10 · md 14 · lg 20 · xl 28 · full`. Raqam yozilmaydi.
+  - `full` — doira, chip, "pill" tugma va progress chizig‘i (balandlikning yarmi yoki undan katta).
+  - `lg` — kartochka, `md` — tugma va kirish maydoni, `sm` — kichik ikonka foni, `xs` — grafik ustuni.
+  - Ichma-ich burchak: ichkisi tashqisidan kichik (masalan, SegmentedControl: `md` ichida `sm`).
+- **Bosish maydoni:** kamida `MIN_TOUCH = 44`. Kichik ko‘rinadigan element (chip 36, ikonka 32) ko‘rinishini
+  o‘zgartirmasdan `hitSlop={touchSlop(36)}` bilan 44 pt gacha kengaytiriladi.
+- **Suzuvchi tugma** (`FloatingButton`) — o‘ng pastda ixcham "pill", kontentni to‘liq kenglikda yopmaydi.
 - **iPad:** kontent kengligi `CONTENT_MAX_WIDTH = 680`, `readableWidth`.
 
 ## 5. Komponentlar
 
 | Komponent | Fayl | Holatlari |
 |---|---|---|
+| Text, TextInput | `ui/Text.tsx` | Inter shrifti qalinlikka qarab; `react-native` dagisi ESLint bilan taqiqlangan |
 | Button | `ui/Button.tsx` | asosiy / ikkinchi darajali / xavfli, yuklanmoqda, o‘chiq |
 | Card, SectionTitle, Stat, ProgressBar, IconBadge, Notice | `ui/Blocks.tsx` | `tone`, foizga qarab rang (`toneForPercent`) |
 | ListRow | `ui/ListRow.tsx` | ikonka, sarlavha, izoh, o‘ng qism |
@@ -101,7 +126,17 @@ Yangi tab qo‘shilmaydi. Kam ishlatiladigan modullar Profil ichida guruhlarga a
 
 ## 8. Harakat va sezgi
 
-- **Animatsiya:** 150–250 ms, `ease-out`. Tizimda «Harakatni kamaytirish» yoqilgan bo‘lsa, animatsiya o‘chiriladi.
+- **Animatsiya** — `react-native-reanimated`, hammasi `ui/motion.tsx` da (`SPRING`, `FILL_TIMING`, `PressScale`, `listExit`, `listLayout`).
+  Tizimda «Harakatni kamaytirish» yoqilgan bo‘lsa, Reanimated animatsiyalarni o‘zi o‘chiradi.
+- **Qoida: harakat faqat foydalanuvchi amaliga javob beradi.** Ekran ochilganda bo‘limlar «suzib» chiqmaydi.
+  | Qayerda | Harakat |
+  |---|---|
+  | `Button`, `FloatingButton`, bosiladigan `Card` | bosilganda kichrayadi (`PressScale`, 0.94–0.98), prujina |
+  | `SegmentedControl` | tanlangan fon yangi bo‘lakka sirpanadi |
+  | `ProgressBar` | qiymat o‘zgarganda silliq to‘ladi (650 ms, ease-out); ochilishda joyida turadi |
+  | Bosh sahifa → Kunlik progress | yagona «kirish» harakati: noldan to‘ladi (`fromZero`) |
+  | `TaskItem` | belgilanganda doiracha bir «sakraydi»; ro‘yxatdan chiqqan qator yo‘qoladi, qolganlari suriladi |
+- `ListRow` bosilganda kichraymaydi — guruhlangan ro‘yxatda fon rangi o‘zgaradi (iOS odati).
 - **Haptic** (`expo-haptics`):
   - `selection`: tanlov;
   - `success`: saqlandi yoki bajarildi;

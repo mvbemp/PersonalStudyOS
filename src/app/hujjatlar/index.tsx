@@ -5,7 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -20,7 +21,7 @@ import { useStudyDocsStore } from '@/features/studyCenter/stores';
 import { confirmAction } from '@/lib/confirm';
 import { formatShortDate, toISODate } from '@/lib/dates';
 import { showError, showInfo } from '@/lib/dialog';
-import { makeStyles, MIN_TOUCH, radius, readableWidth, spacing, typography, useColors, type Tone } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, readableWidth, spacing, touchSlop, typography, useColors, type Tone } from '@/theme';
 
 type Tab = 'bilim' | 'fayl';
 type KindFilter = KItem['kind'] | 'all' | 'sevimli';
@@ -226,7 +227,7 @@ function ChipRow<T extends string>({ options, value, onChange, label }: { option
       {options.map((o) => {
         const selected = o.value === value;
         return (
-          <Pressable key={o.value} onPress={() => onChange(o.value)} style={[styles.chip, selected && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${label}: ${o.label}`}>
+          <Pressable hitSlop={touchSlop(34)} key={o.value} onPress={() => onChange(o.value)} style={[styles.chip, selected && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${label}: ${o.label}`}>
             <Text style={[styles.chipText, selected && { color: colors.onAccent }]}>{o.label}</Text>
           </Pressable>
         );
@@ -244,7 +245,7 @@ const useStyles = makeStyles((colors) => ({
   action: { flex: 1, minHeight: 64, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: 4, padding: spacing.sm },
   actionText: { ...typography.caption, color: colors.text, textAlign: 'center' },
   chips: { gap: spacing.sm, paddingVertical: 2 },
-  chip: { paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: 17, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  chip: { paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   chipText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   cardMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },

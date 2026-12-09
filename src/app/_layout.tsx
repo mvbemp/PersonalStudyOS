@@ -7,7 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import { AppLock } from '@/components/AppLock';
 import { FinanceSync } from '@/features/finance/FinanceSync';
 import { NotificationSync } from '@/features/planner/NotificationSync';
-import { useColors, useScheme } from '@/theme';
+import { useFonts } from 'expo-font';
+import { textSize, useColors, useScheme } from '@/theme';
+import { FONT_ASSETS, fonts } from '@/theme/fonts';
 
 // Kutilmagan xato bo'lsa — tushunarli o'zbekcha ekran (Expo Router shu nomdagi eksportni ishlatadi)
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
@@ -15,13 +17,23 @@ export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
 export default function RootLayout() {
   const colors = useColors();
   const scheme = useScheme();
+  // Inter shrifti (ilova ichida, internetsiz). Yuklanmasa ham ilova tizim shrifti bilan ochiladi.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
 
   // Navigatsiya (sarlavha, orqa fon) ham tanlangan rejim ranglarida bo'lsin
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
     colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.text, border: colors.border, primary: colors.blue },
+    fonts: {
+      regular: { fontFamily: fonts.regular, fontWeight: 'normal' as const },
+      medium: { fontFamily: fonts.medium, fontWeight: 'normal' as const },
+      bold: { fontFamily: fonts.bold, fontWeight: 'normal' as const },
+      heavy: { fontFamily: fonts.heavy, fontWeight: 'normal' as const },
+    },
   };
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <ThemeProvider value={navTheme}>
@@ -33,7 +45,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.text,
-            headerTitleStyle: { fontWeight: '700' },
+            headerTitleStyle: { fontFamily: fonts.bold, fontSize: textSize.headline },
             headerShadowVisible: false,
             headerBackTitle: 'Orqaga',
             contentStyle: { backgroundColor: colors.background },

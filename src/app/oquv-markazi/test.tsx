@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Card, ProgressBar, SectionTitle, Stat, toneForPercent, useStudyStyles } from '@/features/studyCenter/components/ui';
 import { masteryFromAttempt } from '@/features/studyCenter/stats';
@@ -12,7 +13,7 @@ import { useCardsStore, useExamPrepStore, useQuizStore } from '@/features/studyC
 import { confirmAction } from '@/lib/confirm';
 import { showInfo } from '@/lib/dialog';
 import { closeScreen } from '@/lib/navigation';
-import { makeStyles, radius, spacing, typography, useColors } from '@/theme';
+import { makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -160,6 +161,7 @@ export default function QuizScreen() {
         const selected = answers[index] === i;
         return (
           <Pressable
+            hitSlop={touchSlop(30, 30)}
             key={i}
             onPress={() => setAnswers((a) => a.map((x, j) => (j === index ? i : x)))}
             style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && { opacity: 0.8 }]}
@@ -194,6 +196,6 @@ const useStyles = makeStyles((colors) => ({
   question: { ...typography.headline, color: colors.text, lineHeight: 24 },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   optionSelected: { borderColor: colors.violet, backgroundColor: colors.violet + '14' },
-  letter: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center' },
+  letter: { width: 30, height: 30, borderRadius: radius.full, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center' },
   letterText: { ...typography.footnote, fontWeight: '800', color: colors.text },
 }));

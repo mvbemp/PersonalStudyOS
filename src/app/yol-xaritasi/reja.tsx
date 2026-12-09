@@ -4,7 +4,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { Card, Notice, ProgressBar, SectionTitle, Stat, useBlockStyles } from '@/components/ui/Blocks';
 import { placeInCalendar, pathProgress, rebalance } from '@/features/learningPath/plan';
@@ -16,7 +17,7 @@ import { confirmAction } from '@/lib/confirm';
 import { formatShortDate, todayISO } from '@/lib/dates';
 import { showInfo } from '@/lib/dialog';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, MIN_TOUCH, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 export default function PathScreen() {
   const s = useBlockStyles();
@@ -121,7 +122,7 @@ export default function PathScreen() {
           const done = all.length && all.every((t) => t.done);
           const on = x.index === week;
           return (
-            <Pressable key={x.index} onPress={() => setOpenWeek(x.index)} style={[styles.week, on && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${x.index}-hafta: ${x.title}`}>
+            <Pressable hitSlop={touchSlop(36)} key={x.index} onPress={() => setOpenWeek(x.index)} style={[styles.week, on && { backgroundColor: colors.blue, borderColor: colors.blue }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${x.index}-hafta: ${x.title}`}>
               <Text style={[styles.weekText, on && { color: colors.onAccent }]}>
                 {done ? '✓ ' : ''}
                 {x.index}-hafta
@@ -175,7 +176,7 @@ function TaskRow({ pathId, task, topic, showDate }: { pathId: string; task: Path
         </Text>
       </View>
       {task.kind === 'test' && !task.done ? (
-        <Pressable onPress={() => router.push({ pathname: '/oquv-markazi/test-yaratish', params: { subject: topic } })} style={styles.testBtn} accessibilityRole="button" accessibilityLabel={`${task.title}: AI test yaratish`}>
+        <Pressable hitSlop={touchSlop(34)} onPress={() => router.push({ pathname: '/oquv-markazi/test-yaratish', params: { subject: topic } })} style={styles.testBtn} accessibilityRole="button" accessibilityLabel={`${task.title}: AI test yaratish`}>
           <Text style={styles.testText}>Test</Text>
         </Pressable>
       ) : null}
@@ -185,10 +186,10 @@ function TaskRow({ pathId, task, topic, showDate }: { pathId: string; task: Path
 
 const useStyles = makeStyles((colors) => ({
   weeks: { gap: spacing.sm },
-  week: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  week: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   weekText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   check: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginLeft: -spacing.sm },
   done: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  testBtn: { paddingHorizontal: spacing.md, minHeight: 34, justifyContent: 'center', borderRadius: 17, backgroundColor: colors.amber + '26' },
+  testBtn: { paddingHorizontal: spacing.md, minHeight: 34, justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.amber + '26' },
   testText: { ...typography.subhead, fontWeight: '700', color: colors.amber },
 }));

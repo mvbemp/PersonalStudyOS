@@ -4,14 +4,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useMemoryStore } from '@/features/ai/memory';
 import { AUTO, AUTO_RULES, PROVIDERS } from '@/features/ai/providers/registry';
 import { useSettingsStore } from '@/features/settings/store';
 import { confirmAction } from '@/lib/confirm';
 import { DEFAULT_LIMITS, loadLimitState, usageToday } from '@/lib/rateLimit';
 import { getApiKey } from '@/lib/secureKey';
-import { makeStyles, radius, spacing, useColors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 export default function AiSettingsScreen() {
   const styles = useStyles();
@@ -185,28 +186,28 @@ function ModelRow({ selected, disabled, title, subtitle, icon, onPress }: { sele
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
-  section: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: spacing.md, marginBottom: spacing.sm },
+  section: { color: colors.textMuted, fontSize: textSize.footnote, fontWeight: '600', marginTop: spacing.md, marginBottom: spacing.sm },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.sm },
   flex: { flex: 1 },
   modelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.sm, borderRadius: radius.md, minHeight: 48 },
   modelRowSelected: { backgroundColor: colors.violet + '1A' },
   providerHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.sm, marginTop: spacing.md, marginBottom: 4 },
-  providerName: { color: colors.text, fontSize: 13, fontWeight: '700' },
-  badge: { fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
+  providerName: { color: colors.text, fontSize: textSize.footnote, fontWeight: '700' },
+  badge: { fontSize: textSize.caption2, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, overflow: 'hidden' },
   badgeOk: { color: colors.green, backgroundColor: colors.green + '1F' },
   badgeWarn: { color: colors.amber, backgroundColor: colors.amber + '1F' },
   badgeOff: { color: colors.textMuted, backgroundColor: colors.surfaceLight },
   disabledText: { color: colors.textMuted },
-  rowText: { color: colors.text, fontSize: 15 },
-  muted: { color: colors.textMuted, fontSize: 14 },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: spacing.sm, paddingHorizontal: spacing.xs },
-  hintInline: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  rowText: { color: colors.text, fontSize: textSize.callout },
+  muted: { color: colors.textMuted, fontSize: textSize.subhead },
+  hint: { color: colors.textMuted, fontSize: textSize.caption, lineHeight: 17, marginTop: spacing.sm, paddingHorizontal: spacing.xs },
+  hintInline: { color: colors.textMuted, fontSize: textSize.caption, lineHeight: 17, marginTop: 2 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.sm },
   topGap: { borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.xs, paddingTop: spacing.md },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.xs },
   usageHead: { flexDirection: 'row', justifyContent: 'space-between', padding: spacing.sm, paddingBottom: 6 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceLight, marginHorizontal: spacing.sm, overflow: 'hidden' },
+  bar: { height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, marginHorizontal: spacing.sm, overflow: 'hidden' },
   barFill: { height: 8, backgroundColor: colors.blue },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md, paddingHorizontal: spacing.xs },
-  linkText: { color: colors.blue, fontSize: 13, fontWeight: '600' },
+  linkText: { color: colors.blue, fontSize: textSize.footnote, fontWeight: '600' },
 }));

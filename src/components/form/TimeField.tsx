@@ -3,6 +3,7 @@
 // Masalan: 0830 deb yozsangiz → 08:30
 
 import { TextField } from './TextField';
+import { textSize } from '@/theme';
 
 type Props = {
   label: string;
@@ -24,7 +25,7 @@ export function TimeField({ label, value, onChange }: Props) {
       placeholder="08:30"
       keyboardType="number-pad"
       maxLength={5}
-      style={{ textAlign: 'center', fontSize: 18, fontWeight: '700' }}
+      style={{ textAlign: 'center', fontSize: textSize.title3, fontWeight: '700' }}
     />
   );
 }

@@ -1,7 +1,8 @@
 // O'QISH STATISTIKASI — Pomodoro seanslari asosida.
 
 import { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { bySubject, lastDays, minutesOn, streak } from '@/features/focus/stats';
@@ -114,13 +115,13 @@ const useStyles = makeStyles((colors) => ({
   col: { flex: 1, alignItems: 'center', height: '100%' },
   colValue: { ...typography.caption, color: colors.textMuted, height: 16 },
   colTrack: { flex: 1, width: '70%', justifyContent: 'flex-end' },
-  colFill: { width: '100%', borderRadius: 6, backgroundColor: colors.blue + '88', minHeight: 2 },
+  colFill: { width: '100%', borderRadius: radius.full, backgroundColor: colors.blue + '88', minHeight: 2 },
   colToday: { backgroundColor: colors.blue },
   colLabel: { ...typography.caption, color: colors.textMuted, marginTop: 4 },
   colLabelToday: { color: colors.blue, fontWeight: '700' },
   subjectRow: { marginBottom: spacing.md },
   subjectHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   subjectName: { ...typography.subhead, color: colors.text },
-  hTrack: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
-  hFill: { height: '100%', borderRadius: 4, backgroundColor: colors.green },
+  hTrack: { height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
+  hFill: { height: '100%', borderRadius: radius.full, backgroundColor: colors.green },
 }));

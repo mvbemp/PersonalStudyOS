@@ -3,7 +3,8 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import type { IconName } from '@/constants/modules';
 import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors, type Tone } from '@/theme';
 import type { Occurrence, OccurrenceType } from '../types';
@@ -81,7 +82,7 @@ const useStyles = makeStyles((colors) => ({
   time: { width: 46 },
   timeStart: { ...typography.subhead, fontWeight: '700', color: colors.text },
   timeEnd: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
-  bar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
+  bar: { width: 3, alignSelf: 'stretch', borderRadius: radius.full },
   title: { ...typography.callout, fontWeight: '600', color: colors.text },
   done: { color: colors.textMuted, textDecorationLine: 'line-through' },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },

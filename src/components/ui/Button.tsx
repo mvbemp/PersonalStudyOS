@@ -6,11 +6,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { useContext } from 'react';
-import { ActivityIndicator, Pressable, Text, type ViewStyle } from 'react-native';
+import { ActivityIndicator, type ViewStyle } from 'react-native';
+import { PressScale } from '@/components/ui/motion';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '@/constants/modules';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, radius, spacing, useColors, type Colors } from '@/theme';
+import { makeStyles, radius, spacing, textSize, useColors, type Colors } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -42,18 +44,13 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
   const inactive = disabled || loading;
 
   return (
-    <Pressable
+    <PressScale
       onPress={onPress}
       disabled={inactive}
+      scaleTo={0.96}
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: v.bg, borderColor: v.border },
-        inactive && { opacity: 0.5 },
-        pressed && { opacity: 0.8 },
-        style,
-      ]}
+      style={[styles.button, { backgroundColor: v.bg, borderColor: v.border }, inactive && { opacity: 0.5 }, style]}
     >
       {loading ? (
         <ActivityIndicator color={v.text} />
@@ -63,7 +60,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
           <Text style={[styles.text, { color: v.text }]}>{title}</Text>
         </>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -74,23 +71,19 @@ export function FloatingButton({ title, onPress, icon = 'add' }: { title: string
   // Pastki panel ichida bo'lsa, xavfsiz hudud (home indicator) panelning o'zida hisobga olingan
   const inTabs = useContext(BottomTabBarHeightContext) !== undefined;
   return (
-    <Pressable
+    <PressScale
       onPress={() => {
         haptics.tap();
         onPress();
       }}
+      scaleTo={0.94}
       accessibilityRole="button"
       accessibilityLabel={title}
-      style={({ pressed }) => [
-        styles.button,
-        styles.floating,
-        { bottom: spacing.md + (inTabs ? 0 : insets.bottom) },
-        pressed && { opacity: 0.85 },
-      ]}
+      style={[styles.button, styles.floating, { bottom: spacing.md + (inTabs ? 0 : insets.bottom) }]}
     >
       <Ionicons name={icon} size={22} color={colors.onAccent} />
       <Text style={[styles.text, styles.floatingText]}>{title}</Text>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -115,7 +108,7 @@ const useStyles = makeStyles((colors) => ({
   floating: {
     position: 'absolute',
     right: spacing.md,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.lg,
     backgroundColor: colors.blue,
     borderColor: colors.blue,
@@ -126,7 +119,7 @@ const useStyles = makeStyles((colors) => ({
   },
   floatingText: { color: colors.onAccent },
   text: {
-    fontSize: 16,
+    fontSize: textSize.body,
     fontWeight: '700',
   },
 }));

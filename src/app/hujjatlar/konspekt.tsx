@@ -8,7 +8,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
@@ -24,7 +25,7 @@ import { confirmAction } from '@/lib/confirm';
 import { haptics } from '@/lib/haptics';
 import { closeScreen } from '@/lib/navigation';
 import { foldUz } from '@/lib/textNormalize';
-import { makeStyles, MIN_TOUCH, radius, spacing, typography, useColors } from '@/theme';
+import { MIN_TOUCH, makeStyles, radius, spacing, touchSlop, typography, useColors } from '@/theme';
 
 const isKind = (v: string | undefined): v is NoteKind => NOTE_KINDS.some((k) => k.value === v);
 
@@ -155,7 +156,7 @@ export default function NoteScreen() {
           {NOTE_KINDS.map((k) => {
             const on = k.value === kind;
             return (
-              <Pressable key={k.value} onPress={() => setKind(k.value)} style={[styles.kind, on && { backgroundColor: colors[k.tone] + '26', borderColor: colors[k.tone] }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Tur: ${k.label}`}>
+              <Pressable hitSlop={touchSlop(36)} key={k.value} onPress={() => setKind(k.value)} style={[styles.kind, on && { backgroundColor: colors[k.tone] + '26', borderColor: colors[k.tone] }]} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Tur: ${k.label}`}>
                 <Ionicons name={k.icon} size={16} color={colors[k.tone]} />
                 <Text style={styles.kindText}>{k.label}</Text>
               </Pressable>
@@ -299,7 +300,7 @@ const useStyles = makeStyles((colors) => ({
   muted: { ...typography.footnote, color: colors.textMuted },
   content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.md, paddingBottom: spacing.xl * 2, gap: spacing.xs },
   kinds: { gap: spacing.sm, paddingBottom: spacing.md },
-  kind: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   kindText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   body: { minHeight: 240, textAlignVertical: 'top', lineHeight: 22 },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: MIN_TOUCH, alignSelf: 'flex-start', marginTop: -spacing.sm, marginBottom: spacing.sm },
