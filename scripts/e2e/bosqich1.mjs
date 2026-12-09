@@ -67,7 +67,7 @@ const s = await store('pso.settings');
 await check('Sozlamalar v6 da saqlandi (aksent, shrift, yashirin kartochka)', s?.version === 6 && s.state.accent === 'zumrad' && s.state.fontScale === 1.3 && s.state.home.hidden.includes('ai'));
 await go('/', 4000);
 await check('Aksent qo‘llandi (tugma rangi zumrad)', ev(`getComputedStyle(document.querySelector('[aria-label="Tezkor qo‘shish"]')).backgroundColor === 'rgb(30, 158, 138)'`));
-await check('Shrift 130% (sarlavha 41.6px)', ev(`[...document.querySelectorAll('[role="heading"],h1,div')].some(e => e.childElementCount===0 && getComputedStyle(e).fontSize==='41.6px')`));
+await check('Shrift 130% (sarlavha 34 × 1.3 = 44.2px)', ev(`[...document.querySelectorAll('[role="heading"],h1,div')].some(e => e.childElementCount===0 && getComputedStyle(e).fontSize==='44.2px')`));
 await check('Yashirilgan AI kartochkasi Bosh sahifada yo‘q', ev(`!document.querySelector('[aria-label*="Savol bering yoki masala"]')`));
 await check('Pastki menyu yozuvlari kesilmagan', ev(`[...document.querySelectorAll('div')].filter(e=>e.childElementCount===0 && ['Reja','Moliya','Profil'].includes(e.textContent.trim())).every(e=>e.scrollHeight<=e.clientHeight+1)`));
 await go('/ai', 4000);

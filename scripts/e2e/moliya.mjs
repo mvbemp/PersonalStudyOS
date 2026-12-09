@@ -66,7 +66,7 @@ localStorage.setItem('pso.finance', JSON.stringify({version:1, state:{transactio
 await go('/moliya', 6000);
 console.log('\n== 1. Migratsiya va bosh ekran');
 await check('Eski yozuvlar saqlandi (balans 788 000)', has('788 000 so‘m'));
-await check('Store v2 ga ko‘tarildi, yozuvlar o‘zgarmadi', ev(`(() => { const f=JSON.parse(localStorage.getItem('pso.finance')); return f.version===2 && f.state.transactions.length===2 && f.state.transactions[0].amount===800000 && f.state.aiConsent===false; })()`));
+await check('Store oxirgi versiyaga (v3) ko‘tarildi, yozuvlar o‘zgarmadi', ev(`(() => { const f=JSON.parse(localStorage.getItem('pso.finance')); return f.version===3 && f.state.transactions.length===2 && f.state.transactions[0].amount===800000 && f.state.aiConsent===false; })()`));
 await check('Grafiklar: Dinamika va taqsimot', ev(`document.body.innerText.includes('Dinamika') && document.body.innerText.includes('Xarajatlar taqsimoti')`));
 await clickText('Yil'); await sleep(500);
 await check('Yillik hisobot', has(`${today.getFullYear()}-yil`));

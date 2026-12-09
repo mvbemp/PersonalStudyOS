@@ -153,7 +153,7 @@ export default function NoteScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.kinds}>
+        <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.kinds}>
           {NOTE_KINDS.map((k) => {
             const on = k.value === kind;
             return (
@@ -302,7 +302,7 @@ const useStyles = makeStyles((colors) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
   muted: { ...typography.footnote, color: colors.textMuted },
   content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.md, paddingBottom: spacing.xl * 2, gap: spacing.xs },
-  kinds: { gap: spacing.sm, paddingBottom: spacing.md },
+  kinds: { gap: spacing.sm, paddingBottom: spacing.md, alignItems: 'center' }, // chiplar ScrollView balandligiga cho'zilmasin
   kind: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   kindText: { ...typography.subhead, fontWeight: '600', color: colors.text },
   body: { minHeight: 240, textAlignVertical: 'top', lineHeight: 22 },
