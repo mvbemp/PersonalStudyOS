@@ -13,6 +13,7 @@ import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { TimeField } from '@/components/form/TimeField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { usePlanEvent, usePlannerStore } from '@/features/planner/store';
 import { REMINDER_OPTIONS, REPEATS, type PlanEventInput } from '@/features/planner/types';
 import { isValidTime, toMinutes } from '@/features/schedule/utils';
@@ -146,9 +147,11 @@ export default function PlanEventScreen() {
           </View>
         )}
 
-        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Rejani saqlash'} onPress={handleSave} />
         {existing && <Button title="Rejani o‘chirish" icon="trash-outline" variant="danger" onPress={handleDelete} style={{ marginTop: spacing.md }} />}
       </ScrollView>
+      <FormFooter>
+        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Rejani saqlash'} onPress={handleSave} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }

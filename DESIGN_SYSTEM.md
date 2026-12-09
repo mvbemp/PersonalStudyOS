@@ -80,6 +80,7 @@ Bu hujjat hozirgi tizimni (2.0) va 3.0 uchun kengaytirish qoidalarini tavsiflayd
 | Komponent | Fayl | Holatlari |
 |---|---|---|
 | Text, TextInput | `ui/Text.tsx` | Inter shrifti qalinlikka qarab; `react-native` dagisi ESLint bilan taqiqlangan |
+| FormFooter | `ui/FormFooter.tsx` | formaning asosiy tugmasi («Saqlash») pastga yopishadi, klaviatura bilan ko‘tariladi; o‘chirish kabi ikkinchi darajali tugmalar varaq oxirida qoladi |
 | Button | `ui/Button.tsx` | asosiy / ikkinchi darajali / xavfli, yuklanmoqda, o‘chiq |
 | Card, SectionTitle, Stat, ProgressBar, IconBadge, Notice | `ui/Blocks.tsx` | `tone`, foizga qarab rang (`toneForPercent`) |
 | ListRow | `ui/ListRow.tsx` | ikonka, sarlavha, izoh, o‘ng qism |

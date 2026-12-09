@@ -13,6 +13,7 @@ import { Text, TextInput } from '@/components/ui/Text';
 import { useShallow } from 'zustand/react/shallow';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { SectionTitle } from '@/components/ui/Blocks';
 import { useDocumentsStore, useNote } from '@/features/documents/store';
 import { NOTE_KINDS, type NoteKind } from '@/features/documents/types';
@@ -218,7 +219,6 @@ export default function NoteScreen() {
           </View>
         ) : null}
 
-        <Button title="Saqlash" onPress={handleSave} />
 
         {existing ? (
           <>
@@ -274,6 +274,9 @@ export default function NoteScreen() {
           </>
         ) : null}
       </ScrollView>
+      <FormFooter>
+        <Button title="Saqlash" onPress={handleSave} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }

@@ -9,6 +9,7 @@ import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { useStudyStyles } from '@/features/studyCenter/components/ui';
 import { useAcademicStore } from '@/features/studyCenter/stores';
 import { useSubjects } from '@/features/studyCenter/subjects';
@@ -88,9 +89,11 @@ export default function GradeScreen() {
         <ChipSelect options={[1, 2, 3].map((w) => ({ value: w, label: `×${w}` }))} value={weight} onChange={setWeight} equalWidth />
         <DateField label="Sana" value={date} onChange={setDate} quickOptions={[{ label: 'Bugun', value: todayISO() }, { label: 'Kecha', value: addDaysISO(-1) }]} />
         {error && <Text style={s.error}>{error}</Text>}
-        <Button title="Saqlash" icon="checkmark" onPress={save} />
         {existing && <Button title="O‘chirish" icon="trash-outline" variant="danger" onPress={remove} />}
       </ScrollView>
+      <FormFooter>
+        <Button title="Saqlash" icon="checkmark" onPress={save} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }

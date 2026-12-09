@@ -7,6 +7,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { SectionTitle, useBlockStyles } from '@/components/ui/Blocks';
 import { useProductivityStore } from '@/features/productivity/store';
 import { ALL_DAYS, HABIT_ICONS, HABIT_PRESETS, type Habit } from '@/features/productivity/types';
@@ -50,67 +51,71 @@ export default function HabitScreen() {
   };
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      <TextField label="Odat nomi" value={title} onChangeText={setTitle} placeholder="Masalan: 20 bet kitob o‘qish" maxLength={60} />
-      {!existing ? (
+    <View style={s.container}>
+      <ScrollView style={s.flex} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+        <TextField label="Odat nomi" value={title} onChangeText={setTitle} placeholder="Masalan: 20 bet kitob o‘qish" maxLength={60} />
+        {!existing ? (
+          <View style={s.wrap}>
+            {HABIT_PRESETS.map((p) => (
+              <Pressable
+                hitSlop={touchSlop(36)}
+                key={p.title}
+                onPress={() => {
+                  setTitle(p.title);
+                  setIcon(p.icon);
+                  setTone(p.tone);
+                }}
+                style={styles.preset}
+                accessibilityRole="button"
+                accessibilityLabel={`Namuna: ${p.title}`}
+              >
+                <Ionicons name={p.icon} size={16} color={colors[p.tone]} />
+                <Text style={styles.presetText}>{p.title}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        <SectionTitle>Kunlar</SectionTitle>
+        <View style={s.row}>
+          {ALL_DAYS.map((d) => {
+            const on = days.includes(d);
+            return (
+              <Pressable
+                key={d}
+                onPress={() => setDays(on ? days.filter((x) => x !== d) : [...days, d])}
+                style={[styles.day, on && { backgroundColor: colors.blue, borderColor: colors.blue }]}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={DAY_LABEL[d]}
+              >
+                <Text style={[styles.dayText, on && { color: colors.onAccent }]}>{DAY_LABEL[d]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <SectionTitle>Ikonka va rang</SectionTitle>
         <View style={s.wrap}>
-          {HABIT_PRESETS.map((p) => (
-            <Pressable
-              hitSlop={touchSlop(36)}
-              key={p.title}
-              onPress={() => {
-                setTitle(p.title);
-                setIcon(p.icon);
-                setTone(p.tone);
-              }}
-              style={styles.preset}
-              accessibilityRole="button"
-              accessibilityLabel={`Namuna: ${p.title}`}
-            >
-              <Ionicons name={p.icon} size={16} color={colors[p.tone]} />
-              <Text style={styles.presetText}>{p.title}</Text>
+          {HABIT_ICONS.map((i) => (
+            <Pressable key={i} onPress={() => setIcon(i)} style={[styles.icon, icon === i && { borderColor: colors[tone] }]} accessibilityRole="radio" accessibilityState={{ selected: icon === i }} accessibilityLabel={`Ikonka ${i}`}>
+              <Ionicons name={i} size={22} color={colors[tone]} />
             </Pressable>
           ))}
         </View>
-      ) : null}
+        <View style={s.wrap}>
+          {TONES.map((t) => (
+            <Pressable hitSlop={touchSlop(36, 36)} key={t} onPress={() => setTone(t)} style={[styles.tone, { backgroundColor: colors[t] }, tone === t && styles.toneOn]} accessibilityRole="radio" accessibilityState={{ selected: tone === t }} accessibilityLabel={`Rang ${t}`} />
+          ))}
+        </View>
 
-      <SectionTitle>Kunlar</SectionTitle>
-      <View style={s.row}>
-        {ALL_DAYS.map((d) => {
-          const on = days.includes(d);
-          return (
-            <Pressable
-              key={d}
-              onPress={() => setDays(on ? days.filter((x) => x !== d) : [...days, d])}
-              style={[styles.day, on && { backgroundColor: colors.blue, borderColor: colors.blue }]}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={DAY_LABEL[d]}
-            >
-              <Text style={[styles.dayText, on && { color: colors.onAccent }]}>{DAY_LABEL[d]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <SectionTitle>Ikonka va rang</SectionTitle>
-      <View style={s.wrap}>
-        {HABIT_ICONS.map((i) => (
-          <Pressable key={i} onPress={() => setIcon(i)} style={[styles.icon, icon === i && { borderColor: colors[tone] }]} accessibilityRole="radio" accessibilityState={{ selected: icon === i }} accessibilityLabel={`Ikonka ${i}`}>
-            <Ionicons name={i} size={22} color={colors[tone]} />
-          </Pressable>
-        ))}
-      </View>
-      <View style={s.wrap}>
-        {TONES.map((t) => (
-          <Pressable hitSlop={touchSlop(36, 36)} key={t} onPress={() => setTone(t)} style={[styles.tone, { backgroundColor: colors[t] }, tone === t && styles.toneOn]} accessibilityRole="radio" accessibilityState={{ selected: tone === t }} accessibilityLabel={`Rang ${t}`} />
-        ))}
-      </View>
-
-      {error ? <Text style={s.error}>{error}</Text> : null}
-      <Button title="Saqlash" icon="checkmark" onPress={save} />
-      {existing ? <Button title="O‘chirish" variant="danger" icon="trash-outline" onPress={remove} /> : null}
-    </ScrollView>
+        {error ? <Text style={s.error}>{error}</Text> : null}
+        {existing ? <Button title="O‘chirish" variant="danger" icon="trash-outline" onPress={remove} /> : null}
+      </ScrollView>
+      <FormFooter>
+        <Button title="Saqlash" icon="checkmark" onPress={save} />
+      </FormFooter>
+    </View>
   );
 }
 

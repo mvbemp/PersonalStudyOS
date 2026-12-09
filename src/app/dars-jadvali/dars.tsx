@@ -18,6 +18,8 @@ import {
   View,
 } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { ChipSelect } from '@/components/form/ChipSelect';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { TimeField } from '@/components/form/TimeField';
@@ -166,14 +168,6 @@ export default function LessonFormScreen() {
           </View>
         )}
 
-        <Pressable
-          onPress={handleSave}
-          style={({ pressed }) => [styles.saveButton, pressed && { opacity: 0.85 }]}
-          accessibilityRole="button"
-        >
-          <Text style={styles.saveText}>{isEditing ? 'O‘zgarishlarni saqlash' : 'Darsni qo‘shish'}</Text>
-        </Pressable>
-
         {isEditing && (
           <Pressable
             onPress={handleDelete}
@@ -185,6 +179,9 @@ export default function LessonFormScreen() {
           </Pressable>
         )}
       </ScrollView>
+      <FormFooter>
+        <Button title={isEditing ? 'O‘zgarishlarni saqlash' : 'Darsni qo‘shish'} onPress={handleSave} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }
@@ -229,18 +226,6 @@ const useStyles = makeStyles((colors) => ({
     color: colors.red,
     fontSize: textSize.subhead,
     lineHeight: 20,
-  },
-  saveButton: {
-    backgroundColor: colors.blue,
-    borderRadius: radius.lg,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: spacing.sm,
-  },
-  saveText: {
-    color: colors.onAccent,
-    fontSize: textSize.body,
-    fontWeight: '700',
   },
   deleteButton: {
     flexDirection: 'row',

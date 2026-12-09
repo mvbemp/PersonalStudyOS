@@ -2,6 +2,7 @@
 // "Qayta" bosilgan kartochka shu seans oxirida yana chiqadi. Keyingi sana avtomatik hisoblanadi.
 //   ?deck=ID — faqat shu to'plam;  ?all=1 — muddati kelmaganlarini ham ko'rib chiqish
 
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -13,7 +14,7 @@ import { daysBetween, todayISO } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { closeScreen } from '@/lib/navigation';
 import { isDue, RATINGS, review, type Rating } from '@/lib/srs';
-import { makeStyles, radius, spacing, textSize, typography, useColors, type Tone } from '@/theme';
+import { makeStyles, radius, spacing, typography, useColors, type Tone } from '@/theme';
 
 const MAX_SESSION = 50;
 const RATING_TONE: Record<Rating, Tone> = { qayta: 'red', qiyin: 'amber', yaxshi: 'green', oson: 'blue' };
@@ -56,7 +57,9 @@ export default function ReviewScreen() {
       <ScrollView style={s.container} contentContainerStyle={s.content}>
         <Stack.Screen options={{ title: 'Takrorlash' }} />
         <Card style={{ alignItems: 'center', paddingVertical: spacing.xl }}>
-          <Text style={styles.big}>{initial ? '🎉' : '✅'}</Text>
+          <View style={[styles.doneIcon, { backgroundColor: colors.green + '1F' }]}>
+            <Ionicons name={initial ? 'trophy-outline' : 'checkmark-done-outline'} size={30} color={colors.green} />
+          </View>
           <Text style={s.title}>{initial ? 'Bugungi takrorlash tugadi!' : 'Hozircha takrorlash kerak emas'}</Text>
           <Text style={[s.muted, { textAlign: 'center' }]}>{initial ? 'Keyingi kartochkalar o‘z vaqtida eslatiladi.' : 'Barcha kartochkalar keyingi kunlarga rejalashtirilgan.'}</Text>
         </Card>
@@ -117,7 +120,7 @@ export default function ReviewScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  big: { fontSize: textSize.display },
+  doneIcon: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   card: { minHeight: 260, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, justifyContent: 'center', alignItems: 'center', gap: spacing.sm },
   front: { ...typography.title3, color: colors.text, textAlign: 'center', lineHeight: 28 },
   divider: { height: 1, alignSelf: 'stretch', backgroundColor: colors.border, marginVertical: spacing.sm },

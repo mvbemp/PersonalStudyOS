@@ -14,6 +14,7 @@ import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { ensureFinanceConsent, aiCategorize, guessCategory } from '@/features/finance/aiFinance';
 import { findDuplicate, limitWarnings } from '@/features/finance/analytics';
@@ -245,7 +246,6 @@ export default function TransactionFormScreen() {
           </View>
         )}
 
-        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Saqlash'} onPress={handleSave} />
         {existing && (
           <Button
             title="Yozuvni o‘chirish"
@@ -256,6 +256,9 @@ export default function TransactionFormScreen() {
           />
         )}
       </ScrollView>
+      <FormFooter>
+        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Saqlash'} onPress={handleSave} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }

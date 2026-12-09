@@ -46,7 +46,7 @@ export default function GraphScreen() {
   if (graph.nodes.length < 2) {
     return (
       <View style={styles.container}>
-        <EmptyState icon="git-network-outline" title="Xarita uchun yozuv kam" text="Kamida 2 ta yozuv qo‘shing va ularni [[Sarlavha]] havolasi, umumiy teg yoki fan bilan bog‘lang" />
+        <EmptyState icon="git-network-outline" title="Xarita uchun yozuv kam" text="Kamida 2 ta yozuv qo‘shing va ularni [[Sarlavha]] havolasi, umumiy teg yoki fan bilan bog‘lang" actionLabel="Yangi yozuv" onAction={() => router.push('/hujjatlar/konspekt')} />
       </View>
     );
   }

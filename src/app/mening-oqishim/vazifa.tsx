@@ -11,6 +11,7 @@ import { ChipSelect } from '@/components/form/ChipSelect';
 import { DateField } from '@/components/form/DateField';
 import { FieldLabel, TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/Button';
+import { FormFooter } from '@/components/ui/FormFooter';
 import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore, useTask } from '@/features/study/store';
@@ -158,8 +159,6 @@ export default function TaskFormScreen() {
           </View>
         )}
 
-        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Vazifani qo‘shish'} onPress={handleSave} />
-
         {existing && (
           <>
             <Button
@@ -182,6 +181,9 @@ export default function TaskFormScreen() {
           </>
         )}
       </ScrollView>
+      <FormFooter>
+        <Button title={existing ? 'O‘zgarishlarni saqlash' : 'Vazifani qo‘shish'} onPress={handleSave} />
+      </FormFooter>
     </KeyboardAvoidingView>
   );
 }

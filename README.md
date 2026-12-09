@@ -56,3 +56,7 @@ Haqiqiy telefonda sinash va EAS build — [docs/QURILMADA_SINASH.md](docs/QURILM
 - AI’ga faqat siz so‘ragan narsa yuboriladi; hujjatlar va moliyaviy ma’lumot — **alohida ruxsat** bilan.
 - Gemini bepul tarifida Google yuborilgan matndan xizmatni yaxshilash uchun foydalanishi mumkin — maxfiy ma’lumot yubormang.
 - Pullik API yoki backend foydalanuvchining ruxsatisiz yoqilmaydi; ilova ommaviy nashr qilinmagan.
+
+## Litsenziya
+
+[MIT](LICENSE): kodni erkin ishlatish, o‘zgartirish va tarqatish mumkin, mualliflik haqidagi yozuv saqlanadi.
