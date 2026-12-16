@@ -98,6 +98,10 @@ async function handleMessage(msg: TgMessage, env: Env): Promise<void> {
     return;
   }
 
+  if (!env.GEMINI_API_KEY) {
+    await send(env, chatId, '⚙️ AI hali sozlanmagan — tez orada ishlaydi. Hozircha rasmni ilova ichida yuboring: «Ilovani ochish» → Reja → Jadval → «Rasmdan yangilash».', openButton(env));
+    return;
+  }
   await api_tg(env, 'sendChatAction', { chat_id: chatId, action: 'typing' });
   const bytes = await downloadFile(env, image.fileId);
   if (!bytes) {
