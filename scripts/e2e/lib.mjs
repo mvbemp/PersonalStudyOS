@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
-export const BASE = 'http://127.0.0.1:8790';
+export const BASE = process.env.E2E_BASE || 'http://127.0.0.1:8790';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
 

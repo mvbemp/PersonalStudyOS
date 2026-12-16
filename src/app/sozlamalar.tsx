@@ -1,10 +1,11 @@
 // SOZLAMALAR — profil, AI yordamchi, ma'lumotlarni boshqarish, ilova haqida.
 
+import { openExternal } from '@/lib/telegram';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { FieldLabel, TextField } from '@/components/form/TextField';
@@ -300,7 +301,7 @@ export default function SettingsScreen() {
             />
           )}
 
-          <Pressable onPress={() => Linking.openURL('https://aistudio.google.com/apikey')} style={styles.link}>
+          <Pressable onPress={() => openExternal('https://aistudio.google.com/apikey')} style={styles.link}>
             <Ionicons name="open-outline" size={14} color={colors.blue} />
             <Text style={styles.linkText}>Bepul kalitni qayerdan olaman? (aistudio.google.com)</Text>
           </Pressable>

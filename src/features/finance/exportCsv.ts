@@ -1,5 +1,6 @@
 // CSV EKSPORT — Excel / Google Sheets'da ochiladi (UTF-8, o'zbek harflari bilan).
 
+import { downloadBlob } from '@/lib/download';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -11,12 +12,7 @@ export async function exportTransactionsCsv(list: Transaction[]): Promise<void> 
   const csv = toCSV(list);
   const name = `moliya-${todayISO()}.csv`;
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
     return;
   }
   const file = new File(Paths.cache, name);

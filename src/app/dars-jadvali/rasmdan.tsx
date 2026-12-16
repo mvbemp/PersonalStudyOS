@@ -4,8 +4,8 @@
 //   • natija darhol ko'rsatiladi va «Bekor qilish» eski jadvalni bir bosishda qaytaradi.
 
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Switch, View } from 'react-native';
 import { TextField } from '@/components/form/TextField';
 import { Card, Notice, useBlockStyles } from '@/components/ui/Blocks';
@@ -18,6 +18,7 @@ import { getLessonsForDay, WEEK_DAYS } from '@/features/schedule/utils';
 import { saveAutoSnapshot } from '@/lib/backup';
 import { showError, showInfo } from '@/lib/dialog';
 import { haptics } from '@/lib/haptics';
+import { getApiKey } from '@/lib/secureKey';
 import { radius, spacing, useColors } from '@/theme';
 
 type Done = { parsed: ParsedSchedule; week: TargetWeek; diff: WeekDiff };
@@ -36,8 +37,16 @@ export default function ScheduleFromPhotoScreen() {
   const abort = useRef<AbortController | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const week = targetWeek();
+  // AI kaliti bormi? (Sozlamalardan qaytganda qayta tekshiriladi)
+  const [hasKey, setHasKey] = useState<boolean | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      void getApiKey().then((k) => setHasKey(Boolean(k)));
+    }, []),
+  );
 
   const run = async (source: 'camera' | 'library') => {
+    if (hasKey === false) return showError('Avval Profil → Sozlamalar’da bepul Gemini AI kalitini kiriting — rasmni AI o‘qiydi.', 'AI kaliti kerak');
     const picked = await pickImages(source, MAX_SCHEDULE_IMAGES);
     if (!picked.ok) return picked.error && showError(picked.error);
     const g = group.trim();
@@ -75,6 +84,14 @@ export default function ScheduleFromPhotoScreen() {
         <Notice icon="camera-outline" tone="blue">
           Haftalik jadvalingiz rasmini yuboring — AI darslarni o‘qiydi va jadvalingiz o‘zi yangilanadi. Yakshanba yoki shanba kuni yuborsangiz, kelasi hafta uchun olinadi.
         </Notice>
+
+        {hasKey === false && (
+          <Card>
+            <Text style={b.title}>AI kaliti kerak</Text>
+            <Text style={b.muted}>Rasmni AI o‘qiydi. Buning uchun bir marta bepul Gemini kalitini kiriting (aistudio.google.com, 1 daqiqa).</Text>
+            <Button title="Kalitni kiritish" icon="key-outline" onPress={() => router.push('/sozlamalar')} />
+          </Card>
+        )}
 
         <Card>
           <Text style={b.title}>Hafta: {week.label}</Text>

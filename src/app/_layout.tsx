@@ -2,17 +2,32 @@
 // (tabs) — pastki panelli asosiy ekranlar; qolganlari (formalar, hujjatlar, sozlamalar) ustidan ochiladi.
 // AppLock — biometrik qulf yoqilgan bo'lsa, ilova mazmunini Face ID ortiga yashiradi.
 
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { AppLock } from '@/components/AppLock';
+import { DialogHost } from '@/components/DialogHost';
 import { FinanceSync } from '@/features/finance/FinanceSync';
 import { NotificationSync } from '@/features/planner/NotificationSync';
 import { useFonts } from 'expo-font';
 import { textSize, useColors, useScheme } from '@/theme';
 import { FONT_ASSETS, fonts } from '@/theme/fonts';
+import { initTelegram, isTelegram, setTelegramBack } from '@/lib/telegram';
 
 // Kutilmagan xato bo'lsa — tushunarli o'zbekcha ekran (Expo Router shu nomdagi eksportni ishlatadi)
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
+
+// Telegram Mini App: ekran sozlamalari va "Orqaga" tugmasi (Android'da ilovani yopib yubormasin)
+function TelegramBridge({ background }: { background: string }) {
+  const pathname = usePathname();
+  useEffect(() => initTelegram(background), [background]);
+  useEffect(() => {
+    if (!isTelegram()) return;
+    const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+    return setTelegramBack(pathname !== '/', back);
+  }, [pathname]);
+  return null;
+}
 
 export default function RootLayout() {
   const colors = useColors();
@@ -38,6 +53,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <TelegramBridge background={colors.background} />
       <AppLock>
         <NotificationSync />
         <FinanceSync />
@@ -122,6 +138,7 @@ export default function RootLayout() {
           <Stack.Screen name="yol-xaritasi/reja" options={{ title: 'Yo‘l xaritasi' }} />
         </Stack>
       </AppLock>
+      <DialogHost />
     </ThemeProvider>
   );
 }

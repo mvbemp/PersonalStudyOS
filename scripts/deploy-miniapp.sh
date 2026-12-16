@@ -23,11 +23,11 @@ rm -rf dist
 npx expo export --platform web
 restore
 
-echo "2/3 Telegram skripti, SPA va Pages fayllari..."
+echo "2/3 Polyfill, Telegram skripti, SPA va Pages fayllari..."
 node -e '
 const fs=require("fs");let h=fs.readFileSync("dist/index.html","utf8");
-const tg="<script src=\"https://telegram.org/js/telegram-web-app.js\"></script><script>try{var w=window.Telegram&&Telegram.WebApp;if(w){w.ready();w.expand();}}catch(e){}</script>";
-if(!h.includes("telegram-web-app.js")) h=h.replace("</head>",tg+"</head>");
+const head=fs.readFileSync("scripts/miniapp-head.html","utf8");
+if(!h.includes("telegram-web-app.js")) h=h.replace("<head>","<head>"+head);
 fs.writeFileSync("dist/index.html",h);fs.writeFileSync("dist/404.html",h);'
 touch dist/.nojekyll
 printf '# Personal Study OS — Telegram Mini App\n\nBu repo avtomatik yig'"'"'ilgan veb versiya. Manba kod: https://github.com/mvbemp/PersonalStudyOS\nYangilash: manba repoda `sh scripts/deploy-miniapp.sh`.\n' > dist/README.md

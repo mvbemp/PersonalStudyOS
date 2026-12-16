@@ -34,7 +34,7 @@ await go('/reja?view=jadval', 4000);
 await check('«Rasmdan yangilash» kartasi bor', has('Rasmdan yangilash'));
 await clickLabel('Jadvalni rasmdan yangilash');
 await sleep(2500);
-await check('Rasmdan jadval ekrani ochildi', ev(`location.pathname === '/dars-jadvali/rasmdan'`));
+await check('Rasmdan jadval ekrani ochildi', ev(`location.pathname.endsWith('/dars-jadvali/rasmdan')`));
 const before = (await schedule()).lessons?.length ?? 0;
 
 console.log('\n== Rasm → AI → avtomatik almashtirish');
@@ -85,6 +85,6 @@ await check('Yakshanba: bosh sahifada «Yangi hafta jadvali»', has('Yangi hafta
 await b.shot('jadval-yakshanba');
 await clickLabel('Kelasi hafta jadvali rasmini yuborish');
 await sleep(2500);
-await check('Banner rasmdan jadval ekraniga olib boradi va kelasi haftani ko‘rsatadi', ev(`location.pathname === '/dars-jadvali/rasmdan' && document.body.innerText.includes('Kelasi hafta') && document.body.innerText.includes('21-dekabr')`));
+await check('Banner rasmdan jadval ekraniga olib boradi va kelasi haftani ko‘rsatadi', ev(`location.pathname.endsWith('/dars-jadvali/rasmdan') && document.body.innerText.includes('Kelasi hafta') && document.body.innerText.includes('21-dekabr')`));
 
 b.done();

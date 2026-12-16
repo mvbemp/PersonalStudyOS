@@ -1,7 +1,7 @@
 // AI 2.0 ni dev rejimda sinash: Gemini so'rovlari ushlanadi va soxta SSE (streaming) javob qaytariladi.
 import { spawn } from 'node:child_process';
 import { writeFileSync, rmSync } from 'node:fs';
-const S = process.env.S || (await import('node:os')).tmpdir(), BASE = 'http://127.0.0.1:8790';
+const S = process.env.S || (await import('node:os')).tmpdir(), BASE = process.env.E2E_BASE || 'http://127.0.0.1:8790';
 rmSync(`${S}/profile-ai2`, { recursive: true, force: true });
 const chrome = spawn(process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell',
   ['--remote-debugging-port=9337', `--user-data-dir=${S}/profile-ai2`, 'about:blank']);

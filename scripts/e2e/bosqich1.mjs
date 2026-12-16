@@ -50,7 +50,7 @@ await clickLabel('Barcha bo‘limlar');
 await sleep(400);
 await clickText('Integral savoli');
 await sleep(1500);
-await check('Natija bosilsa — aynan o‘sha suhbat ochiladi', ev(`location.pathname==='/ai' && document.body.innerText.includes('u dv formulasi')`));
+await check('Natija bosilsa — aynan o‘sha suhbat ochiladi', ev(`location.pathname.endsWith('/ai') && document.body.innerText.includes('u dv formulasi')`));
 await go('/qidiruv');
 await check('Qidiruv tarixi saqlandi', has('Oxirgi qidiruvlar'));
 

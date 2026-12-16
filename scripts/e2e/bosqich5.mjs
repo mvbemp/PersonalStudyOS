@@ -43,7 +43,7 @@ await clickLabel('To‘xtatish va saqlash');
 await sleep(3000);
 const ls = await lectures();
 await check('Yozuv saqlandi (davomiylik, hajm, tur)', ls.length === 1 && ls[0].durationSec >= 5 && ls[0].sizeBytes > 0 && ls[0].status === 'yozildi');
-await check('Yozuv ekrani ochildi (pleyer)', ev(`location.pathname === '/maruza/yozuv' && !!document.querySelector('[aria-label="Tinglash"]')`));
+await check('Yozuv ekrani ochildi (pleyer)', ev(`location.pathname.endsWith('/maruza/yozuv') && !!document.querySelector('[aria-label="Tinglash"]')`));
 
 nextJson = { quality: 'yaxshi', segments: [{ start: '0:00', text: 'Bugun aniq integralni o‘rganamiz.' }, { start: '0:04', text: 'Integral egri chiziq ostidagi yuzani beradi.' }, { start: '9:59', text: 'To‘qilgan qism' }] };
 await clickText('Matnga aylantirish (AI)');

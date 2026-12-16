@@ -9,6 +9,7 @@
 // API kalitlari zaxiraga HECH QACHON kirmaydi: ular himoyalangan omborda (SecureStore) va
 // zaxiraga faqat ro'yxatdagi bo'limlar olinadi. Format tafsilotlari — backupFormat.ts.
 
+import { downloadBlob } from './download';
 import Constants from 'expo-constants';
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
@@ -126,12 +127,7 @@ export async function exportBackupFile({ password, includeFiles = true }: Export
   const fileName = `PersonalStudyOS-zaxira-${todayISO()}${password ? '.psobackup' : '.zip'}`;
 
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), fileName);
     return { filesSkipped: collected.skipped, size: bytes.length };
   }
   const file = new File(Paths.cache, fileName);

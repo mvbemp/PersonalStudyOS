@@ -2,10 +2,11 @@
 // kod bloki (nusxalash tugmasi bilan), formula (LaTeX → Unicode), qalin/kursiv, havola.
 // Keng jadval va kod — gorizontal aylantiriladi (kichik ekranda ham sig'adi).
 
+import { openExternal } from '@/lib/telegram';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { memo, useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { latexToUnicode } from '@/lib/latex';
 import { parseMarkdown, type Block, type Inline } from '@/lib/markdown';
@@ -46,7 +47,7 @@ function InlineText({ nodes, styles }: { nodes: Inline[]; styles: ReturnType<typ
             );
           case 'link':
             return (
-              <Text key={i} style={styles.link} onPress={() => Linking.openURL(n.url)} accessibilityRole="link">
+              <Text key={i} style={styles.link} onPress={() => openExternal(n.url)} accessibilityRole="link">
                 <InlineText nodes={n.c} styles={styles} />
               </Text>
             );

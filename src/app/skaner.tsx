@@ -2,6 +2,8 @@
 // PDF yaratish, AI rejimlari (yechish, tushuntirish, tekshirish, tarjima, konspekt, OCR),
 // O'quv markaziga qo'shish (test va kartochkalar). AI javobi tekshirilgan fakt emas.
 
+import { downloadBlob } from '@/lib/download';
+import { TELEGRAM_NO_DOWNLOAD } from '@/lib/telegram';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -108,12 +110,7 @@ export default function ScannerScreen() {
     const bytes = await buildScanPdf(await Promise.all(pages.map(async (p) => ({ width: p.width, height: p.height, jpeg: await pageBytes(p) }))), title);
     const name = `${title.replace(/[\\/:*?"<>|]/g, '_')}.pdf`;
     if (isWeb) {
-      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), name);
       return null;
     }
     const dir = new Directory(Paths.document, 'hujjatlar');
@@ -134,8 +131,8 @@ export default function ScannerScreen() {
       if (!f) return showInfo('PDF tayyor', 'Fayl yuklab olindi.');
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(f.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: f.name });
       else showInfo('PDF saqlandi', 'Bilimlar bazasi → Fayllar bo‘limida.');
-    } catch {
-      showError('PDF yaratib bo‘lmadi');
+    } catch (e) {
+      showError(e instanceof Error && e.message === TELEGRAM_NO_DOWNLOAD ? e.message : 'PDF yaratib bo‘lmadi');
     } finally {
       setBusy(null);
     }

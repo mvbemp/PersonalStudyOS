@@ -3,7 +3,8 @@
 
 import { Alert, Platform } from 'react-native';
 import { haptics } from './haptics';
-import { telegramConfirm } from './telegram';
+import { askInApp } from './inAppDialog';
+import { isTelegram } from './telegram';
 
 type Options = {
   title: string;
@@ -20,8 +21,14 @@ export function confirmAction({
 }: Options): Promise<boolean> {
   if (destructive) haptics.warning();
   if (Platform.OS === 'web') {
-    const text = `${title}\n\n${message}`;
-    return telegramConfirm(text) ?? Promise.resolve(window.confirm(text));
+    // Telegram ichida window.confirm ishonchsiz — ilovaning o'z oynasi
+    if (isTelegram()) {
+      return askInApp(title, message, [
+        { text: 'Bekor qilish', value: false, style: 'cancel' },
+        { text: confirmText, value: true, style: destructive ? 'destructive' : 'default' },
+      ]);
+    }
+    return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   }
 
   return new Promise((resolve) => {

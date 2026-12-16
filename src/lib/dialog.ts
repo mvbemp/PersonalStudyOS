@@ -3,12 +3,13 @@
 
 import { Alert, Platform } from 'react-native';
 import { haptics } from './haptics';
-import { telegramAlert } from './telegram';
+import { askInApp } from './inAppDialog';
+import { isTelegram } from './telegram';
 
 function show(title: string, message: string) {
   if (Platform.OS === 'web') {
-    const text = `${title}\n\n${message}`;
-    if (!telegramAlert(text)) window.alert(text);
+    if (isTelegram()) void askInApp(title, message, [{ text: 'Tushunarli', value: true }]);
+    else window.alert(`${title}\n\n${message}`);
   }
   else Alert.alert(title, message, [{ text: 'Tushunarli' }]);
 }

@@ -1,7 +1,7 @@
 // Smart Finance 2.0 — dev rejimda to'liq oqim. Gemini ushlanadi (soxta javob).
 import { spawn } from 'node:child_process';
 import { writeFileSync, rmSync } from 'node:fs';
-const S = process.env.S || (await import('node:os')).tmpdir(), BASE = 'http://127.0.0.1:8790';
+const S = process.env.S || (await import('node:os')).tmpdir(), BASE = process.env.E2E_BASE || 'http://127.0.0.1:8790';
 rmSync(`${S}/profile-fin`, { recursive: true, force: true });
 const chrome = spawn(process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell',
   ['--remote-debugging-port=9339', `--user-data-dir=${S}/profile-fin`, 'about:blank']);

@@ -2,7 +2,7 @@
 // internet yo'q holat, yorug'/qorong'i rejim skrinshotlari, tab yozuvlari.
 import { spawn } from 'node:child_process';
 import { writeFileSync, rmSync } from 'node:fs';
-const S = process.env.S || (await import('node:os')).tmpdir(), BASE = 'http://127.0.0.1:8790';
+const S = process.env.S || (await import('node:os')).tmpdir(), BASE = process.env.E2E_BASE || 'http://127.0.0.1:8790';
 rmSync(`${S}/profile-audit`, { recursive: true, force: true });
 const chrome = spawn(process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell', ['--remote-debugging-port=9343', `--user-data-dir=${S}/profile-audit`, 'about:blank']);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms)); await sleep(1500);
