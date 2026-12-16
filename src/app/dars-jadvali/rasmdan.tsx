@@ -21,7 +21,7 @@ import { haptics } from '@/lib/haptics';
 import { getApiKey } from '@/lib/secureKey';
 import { radius, spacing, useColors } from '@/theme';
 
-type Done = { parsed: ParsedSchedule; week: TargetWeek; diff: WeekDiff };
+type Done = { parsed: ParsedSchedule; week: TargetWeek; diff: WeekDiff; fullWeek: boolean };
 
 export default function ScheduleFromPhotoScreen() {
   const b = useBlockStyles();
@@ -33,6 +33,7 @@ export default function ScheduleFromPhotoScreen() {
   const [group, setGroup] = useState(photo.group);
   const [images, setImages] = useState<ChatImage[]>([]);
   const [busy, setBusy] = useState(false);
+  const [fullWeek, setFullWeek] = useState(false); // rasmda butun hafta bor — boshqa kunlar tozalansin
   const [done, setDone] = useState<Done | null>(null);
   const abort = useRef<AbortController | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -64,10 +65,11 @@ export default function ScheduleFromPhotoScreen() {
     // Avtomatik almashtirish: avval zaxira, keyin yangi jadval
     const before = useScheduleStore.getState().lessons;
     await saveAutoSnapshot('Jadval rasmdan yangilanishidan oldin').catch(() => undefined);
-    useScheduleStore.getState().replaceWeek(res.parsed.lessons);
+    useScheduleStore.getState().replaceWeek(res.parsed.lessons, fullWeek ? undefined : res.parsed.days);
     setBusy(false);
     haptics.success();
-    setDone({ parsed: res.parsed, week: res.week, diff: diffWeeks(before, res.parsed.lessons) });
+    const touched = (l: { day: number }) => fullWeek || res.parsed.days.includes(l.day);
+    setDone({ parsed: res.parsed, week: res.week, fullWeek, diff: diffWeeks(before.filter(touched), res.parsed.lessons) });
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 300); // natija pastda — ko'rinsin
   };
 
@@ -82,7 +84,7 @@ export default function ScheduleFromPhotoScreen() {
     <KeyboardAvoidingView style={b.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <ScrollView ref={scroll} contentContainerStyle={b.content} keyboardShouldPersistTaps="handled">
         <Notice icon="camera-outline" tone="blue">
-          Haftalik jadvalingiz rasmini yuboring — AI darslarni o‘qiydi va jadvalingiz o‘zi yangilanadi. Yakshanba yoki shanba kuni yuborsangiz, kelasi hafta uchun olinadi.
+          Jadvalingiz rasmini yoki universitet ilovasidan skrinshotlarni yuboring — AI darslarni o‘qiydi va rasmda ko‘ringan kunlar o‘zi yangilanadi. Boshqa kunlar o‘zgarmaydi.
         </Notice>
 
         {hasKey === false && (
@@ -151,6 +153,16 @@ export default function ScheduleFromPhotoScreen() {
         <Card>
           <View style={b.between}>
             <View style={b.flex}>
+              <Text style={b.text}>Rasmda butun hafta bor</Text>
+              <Text style={b.muted}>Yoqilsa, rasmda yo‘q kunlardagi darslar o‘chiriladi. Skrinshotlar uchun o‘chiq qoldiring.</Text>
+            </View>
+            <Switch value={fullWeek} onValueChange={setFullWeek} trackColor={{ true: colors.blue, false: colors.border }} accessibilityLabel="Rasmda butun hafta bor" />
+          </View>
+        </Card>
+
+        <Card>
+          <View style={b.between}>
+            <View style={b.flex}>
               <Text style={b.text}>Yakshanba eslatmasi</Text>
               <Text style={b.muted}>Har yakshanba 18:00 da «yangi hafta jadvalini yuboring» deb eslatadi{Platform.OS === 'web' ? ' (bosh sahifada)' : ''}.</Text>
             </View>
@@ -179,6 +191,9 @@ function Result({ done, onUndo, onOpen }: { done: Done; onUndo: () => void; onOp
       <Text style={[b.title, { color: colors.green }]}>✓ Jadval yangilandi</Text>
       <Text style={b.muted}>
         {parsed.lessons.length} ta dars, {days.length} kun · yangi: {diff.added}, olib tashlandi: {diff.removed}, o‘zgarmadi: {diff.same}
+      </Text>
+      <Text style={b.muted}>
+        {done.fullWeek ? 'Butun hafta almashtirildi.' : `Yangilangan kunlar: ${days.map((d) => d.full).join(', ')}. Qolgan kunlar o‘zgarmadi.`}
       </Text>
       {parsed.warnings.map((w) => (
         <Notice key={w} icon="warning-outline" tone="amber">

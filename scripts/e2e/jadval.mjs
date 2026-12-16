@@ -55,7 +55,10 @@ for (let i = 0; i < 30 && !(await has('Jadval yangilandi')); i++) await sleep(50
 await b.shot('jadval-natija');
 await check('Natija: «Jadval yangilandi»', has('Jadval yangilandi'));
 const st = await schedule();
-await check('Jadval almashtirildi (3 dars, takror va xato qator tashlandi)', st.lessons.length === 3 && st.lessons.every((l) => l.id) && st.lessons[0].start === '08:30');
+const newOnes = st.lessons.filter((l) => /Algoritmlar|Ma’lumotlar bazasi/.test(l.subject));
+await check('Rasmdagi kunlar (Du, Ch) yangilandi: 3 dars, takror va xato qator tashlandi', newOnes.length === 3 && st.lessons.filter((l) => l.day === 1 || l.day === 3).length === 3 && st.lessons.every((l) => l.id));
+await check('Rasmda yo‘q kunlar o‘zgarmadi', st.lessons.filter((l) => l.day !== 1 && l.day !== 3).length === st.photo.previous.filter((l) => l.day !== 1 && l.day !== 3).length && st.lessons.some((l) => l.day === 2));
+await check('Natijada yangilangan kunlar yozilgan', has('Yangilangan kunlar: Dushanba, Chorshanba'));
 await check('Eski jadval «Bekor qilish» uchun saqlandi', st.photo.previous?.length === before && before > 0);
 await check('Guruh saqlandi va AI so‘roviga kirdi', st.photo.group === 'KI-22' && reqs.length === 1 && reqs[0].includes('KI-22'));
 await check('Ikkala rasm ham AI’ga yuborildi', (reqs[0].match(/inlineData/g) || []).length === 2);

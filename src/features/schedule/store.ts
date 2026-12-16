@@ -38,7 +38,8 @@ type ScheduleState = {
   updateLesson: (id: string, input: LessonInput) => void;
   deleteLesson: (id: string) => void;
   clearAll: () => void;
-  replaceWeek: (inputs: LessonInput[]) => void; // butun jadvalni yangisiga almashtiradi
+  // Rasmdan o'qilgan darslarni qo'yadi: days berilsa — faqat shu kunlar almashtiriladi, aks holda butun hafta
+  replaceWeek: (inputs: LessonInput[], days?: number[]) => void;
   undoReplace: () => boolean; // oxirgi almashtirishni qaytaradi
   setPhoto: (patch: Partial<PhotoImportState>) => void;
 };
@@ -68,9 +69,12 @@ export const useScheduleStore = create<ScheduleState>()(
 
       clearAll: () => set({ lessons: [] }),
 
-      replaceWeek: (inputs) =>
+      replaceWeek: (inputs, days) =>
         set((state) => ({
-          lessons: inputs.map((input) => ({ ...input, id: createId() })),
+          lessons: [
+            ...(days ? state.lessons.filter((l) => !days.includes(l.day)) : []),
+            ...inputs.map((input) => ({ ...input, id: createId() })),
+          ],
           photo: { ...state.photo, previous: state.lessons, lastImportAt: Date.now() },
         })),
 

@@ -4,8 +4,9 @@
 // qatorlarni tashlab yuboradi → eski jadvalning zaxirasi olinadi → yangi jadval qo'yiladi.
 // Foydalanuvchi natijani darhol ko'radi va xohlasa «Bekor qilish» bilan eski jadvalni qaytaradi.
 //
-// Hafta: yakshanba yoki shanba kuni yuborilsa — KELASI hafta uchun, boshqa kunlari — joriy hafta.
-// Rasmda juft/toq hafta yoki sanalar bo'lsa, AI shu haftaga tegishli darslarni tanlaydi.
+// Faqat rasmda BOR kunlar yangilanadi (skrinshot ko'pincha haftaning bir qismi) — qolgan kunlar o'zgarmaydi.
+// Rasmda sana bo'lsa, hafta kuni sanadan hisoblanadi. Bir kun bir necha sanada uchrasa —
+// maqsadli haftaga eng yaqini olinadi (yakshanba/shanba — kelasi hafta, boshqa kunlari — joriy hafta).
 
 import { aiJson } from '@/features/ai/request';
 import { loadImageBase64, type ChatImage } from '@/features/ai/imageService';
@@ -74,19 +75,38 @@ export function normalizeDay(raw: unknown): number | null {
 
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-export type ParsedSchedule = { lessons: LessonInput[]; warnings: string[]; skipped: number };
+// days — rasmda bor (yangilanadigan) hafta kunlari. Qolgan kunlar o'zgarmaydi.
+export type ParsedSchedule = { lessons: LessonInput[]; warnings: string[]; skipped: number; days: number[] };
 
-export function validateSchedule(raw: unknown): ParsedSchedule | null {
+// "2026-12-17" → Date (mahalliy vaqt). Noto'g'ri bo'lsa — null
+function parseISO(v: unknown): Date | null {
+  const m = typeof v === 'string' ? v.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.getMonth() === Number(m[2]) - 1 ? d : null;
+}
+
+// Sana qaysi haftaga qanchalik yaqin: maqsadli hafta ichida — 0, aks holda kunlar farqi
+function distanceToWeek(date: Date, week?: TargetWeek): number {
+  if (!week) return 0;
+  const iso = toISODate(date);
+  if (iso >= week.monday && iso <= addDaysISO(6, parseISO(week.monday)!)) return 0;
+  return Math.abs(Math.round((date.getTime() - parseISO(week.monday)!.getTime()) / 86_400_000));
+}
+
+export function validateSchedule(raw: unknown, week?: TargetWeek): ParsedSchedule | null {
   const r = raw as { is_schedule?: unknown; lessons?: unknown; note?: unknown } | null;
   if (!r || r.is_schedule === false || !Array.isArray(r.lessons)) return null;
   const warnings: string[] = [];
   const seen = new Set<string>();
-  const lessons: LessonInput[] = [];
+  let lessons: (LessonInput & { date: string | null; dist: number })[] = [];
   let skipped = 0;
 
   for (const item of r.lessons.slice(0, MAX_LESSONS * 2)) {
     const x = (item ?? {}) as Record<string, unknown>;
-    const day = normalizeDay(x.day);
+    // Rasmda sana bo'lsa — hafta kunini sanadan hisoblaymiz (AI kun nomida adashishi mumkin)
+    const date = parseISO(x.date);
+    const day = date ? date.getDay() : normalizeDay(x.day);
     const start = normalizeTime(x.start);
     const end = normalizeTime(x.end);
     const subject = clean(x.subject, 60);
@@ -94,21 +114,38 @@ export function validateSchedule(raw: unknown): ParsedSchedule | null {
       skipped++;
       continue;
     }
-    const key = `${day}|${start}|${subject.toLowerCase()}`;
+    const dateISO = date ? toISODate(date) : null;
+    const key = `${dateISO ?? day}|${start}|${subject.toLowerCase()}`;
     if (seen.has(key)) continue; // bir xil dars ikki rasmda takrorlansa
     seen.add(key);
-    lessons.push({ day, start, end, subject, room: clean(x.room, 40), teacher: clean(x.teacher, 40), type: normalizeLessonType(x.type) });
+    lessons.push({ day, start, end, subject, room: clean(x.room, 60), teacher: clean(x.teacher, 60), type: normalizeLessonType(x.type), date: dateISO, dist: date ? distanceToWeek(date, week) : 0 });
   }
 
+  // Bir hafta kuni turli sanalarda uchrasa (masalan, 17- va 24-dekabr payshanba) —
+  // maqsadli haftaga eng yaqin sanani olamiz, qolganini tashlaymiz
+  const bestDate = new Map<number, string | null>();
+  for (const l of lessons) {
+    const cur = bestDate.get(l.day);
+    if (cur === undefined) bestDate.set(l.day, l.date);
+    else if (cur !== l.date && l.date) {
+      const curDist = lessons.find((x) => x.date === cur)?.dist ?? Infinity;
+      if (l.dist < curDist) bestDate.set(l.day, l.date);
+    }
+  }
+  const dropped = lessons.filter((l) => l.date && bestDate.get(l.day) !== l.date).length;
+  lessons = lessons.filter((l) => !l.date || bestDate.get(l.day) === l.date);
+  if (dropped) warnings.push(`${dropped} ta dars boshqa haftadagi xuddi shu kunga tegishli — olinmadi.`);
+
   lessons.sort((a, b) => ((a.day || 7) - (b.day || 7)) || toMinutes(a.start) - toMinutes(b.start));
-  if (lessons.length > MAX_LESSONS) {
+  let out: LessonInput[] = lessons.map(({ date: _d, dist: _x, ...l }) => l);
+  if (out.length > MAX_LESSONS) {
     warnings.push(`Rasmda juda ko‘p dars topildi — birinchi ${MAX_LESSONS} tasi olindi. Guruh nomini yozib, qayta urinib ko‘ring.`);
-    lessons.length = MAX_LESSONS;
+    out = out.slice(0, MAX_LESSONS);
   }
 
   // Bir kunda vaqtlari ustma-ust tushgan darslar — o'chirmaymiz, faqat ogohlantiramiz
-  for (let i = 1; i < lessons.length; i++) {
-    const a = lessons[i - 1], b = lessons[i];
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1], b = out[i];
     if (a.day === b.day && toMinutes(b.start) < toMinutes(a.end)) {
       warnings.push(`${getDayName(a.day)}: «${a.subject}» va «${b.subject}» vaqtlari ustma-ust tushadi — tekshiring.`);
     }
@@ -116,7 +153,7 @@ export function validateSchedule(raw: unknown): ParsedSchedule | null {
   if (skipped) warnings.push(`${skipped} ta qatorni o‘qib bo‘lmadi (vaqt yoki fan nomi aniq emas) — ular qo‘shilmadi.`);
   const note = clean(r.note, 200);
   if (note) warnings.push(note);
-  return { lessons, warnings, skipped };
+  return { lessons: out, warnings, skipped, days: [...new Set(out.map((l) => l.day))] };
 }
 
 // Eski va yangi jadvalni solishtirish — foydalanuvchiga "nima o'zgardi" ni ko'rsatish uchun
@@ -175,9 +212,10 @@ Qoidalar:
 - is_schedule: rasm(lar)da dars jadvali bormi. Yo'q bo'lsa — false va lessons bo'sh.
 - Har bir dars: day (1=Dushanba, 2=Seshanba, 3=Chorshanba, 4=Payshanba, 5=Juma, 6=Shanba, 0=Yakshanba), start va end ("SS:DD", 24 soat), subject (fan nomi, rasmdagidek), room (xona/auditoriya), teacher (o'qituvchi), type ("Ma’ruza" | "Amaliyot" | "Seminar" | "Laboratoriya").
 - Jadvalda vaqt o'rniga juftlik raqami bo'lsa (1-juftlik ...), rasmdagi qo'ng'iroq jadvalidan vaqtni ol; u ham bo'lmasa — 1: 08:30–09:50, 2: 10:00–11:20, 3: 11:30–12:50, 4: 13:30–14:50, 5: 15:00–16:20, 6: 16:30–17:50.
-- Rasmda kun nomi o'rniga sana bo'lsa — sanadan hafta kunini aniqla.
+- Rasmda sana bo'lsa (masalan, "Pay, 17 Dekabr", "Ertaga") — date ga "YYYY-MM-DD" yoz. Yil ko'rsatilmagan bo'lsa, bugungi sanaga eng yaqin yilni ol. "Bugun"/"Ertaga" ni bugungi sanadan hisobla.
+- Rasm ko'pincha telefon ilovasining skrinshoti bo'ladi va haftaning faqat bir qismini ko'rsatadi — rasmda KO'RINGAN barcha darslarni ol, ko'rinmagan kunlarni to'qima.
 - Rasmda bir nechta guruh bo'lsa: ${group ? `FAQAT "${group}" guruhining darslarini ol.` : 'guruh aniq bo\'lmasa, eng ko\'p joy egallagan (asosiy) guruhni ol va note da qaysi guruhni olganingni yoz.'}
-- Juft/toq hafta (yoki "числитель/знаменатель", sanalar oralig'i) bo'lsa — faqat ${week.monday} dan ${week.saturday} gacha bo'lgan haftaga tegishli darslarni ol.
+- Sanasiz jadvalda juft/toq hafta (yoki "числитель/знаменатель") bo'lsa — ${week.monday} dan ${week.saturday} gacha bo'lgan haftaga tegishlisini ol.
 - Bir nechta rasm bo'lsa — ular bitta jadvalning qismlari, hammasini birlashtir, takrorlama.
 - Aniq o'qib bo'lmaydigan qatorni taxmin qilib to'ldirma — tashlab ket va note da qisqa ayt.
 - note: foydalanuvchiga 1 jumlalik izoh (o'zbekcha, ixtiyoriy).`,
@@ -192,6 +230,7 @@ Qoidalar:
             type: 'object',
             properties: {
               day: { type: 'integer' },
+              date: { type: 'string' },
               start: { type: 'string' },
               end: { type: 'string' },
               subject: { type: 'string' },
@@ -210,7 +249,7 @@ Qoidalar:
     signal: opts.signal,
   });
   if (!r.ok) return { ok: false, error: r.error };
-  const parsed = validateSchedule(r.data);
+  const parsed = validateSchedule(r.data, week);
   if (!parsed) return { ok: false, error: 'Rasmda dars jadvali topilmadi. Jadvalni to‘liq va aniq suratga oling.' };
   if (!parsed.lessons.length) return { ok: false, error: 'Jadvaldan birorta ham darsni aniq o‘qib bo‘lmadi. Yorug‘roq va tekisroq rasm oling.' };
   return { ok: true, parsed, week };

@@ -78,6 +78,57 @@ describe('validateSchedule', () => {
   });
 });
 
+describe('Skrinshotlar (sanali, haftaning bir qismi) — Kokand University ilovasi', () => {
+  // Foydalanuvchi chorshanba 16-dekabr kuni yuborgan 2 ta skrinshot mazmuni
+  const ai = {
+    is_schedule: true,
+    lessons: [
+      { day: 4, date: '2026-12-17', start: '09:55', end: '11:15', subject: 'Sanoat iqtisodiyoti', teacher: 'Siddiqova Farangizxon Ravshanjon Qizi', room: 'Ауд. B-302', type: 'Seminar' },
+      { day: 4, date: '2026-12-17', start: '11:20', end: '12:40', subject: 'Moliya bozorlari va institutlari', teacher: 'Turonova Diyora Valijon Qizi', room: 'Ауд. A-209', type: 'Seminar' },
+      { day: 4, date: '2026-12-17', start: '12:45', end: '14:05', subject: 'Statistika', teacher: 'YUSUPOV ABBOSXON ALIYEVICH', room: 'Ауд. D-310', type: 'Maruza' },
+      { day: 5, date: '2026-12-18', start: '08:30', end: '09:50', subject: 'Statistika', teacher: 'Sottiboyev Muzaffar Sobirjonovich', room: 'Ауд. A-305', type: 'Seminar' },
+      { day: 5, date: '2026-12-18', start: '09:55', end: '11:15', subject: 'Xorijiy til', teacher: 'Nasirdinov Oybek Abdubannonovich', room: 'Ауд. A-404', type: 'Amaliy mashgulot' },
+      { day: 2, date: '2026-12-21', start: '11:20', end: '12:40', subject: 'Statistika', teacher: 'YUSUPOV ABBOSXON ALIYEVICH', type: 'Maruza' }, // AI kunni xato yozgan — sana dushanba
+    ],
+  };
+  const week = targetWeek(new Date(2026, 11, 16, 21, 27));
+
+  test('kun sanadan olinadi, turlar to‘g‘ri, faqat ko‘ringan kunlar', () => {
+    const r = validateSchedule(ai, week)!;
+    expect(r.lessons).toHaveLength(6);
+    expect(r.days.sort()).toEqual([1, 4, 5]);
+    expect(r.lessons.find((l) => l.subject === 'Xorijiy til')?.type).toBe('Amaliyot');
+    expect(r.lessons.find((l) => l.day === 1)?.subject).toBe('Statistika'); // 21-dekabr — dushanba
+    expect(r.lessons.find((l) => l.subject === 'Sanoat iqtisodiyoti')?.teacher).toBe('Siddiqova Farangizxon Ravshanjon Qizi');
+  });
+
+  test('bir hafta kuni ikki sanada bo‘lsa — maqsadli haftadagisi olinadi', () => {
+    const r = validateSchedule({ is_schedule: true, lessons: [
+      { date: '2026-12-17', start: '09:55', end: '11:15', subject: 'Bu hafta' },
+      { date: '2026-12-24', start: '09:55', end: '11:15', subject: 'Keyingi hafta' },
+    ] }, week)!;
+    expect(r.lessons.map((l) => l.subject)).toEqual(['Bu hafta']);
+    expect(r.warnings.some((w) => w.includes('boshqa haftadagi'))).toBe(true);
+  });
+
+  test('store: faqat rasmdagi kunlar almashtiriladi, qolganlari qoladi', () => {
+    useScheduleStore.setState({ lessons: [
+      { id: 'mon', day: 1, start: '08:30', end: '09:50', subject: 'Eski dushanba', room: '', teacher: '', type: 'Ma’ruza' },
+      { id: 'tue', day: 2, start: '08:30', end: '09:50', subject: 'Seshanba (rasmda yo‘q)', room: '', teacher: '', type: 'Ma’ruza' },
+      { id: 'thu', day: 4, start: '08:30', end: '09:50', subject: 'Eski payshanba', room: '', teacher: '', type: 'Ma’ruza' },
+    ] });
+    const r = validateSchedule(ai, week)!;
+    useScheduleStore.getState().replaceWeek(r.lessons, r.days);
+    const subjects = useScheduleStore.getState().lessons.map((l) => l.subject);
+    expect(subjects).toContain('Seshanba (rasmda yo‘q)');
+    expect(subjects).not.toContain('Eski dushanba');
+    expect(subjects).not.toContain('Eski payshanba');
+    expect(subjects).toHaveLength(7);
+    expect(useScheduleStore.getState().undoReplace()).toBe(true);
+    expect(useScheduleStore.getState().lessons).toHaveLength(3);
+  });
+});
+
 describe('targetWeek', () => {
   test('yakshanba — kelasi hafta', () => {
     const w = targetWeek(new Date(2026, 11, 20, 18, 0)); // 20-dekabr 2026, yakshanba
