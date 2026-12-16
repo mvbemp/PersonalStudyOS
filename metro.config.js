@@ -11,6 +11,9 @@ const { getDefaultConfig } = require('expo/metro-config');
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
+// expo-sqlite veb versiyasi .wasm faylini import qiladi — Metro uni asset sifatida tanishi kerak.
+if (!config.resolver.assetExts.includes('wasm')) config.resolver.assetExts.push('wasm');
+
 const TSLIB_ESM = path.join(path.dirname(require.resolve('tslib')), 'tslib.es6.js');
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
