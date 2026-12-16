@@ -5,6 +5,7 @@ import type { Lesson } from '@/features/schedule/types';
 import { getDayName, toMinutes } from '@/features/schedule/utils';
 import type { Task } from '@/features/study/types';
 import { addDaysISO, daysBetween, formatShortDate, fromISODate } from '@/lib/dates';
+import type { HeroSemester, HeroSubjectSummary } from './map';
 
 export type Insight = { tone: 'red' | 'amber' | 'blue' | 'green'; icon: string; text: string };
 
@@ -20,7 +21,9 @@ export type StudyAnalysis = {
 const norm = (s: string) => s.trim().toLowerCase();
 const daysWord = (n: number) => (n === 0 ? 'bugun' : n === 1 ? 'ertaga' : `${n} kundan keyin`);
 
-export function analyzeStudy(tasks: Task[], lessons: Lesson[], today: string): StudyAnalysis {
+export type GradebookInfo = { semester: HeroSemester; subjects: HeroSubjectSummary[] } | null;
+
+export function analyzeStudy(tasks: Task[], lessons: Lesson[], today: string, gradebook: GradebookInfo = null): StudyAnalysis {
   const open = tasks.filter((t) => !t.done && t.dueDate);
   const withDays = open.map((t) => ({ ...t, inDays: daysBetween(today, t.dueDate!) }));
   const upcomingExams = withDays.filter((t) => t.kind === 'imtihon' && t.inDays >= 0 && t.inDays <= 21).sort((a, b) => a.inDays - b.inDays);
@@ -71,7 +74,29 @@ export function analyzeStudy(tasks: Task[], lessons: Lesson[], today: string): S
     }
   }
 
-  // 5) Eng band kun va bo'sh kunlar
+  // 5) Baholar va davomat (Hero): ruxsat, qoldirishlar chegarasi, past reyting
+  if (gradebook) {
+    const { semester, subjects } = gradebook;
+    const notAdmitted = subjects.filter((x) => x.admitted === false);
+    if (notAdmitted.length) insights.unshift({ tone: 'red', icon: 'close-circle-outline', text: `Imtihonga ruxsat yo‘q: ${notAdmitted.map((x) => x.subject).join(', ')}. Sababini o‘qituvchi yoki dekanatdan so‘rang — qarzni yopish kerak.` });
+    const limit = semester.absenceLimit;
+    const risky = subjects
+      .filter((x) => (x.absencesLeft !== null && x.absencesLeft <= 1 && x.absences > 0) || (limit !== null && limit > 0 && x.absencePercent >= limit * 0.75))
+      .sort((a, b) => b.absencePercent - a.absencePercent);
+    for (const x of risky.slice(0, 3)) {
+      const left = x.absencesLeft === null ? '' : x.absencesLeft <= 0 ? ' Boshqa qoldirish mumkin emas!' : ` Yana faqat ${x.absencesLeft} ta qoldirish mumkin.`;
+      insights.unshift({ tone: x.absencesLeft !== null && x.absencesLeft <= 0 ? 'red' : 'amber', icon: 'walk-outline', text: `${x.subject}: ${x.absences} ta qoldirilgan dars (${Math.round(x.absencePercent)}%${limit ? `, chegara ${limit}%` : ''}).${left}` });
+    }
+    if (semester.rdMin > 0) {
+      const low = subjects.filter((x) => x.rd !== null && x.rd < semester.rdMin);
+      if (low.length) insights.push({ tone: 'amber', icon: 'trending-down-outline', text: `Reytingi (RD) ${semester.rdMin} dan past: ${low.map((x) => `${x.subject} — ${x.rd}`).join(', ')}. Imtihonga kirish uchun shu fanlarga e’tibor bering.` });
+    }
+    const withAvg = subjects.filter((x) => x.current.length).map((x) => ({ s: x.subject, avg: x.current.reduce((a, b) => a + b, 0) / x.current.length }));
+    const weakest = withAvg.sort((a, b) => a.avg - b.avg)[0];
+    if (weakest && weakest.avg < 70) insights.push({ tone: 'blue', icon: 'stats-chart-outline', text: `Eng past joriy natija: ${weakest.s} — o‘rtacha ${Math.round(weakest.avg)} ball. Shu fanga haftada 2 marta qo‘shimcha vaqt ajrating.` });
+  }
+
+  // 6) Eng band kun va bo'sh kunlar
   if (busiestDay && busiestDay.count >= 4) insights.push({ tone: 'blue', icon: 'barbell-outline', text: `${getDayName(busiestDay.day)} — eng band kun (${busiestDay.count} ta dars, ${Math.round(busiestDay.minutes / 60)} soat). O‘sha kuni og‘ir vazifa rejalashtirmang.` });
   const free = [1, 2, 3, 4, 5, 6].filter((d) => !perDay.has(d));
   if (free.length && (upcomingExams.length || dueSoon.length)) insights.push({ tone: 'green', icon: 'sunny-outline', text: `${free.map(getDayName).join(', ')} — darssiz kun(lar). Imtihonga tayyorgarlik va vazifalar uchun eng qulay vaqt.` });

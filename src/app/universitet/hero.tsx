@@ -47,7 +47,7 @@ export default function HeroScreen() {
     });
   }, []);
 
-  const analysis = useMemo(() => analyzeStudy(tasks, lessons, todayISO()), [tasks, lessons]);
+  const analysis = useMemo(() => analyzeStudy(tasks, lessons, todayISO(), hero.gradebook), [tasks, lessons, hero.gradebook]);
 
   const connect = async () => {
     if (!login.trim() || !password) return showError('Login va parolni kiriting.');
@@ -82,7 +82,7 @@ export default function HeroScreen() {
     const ok = await confirmAction({ title: 'Hero’dan uzish', message: 'Avtomatik yangilanish to‘xtaydi va saqlangan login/parol o‘chiriladi. Jadval va vazifalaringiz qoladi.', confirmText: 'Uzish' });
     if (!ok) return;
     await forgetAll();
-    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null, profile: null });
+    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null, profile: null, gradebook: null });
     setPassword('');
   };
 
@@ -124,6 +124,7 @@ export default function HeroScreen() {
             {hero.lastSync && (
               <Text style={b.text}>
                 📅 {count(hero.lastSync.lessons, 'dars')} · 🎓 {count(hero.lastSync.exams, 'imtihon/nazorat')} · 📝 {count(hero.lastSync.homework, 'uy vazifasi')}
+                {hero.lastSync.grades != null ? ` · ⭐ ${hero.lastSync.grades} ta baho · ✅ ${hero.lastSync.attendance ?? 0} ta davomat` : ''}
               </Text>
             )}
             {hero.lastError && (
@@ -159,6 +160,44 @@ export default function HeroScreen() {
                 <Text style={[b.muted, { color: e.inDays <= 3 ? colors.red : colors.textMuted }]}>{formatShortDate(e.dueDate!)}</Text>
               </View>
             ))}
+          </Card>
+        )}
+
+        {hero.gradebook && hero.gradebook.subjects.length > 0 && (
+          <Card>
+            <View style={b.between}>
+              <Text style={[b.title, b.flex]}>⭐ Baholar va davomat · {hero.gradebook.semester.name}</Text>
+            </View>
+            {hero.gradebook.subjects.map((x) => {
+              const avg = x.current.length ? Math.round(x.current.reduce((a, c) => a + c, 0) / x.current.length) : null;
+              const danger = x.admitted === false || (x.absencesLeft !== null && x.absencesLeft <= 0);
+              return (
+                <View key={x.subject} style={{ gap: 2, paddingVertical: 4 }}>
+                  <View style={b.between}>
+                    <Text style={[b.text, b.flex, { fontWeight: '600' }]} numberOfLines={2}>
+                      {x.subject}
+                    </Text>
+                    <Text style={[b.text, { fontWeight: '700', color: x.rd !== null && hero.gradebook!.semester.rdMin && x.rd < hero.gradebook!.semester.rdMin ? colors.red : colors.text }]}>{x.rd ?? avg ?? '—'}</Text>
+                  </View>
+                  <Text style={[b.muted, danger ? { color: colors.red } : null]}>
+                    {[
+                      x.current.length ? `joriy: ${x.current.join(', ')}` : '',
+                      x.midterms.length ? `oraliq: ${x.midterms.join(', ')}` : '',
+                      x.exam !== null ? `imtihon: ${x.exam}` : '',
+                      x.final !== null ? `yakuniy: ${x.final}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Hali baho yo‘q'}
+                  </Text>
+                  <Text style={[b.muted, danger ? { color: colors.red } : null]}>
+                    Davomat: {x.absences}/{x.lessons} qoldirilgan ({Math.round(x.absencePercent)}%)
+                    {x.absencesLeft !== null ? ` · yana ${Math.max(0, x.absencesLeft)} ta mumkin` : ''}
+                    {x.admitted === false ? ' · ruxsat yo‘q' : x.admitted ? ' · ruxsat bor' : ''}
+                  </Text>
+                </View>
+              );
+            })}
+            <Button title="Akademik bo‘lim (GPA, grafiklar)" icon="stats-chart-outline" variant="secondary" onPress={() => router.push('/oquv-markazi/akademik')} />
           </Card>
         )}
 
@@ -218,11 +257,12 @@ const syncTime = (ms: number) => {
 
 const count = (n: number | null, word: string) => (n === null ? `${word}: —` : `${n} ta ${word}`);
 
-function summary(r: { lessons: number | null; exams: number | null; homework: number | null; scheduleChanged: boolean }) {
+function summary(r: { lessons: number | null; exams: number | null; homework: number | null; scheduleChanged: boolean; grades?: number | null; attendance?: number | null }) {
   return [
     r.lessons !== null ? `📅 ${r.lessons} ta dars${r.scheduleChanged ? ' — jadval yangilandi' : ' (o‘zgarish yo‘q)'}` : '',
     r.exams !== null ? `🎓 ${r.exams} ta imtihon/nazorat` : '',
     r.homework !== null ? `📝 ${r.homework} ta uy vazifasi` : '',
+    r.grades != null ? `⭐ ${r.grades} ta baho, ${r.attendance ?? 0} ta davomat yozuvi` : '',
   ]
     .filter(Boolean)
     .join('\n');

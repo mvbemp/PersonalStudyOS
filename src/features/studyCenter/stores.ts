@@ -156,6 +156,14 @@ type AcademicState = {
   setScale: (scale: GradingScale) => void;
   setCredits: (subject: string, credits: number) => void;
   clearAll: () => void;
+  // Hero (universitet tizimi): semestr yaratiladi/yangilanadi, shu semestrdagi "hero:" yozuvlari almashtiriladi.
+  // Qo'lda kiritilgan baho va davomatga tegilmaydi. makeActive — joriy semestr bo'lsa tanlanadi.
+  syncExternalAcademic: (
+    semester: Semester,
+    grades: (Omit<Grade, 'id' | 'createdAt' | 'semesterId' | 'weight'> & { key: string })[],
+    attendance: { key: string; subject: string; date: string; status: AttendanceStatus }[],
+    makeActive: boolean,
+  ) => void;
 };
 
 export const useAcademicStore = create<AcademicState>()(
@@ -201,6 +209,18 @@ export const useAcademicStore = create<AcademicState>()(
       setScale: (scale) => set({ scale }),
       setCredits: (subject, credits) => set((s) => ({ credits: { ...s.credits, [subject]: credits } })),
       clearAll: () => set({ grades: [], attendance: [] }),
+      syncExternalAcademic: (semester, grades, attendance, makeActive) =>
+        set((s) => {
+          const semesters = s.semesters.some((x) => x.id === semester.id) ? s.semesters.map((x) => (x.id === semester.id ? semester : x)) : [...s.semesters, semester];
+          const own = (x: { id: string; semesterId?: string }) => !(x.semesterId === semester.id && x.id.startsWith('hero:'));
+          const now = Date.now();
+          return {
+            semesters,
+            activeSemesterId: makeActive ? semester.id : s.activeSemesterId,
+            grades: [...s.grades.filter(own), ...grades.map(({ key, ...g }) => ({ ...g, id: key, weight: 1, semesterId: semester.id, createdAt: now }))],
+            attendance: [...s.attendance.filter(own), ...attendance.map((a) => ({ id: a.key, lessonId: a.key, subject: a.subject, date: a.date, status: a.status, semesterId: semester.id }))],
+          };
+        }),
     }),
     persistOptions<AcademicState>({ name: STORAGE_KEYS.academic, version: 2, migrations: ACADEMIC_MIGRATIONS }),
   ),

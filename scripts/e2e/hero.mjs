@@ -22,6 +22,12 @@ const QUIZ = { count: 1, data: { a: { schedule_id: '77', schedule_begin_time: St
 const HOMEWORK = { data: [{ homework_working_id: 501, theme_name: 'Regressiya tahlili', subject: { name: 'Statistika' }, time: String(inDays(3, 23)), status_name: 'Новое', homework_learner: {} }] };
 
 const USER = { email: 'talaba@kokanduni.uz', study_year: '2', person: { sur_name_kz: 'Karimov', first_name_kz: 'Aziz', last_name_kz: 'Botir o‘g‘li', birth_day: '2005-04-12' }, learner: { IDU: '220145', qualification: { name: 'Moliya' } }, department: { name: 'Iqtisodiyot fakulteti' }, learner_groups: [{ name: 'MM-22-01' }] };
+const SEMESTERS = [{ id: '12', semester_name: '2026-2027 kuzgi', current: '1', status: '2', rd_min: '50', limit_absence_all: '20' }];
+const gbEv = (id, off, status, mark) => ({ id, status, mark, lesson_name: `Mavzu ${id}`, schedule: [{ begin_time: String(inDays(-off, 10)) }] });
+const GRADEBOOK = { resultSubjects: {
+  a: { admit: { subject_id: '301', lessons_count: '30', absence_count_all: '5', allPercent: '16.7', avaibale_count_all: '1', admit: '1' }, subject: { name: 'Statistika', employee: { 1: 'Yusupov A.' } }, rating: [{ mark: '78' }, { mark: '84' }], rk: [{ mark: '70' }], rd: { mark: '79' }, events: [gbEv(1, 10, 1, '80'), gbEv(2, 3, 3, null)] },
+  b: { admit: { subject_id: '302', lessons_count: '20', absence_count_all: '0', allPercent: '0', admit: '0' }, subject: { name: 'Xorijiy til' }, rating: [], rk: [], rd: { mark: '45' }, events: [gbEv(3, 5, 1, '90')] },
+} };
 const b64 = (s) => Buffer.from(s).toString('base64');
 const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' }, { name: 'Content-Type', value: 'application/json' }];
 const seen = [];
@@ -38,6 +44,8 @@ b.onFetchPaused(({ requestId, request }) => {
   else if (u.pathname.endsWith('/quiz/schedule-quiz-list')) body = QUIZ;
   else if (u.pathname.endsWith('/homework/list')) body = HOMEWORK;
   else if (u.pathname.endsWith('/users/current')) body = USER;
+  else if (u.pathname.endsWith('/gradebook/semesters-list')) body = SEMESTERS;
+  else if (u.pathname.endsWith('/gradebook/gradebook-data')) body = GRADEBOOK;
   send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: cors, body: b64(JSON.stringify(body)) });
 });
 
@@ -78,6 +86,16 @@ await check('Jadval Hero’dan almashtirildi', st.s.length === 3 && st.s.some((l
 await check('Imtihon va vazifa ilovaga qo‘shildi', st.t.some((t) => t.kind === 'imtihon' && t.externalId === 'hero:imtihon:77') && st.t.some((t) => t.externalId === 'hero:vazifa:501'));
 await check('Tahlil: yaqin imtihon va vazifa tavsiyasi', ev(`document.body.innerText.includes('2 kundan keyin') && document.body.innerText.includes('Regressiya tahlili')`));
 await b.shot('hero-ulangan');
+
+console.log('\n== Baholar va davomat');
+await check('Hero ekrani: fanlar bo‘yicha ballar va davomat', ev(`['Baholar va davomat','joriy: 78, 84','oraliq: 70','5/30 qoldirilgan','yana 1 ta mumkin','ruxsat yo‘q'].every(t => document.body.innerText.includes(t))`));
+await check('Tahlil: ruxsat yo‘q va qoldirish chegarasi ogohlantirishi', ev(`document.body.innerText.includes('Imtihonga ruxsat yo‘q: Xorijiy til') && document.body.innerText.includes('Yana faqat 1 ta qoldirish mumkin')`));
+await b.shot('hero-baholar');
+const ac = await ev(`JSON.parse(localStorage.getItem('pso.akademik')).state`);
+await check('Akademik bo‘limga tushdi: Hero semestri faol, 4 baho, 3 davomat', ac.activeSemesterId === 'hero:12' && ac.grades.filter((g) => g.id.startsWith('hero:')).length === 4 && ac.attendance.filter((a) => a.id.startsWith('hero:')).length === 3);
+await go('/oquv-markazi/akademik', 4500);
+await check('Akademik ekranida Hero baholari ko‘rinadi', ev(`document.body.innerText.includes('Statistika') && document.body.innerText.includes('Xorijiy til')`));
+await b.shot('hero-akademik');
 
 console.log('\n== Profil Hero’dan');
 await go('/profil', 4000);

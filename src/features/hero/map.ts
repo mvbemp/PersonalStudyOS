@@ -217,3 +217,128 @@ export function mapProfile(raw: unknown): HeroProfile | null {
     avatarUrl: img(obj(u.imagesUrls).avatar, '290x290') ?? img(obj(obj(p.imagesUrls).image), '400x400'),
   };
 }
+
+// ---------- Baholar va davomat (/gradebook/semesters-list, /gradebook/gradebook-data) ----------
+
+export type HeroSemester = { id: string; name: string; start: string | null; end: string | null; current: boolean; rdMin: number; absenceLimit: number | null; absenceNoReasonLimit: number | null };
+
+export function mapSemesters(raw: unknown): HeroSemester[] {
+  const list = Array.isArray(raw) ? raw : Array.isArray(obj(raw).data) ? (obj(raw).data as unknown[]) : [];
+  return list
+    .map((x) => obj(x))
+    .filter((s) => Number(s.status) !== 4 && (s.id ?? s.semester_id) != null)
+    .map((s) => {
+      const b = toDate(s.begin_date), e = toDate(s.end_date);
+      return {
+        id: str(s.id ?? s.semester_id),
+        name: str(s.semester_name) || 'Semestr',
+        start: b ? toISODate(b) : null,
+        end: e ? toISODate(e) : null,
+        current: Number(s.current) === 1,
+        rdMin: Number(s.rd_min) || 0,
+        absenceLimit: s.limit_absence_all != null ? Number(s.limit_absence_all) : null,
+        absenceNoReasonLimit: s.limit_absence_no_reason != null ? Number(s.limit_absence_no_reason) : null,
+      };
+    });
+}
+
+// Joriy semestr: "current" belgisi, bo'lmasa bugun oralig'ida, bo'lmasa eng oxirgisi
+export function pickSemester(list: HeroSemester[], today = toISODate(new Date())): HeroSemester | null {
+  return list.find((s) => s.current) ?? list.find((s) => s.start && s.end && s.start <= today && today <= s.end) ?? [...list].sort((a, b) => (b.start ?? '').localeCompare(a.start ?? ''))[0] ?? null;
+}
+
+export type HeroAttendance = 'keldi' | 'kechikdi' | 'kelmadi' | 'sababli';
+const ATT: Record<number, HeroAttendance> = { 1: 'keldi', 2: 'kechikdi', 3: 'kelmadi', 4: 'sababli' };
+
+export type HeroGrade = { key: string; subject: string; title: string; score: number; maxScore: number; type: 'joriy' | 'oraliq' | 'yakuniy'; date: string };
+export type HeroAttendanceRecord = { key: string; subject: string; date: string; status: HeroAttendance };
+export type HeroSubjectSummary = {
+  subject: string;
+  teacher: string;
+  current: number[]; // joriy reytinglar
+  midterms: number[]; // oraliq nazoratlar
+  rd: number | null; // ruxsat reytingi
+  exam: number | null;
+  final: number | null;
+  lessons: number; // jami darslar
+  absences: number; // jami qoldirilgan
+  absencesNoReason: number;
+  absencePercent: number; // %
+  absencesLeft: number | null; // yana qancha qoldirish mumkin
+  admitted: boolean | null; // imtihonga ruxsat
+};
+
+const mark = (v: unknown): number | null => {
+  const m = obj(v).mark ?? v;
+  const n = Number(m);
+  return m === null || m === undefined || m === '' || !Number.isFinite(n) ? null : n;
+};
+const markDate = (v: unknown) => {
+  const d = toDate(obj(v).rating_date);
+  return d ? toISODate(d) : null;
+};
+
+export function mapGradebook(raw: unknown, today = toISODate(new Date())): { grades: HeroGrade[]; attendance: HeroAttendanceRecord[]; subjects: HeroSubjectSummary[] } {
+  const rs = obj(obj(raw).resultSubjects);
+  const grades: HeroGrade[] = [];
+  const attendance: HeroAttendanceRecord[] = [];
+  const subjects: HeroSubjectSummary[] = [];
+  for (const [key, valRaw] of Object.entries(rs)) {
+    const v = obj(valRaw);
+    const subj = obj(v.subject);
+    const admit = obj(v.admit);
+    const name = str(subj.name) || str(admit.name);
+    if (!name) continue;
+    const sid = str(admit.subject_id) || str(subj.load_id) || key;
+    const teacher = Object.values(obj(subj.employee)).map(str).filter(Boolean).join(', ');
+    const list = (x: unknown) => (Array.isArray(x) ? x : []);
+
+    const current = list(v.rating).map(mark).filter((n): n is number => n !== null);
+    const midterms = list(v.rk).map(mark).filter((n): n is number => n !== null);
+    list(v.rating).forEach((r, i) => {
+      const m = mark(r);
+      if (m !== null) grades.push({ key: `hero:g:${sid}:r${i}`, subject: name, title: `Joriy reyting ${i + 1}`, score: m, maxScore: 100, type: 'joriy', date: markDate(r) ?? today });
+    });
+    list(v.rk).forEach((r, i) => {
+      const m = mark(r);
+      if (m !== null) grades.push({ key: `hero:g:${sid}:rk${i}`, subject: name, title: `Oraliq nazorat ${i + 1}`, score: m, maxScore: 100, type: 'oraliq', date: markDate(r) ?? today });
+    });
+    const exam = mark(v.e);
+    if (exam !== null) grades.push({ key: `hero:g:${sid}:e`, subject: name, title: 'Imtihon', score: exam, maxScore: 100, type: 'yakuniy', date: markDate(v.e) ?? today });
+
+    // Reytinglar bo'lmasa — har dars bahosi (joriy) hisobga olinadi
+    const events = list(v.events).map(obj);
+    for (const ev of events) {
+      const sched = list(ev.schedule).map(obj)[0];
+      const d = toDate(sched?.begin_time) ?? toDate(ev.begin_time);
+      if (!d) continue;
+      const date = toISODate(d);
+      const status = ATT[Number(ev.status)];
+      const evId = str(ev.id) || `${date}-${str(ev.lesson_number)}`;
+      if (status) attendance.push({ key: `hero:a:${sid}:${evId}`, subject: name, date, status });
+      const m = Number(ev.status) === 3 ? null : mark(ev.mark);
+      if (!current.length && m !== null && m > 0) grades.push({ key: `hero:g:${sid}:l${evId}`, subject: name, title: str(ev.lesson_name) || 'Dars bahosi', score: m, maxScore: 100, type: 'joriy', date });
+    }
+
+    const lessons = Number(admit.lessons_count) || events.length;
+    const absences = Number(admit.absence_count_all) || attendance.filter((a) => a.key.startsWith(`hero:a:${sid}:`) && (a.status === 'kelmadi' || a.status === 'sababli')).length;
+    const avail = admit.avaibale_count_all ?? admit.available_count_all;
+    subjects.push({
+      subject: name,
+      teacher,
+      current,
+      midterms,
+      rd: mark(v.rd),
+      exam,
+      final: mark(v.final_grade),
+      lessons,
+      absences,
+      absencesNoReason: Number(admit.absence_count_no_reason) || 0,
+      absencePercent: Number.isFinite(Number(admit.allPercent)) && admit.allPercent != null ? Number(admit.allPercent) : lessons ? Math.round((absences / lessons) * 100) : 0,
+      absencesLeft: avail != null && Number.isFinite(Number(avail)) ? Number(avail) : null,
+      admitted: admit.admit == null || admit.admit === '' ? null : String(admit.admit) === '1',
+    });
+  }
+  subjects.sort((a, b) => a.subject.localeCompare(b.subject));
+  return { grades, attendance, subjects };
+}

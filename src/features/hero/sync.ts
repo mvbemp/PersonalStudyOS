@@ -11,7 +11,8 @@ import { useStudyStore } from '@/features/study/store';
 import { saveAutoSnapshot } from '@/lib/backup';
 import { heroGet, heroLogin, HeroError, HERO_UNIVERSITIES, type HeroUniversity } from './api';
 import { loadCredentials, loadToken, saveCredentials, saveToken } from './credentials';
-import { mapExams, mapHomework, mapProfile, mapScheduleDays, weekRange } from './map';
+import { mapExams, mapGradebook, mapHomework, mapProfile, mapScheduleDays, mapSemesters, pickSemester, weekRange } from './map';
+import { useAcademicStore } from '@/features/studyCenter/stores';
 import { useSettingsStore } from '@/features/settings/store';
 import { useHeroStore, type HeroSyncReport } from './store';
 
@@ -142,6 +143,29 @@ async function doSync({ fetchImpl = fetch, now = new Date() }: { fetchImpl?: Fet
     report.homework = hw.length;
   } catch (e) {
     fail('Uy vazifalari', e);
+  }
+
+  // 4) Baholar va davomat (joriy semestr)
+  try {
+    const semRaw = await get('/gradebook/semesters-list', {});
+    diag.push(`gradebook/semesters-list: ${shape(semRaw)}`);
+    const sem = pickSemester(mapSemesters(semRaw));
+    if (!sem) report.errors.push('Baholar: semestr topilmadi');
+    else {
+      const raw = await get('/gradebook/gradebook-data', { semester_id: sem.id });
+      diag.push(`gradebook/gradebook-data: ${shape(raw)}`);
+      const gb = mapGradebook(raw);
+      const rawCount = Object.keys((raw as { resultSubjects?: object } | null)?.resultSubjects ?? {}).length;
+      if (rawCount > 0 && gb.subjects.length === 0) report.errors.push('Baholar: javob formati tanilmadi — o‘zgartirilmadi (Diagnostika’ni yuboring)');
+      else {
+        useAcademicStore.getState().syncExternalAcademic({ id: `hero:${sem.id}`, name: `${sem.name} (Hero)`, start: sem.start, end: sem.end }, gb.grades, gb.attendance, true);
+        useHeroStore.getState().set({ gradebook: { semester: sem, subjects: gb.subjects } });
+        report.grades = gb.grades.length;
+        report.attendance = gb.attendance.length;
+      }
+    }
+  } catch (e) {
+    fail('Baholar va davomat', e);
   }
 
   useHeroStore.getState().set({ lastSync: report, lastError: report.errors[0] ?? null, diagnostics: diag.join('\n') });

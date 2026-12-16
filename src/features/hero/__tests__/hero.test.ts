@@ -12,7 +12,7 @@ jest.mock('@/lib/backup', () => ({ saveAutoSnapshot: jest.fn(async () => undefin
 jest.mock('@/features/ai/request', () => ({ aiJson: jest.fn() }));
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { mapExams, mapHomework, mapProfile, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
+const { mapGradebook, mapSemesters, pickSemester, mapExams, mapHomework, mapProfile, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
 const { useSettingsStore } = require('@/features/settings/store') as typeof import('@/features/settings/store');
 const { connectHero, syncHero, autoSyncHero, shape } = require('@/features/hero/sync') as typeof import('@/features/hero/sync');
 const { loadCredentials } = require('@/features/hero/credentials') as typeof import('@/features/hero/credentials');
@@ -20,6 +20,7 @@ const { useHeroStore } = require('@/features/hero/store') as typeof import('@/fe
 const { analyzeStudy } = require('@/features/hero/analysis') as typeof import('@/features/hero/analysis');
 const { useScheduleStore } = require('@/features/schedule/store') as typeof import('@/features/schedule/store');
 const { useStudyStore } = require('@/features/study/store') as typeof import('@/features/study/store');
+const { useAcademicStore } = require('@/features/studyCenter/stores') as typeof import('@/features/studyCenter/stores');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const unix = (y: number, m: number, d: number, h: number, min: number) => Math.floor(new Date(y, m - 1, d, h, min).getTime() / 1000);
@@ -52,6 +53,28 @@ const USER = {
   learner_groups: [{ name: 'MM-22-01' }],
   imagesUrls: { avatar: { '290x290': 'https://cdn.hero.study/a.jpg' } },
 };
+
+const SEMESTERS = [
+  { id: '11', semester_name: '2025-2026 kuzgi', begin_date: String(unix(2025, 9, 1, 0, 0)), end_date: String(unix(2026, 1, 20, 0, 0)), current: '0', status: '2', rd_min: '50', limit_absence_all: '20' },
+  { id: '12', semester_name: '2026-2027 kuzgi', begin_date: String(unix(2026, 9, 1, 0, 0)), end_date: String(unix(2027, 1, 20, 0, 0)), current: '1', status: '2', rd_min: '50', limit_absence_all: '20', limit_absence_no_reason: '10' },
+  { id: '13', semester_name: 'Arxiv', status: '4' },
+];
+const lesson = (id: number, d: number, status: number, mark: string | null) => ({ id, status, mark, lesson_type: 1, lesson_name: `Mavzu ${id}`, schedule: [{ begin_time: String(unix(2026, 12, d, 9, 55)) }] });
+const GRADEBOOK = { settings: {}, resultSubjects: {
+  s1: {
+    admit: { subject_id: '301', lessons_count: '30', absence_count_all: '5', absence_count_no_reason: '3', allPercent: '16.7', avaibale_count_all: '1', admit: '1' },
+    subject: { name: 'Statistika', employee: { 9: 'Yusupov A.' }, load_id: '9001' },
+    rating: [{ mark: '78', rating_date: String(unix(2026, 10, 15, 0, 0)) }, { mark: '84', rating_date: String(unix(2026, 11, 20, 0, 0)) }],
+    rk: [{ mark: '70' }], rd: { mark: '79' }, e: null, final_grade: null,
+    events: [lesson(1, 1, 1, '80'), lesson(2, 8, 3, '0'), lesson(3, 10, 2, null), lesson(4, 15, 4, null), lesson(5, 17, 0, null)],
+  },
+  s2: {
+    admit: { subject_id: '302', lessons_count: '20', absence_count_all: '1', allPercent: '5', admit: '0' },
+    subject: { name: 'Xorijiy til', employee: {} },
+    rating: [], rk: [], rd: { mark: '45' },
+    events: [lesson(6, 2, 1, '90'), lesson(7, 9, 1, '75')],
+  },
+} };
 
 type Route = (url: URL, init?: RequestInit) => { status: number; body: unknown };
 function server(routes: Record<string, Route>) {
@@ -122,6 +145,27 @@ describe('map', () => {
     expect(mapProfile({ email: 'x@y.uz', learner_groups: 'G-1' })?.group).toBe('G-1');
   });
 
+  test('semestrlar: arxiv tashlanadi, joriysi tanlanadi', () => {
+    const list = mapSemesters(SEMESTERS);
+    expect(list.map((x) => x.id)).toEqual(['11', '12']);
+    expect(pickSemester(list)?.id).toBe('12');
+    expect(pickSemester(list.map((x) => ({ ...x, current: false })), '2025-11-01')?.id).toBe('11');
+  });
+
+  test('jurnal: reyting → joriy, rk → oraliq; reytingsiz fan — dars baholari; davomat holatlari', () => {
+    const gb = mapGradebook(GRADEBOOK, '2026-12-16');
+    const st = gb.grades.filter((g) => g.subject === 'Statistika');
+    expect(st.map((g) => `${g.type}:${g.score}`)).toEqual(['joriy:78', 'joriy:84', 'oraliq:70']);
+    expect(st[0].date).toBe('2026-10-15');
+    // Xorijiy tilda reyting yo'q — dars baholari (90, 75) joriy sifatida
+    expect(gb.grades.filter((g) => g.subject === 'Xorijiy til').map((g) => g.score)).toEqual([90, 75]);
+    const att = gb.attendance.filter((a) => a.subject === 'Statistika').map((a) => a.status);
+    expect(att).toEqual(['keldi', 'kelmadi', 'kechikdi', 'sababli']); // status 0 — belgilanmagan, olinmaydi
+    const sum = gb.subjects.find((x) => x.subject === 'Statistika')!;
+    expect(sum).toMatchObject({ teacher: 'Yusupov A.', rd: 79, lessons: 30, absences: 5, absencesNoReason: 3, absencePercent: 16.7, absencesLeft: 1, admitted: true });
+    expect(gb.subjects.find((x) => x.subject === 'Xorijiy til')!.admitted).toBe(false);
+  });
+
   test('weekRange — 7 kun', () => {
     const r = weekRange('2026-12-14');
     expect(r.endTime - r.beginTime).toBe(7 * 86400 - 60);
@@ -134,6 +178,7 @@ describe('sinxron (soxta Hero serveri)', () => {
     useHeroStore.setState({ connected: false, login: '', lastSync: null, lastError: null, diagnostics: null, autoSync: true });
     useScheduleStore.setState({ lessons: [{ id: 'old', day: 2, start: '08:30', end: '09:50', subject: 'Eski dars', room: '', teacher: '', type: 'Ma’ruza' }] });
     useSettingsStore.getState().setName('');
+    useAcademicStore.setState({ grades: [{ id: 'mine-grade', subject: 'Fizika', title: 'Qo‘lda', score: 90, maxScore: 100, weight: 1, type: 'joriy', date: '2026-12-01', createdAt: 1, semesterId: 'hero:12' }], attendance: [] });
     useStudyStore.setState({ tasks: [{ id: 'mine', title: 'Mening vazifam', kind: 'vazifa', subject: '', dueDate: null, priority: 'orta', note: '', done: false, createdAt: 1, completedAt: null }] });
   });
 
@@ -146,6 +191,8 @@ describe('sinxron (soxta Hero serveri)', () => {
     '/quiz/schedule-quiz-list': ok(QUIZ),
     '/homework/list': ok(HOMEWORK),
     '/users/current': ok(USER),
+    '/gradebook/semesters-list': ok(SEMESTERS),
+    '/gradebook/gradebook-data': (u) => (u.searchParams.get('semester_id') === '12' ? { status: 200, body: GRADEBOOK } : { status: 200, body: { resultSubjects: {} } }),
   });
 
   test('ulanish: login/parol saqlanadi, jadval, imtihon va vazifalar keladi, qo‘lda kiritilgan vazifa qoladi', async () => {
@@ -162,6 +209,14 @@ describe('sinxron (soxta Hero serveri)', () => {
     expect(useHeroStore.getState().connected).toBe(true);
     expect(useHeroStore.getState().profile?.group).toBe('MM-22-01');
     expect(useSettingsStore.getState().name).toBe('Aziz'); // salomlashish uchun ism
+    // Baholar va davomat akademik bo'limga tushdi
+    const ac = useAcademicStore.getState();
+    expect(ac.activeSemesterId).toBe('hero:12');
+    expect(ac.semesters.find((x) => x.id === 'hero:12')?.name).toBe('2026-2027 kuzgi (Hero)');
+    expect(ac.grades.filter((g) => g.semesterId === 'hero:12' && g.id.startsWith('hero:'))).toHaveLength(5);
+    expect(ac.attendance.filter((a) => a.semesterId === 'hero:12')).toHaveLength(6);
+    expect(ac.grades.find((g) => g.id === 'mine-grade')?.title).toBe('Qo‘lda');
+    expect(useHeroStore.getState().gradebook?.subjects).toHaveLength(2);
     expect(useHeroStore.getState().diagnostics).toContain('schedule/list: [2]');
     expect(useHeroStore.getState().diagnostics).not.toContain('Statistika'); // diagnostikada qiymatlar yo'q
   });
@@ -174,6 +229,7 @@ describe('sinxron (soxta Hero serveri)', () => {
     await syncHero({ fetchImpl: fn, now: NOW });
     const tasks = useStudyStore.getState().tasks;
     expect(tasks.filter((t) => t.externalId === 'hero:vazifa:501')).toHaveLength(1);
+    expect(useAcademicStore.getState().grades.filter((g) => g.semesterId === 'hero:12' && g.id.startsWith('hero:'))).toHaveLength(5); // takrorlanmadi
     expect(tasks.find((t) => t.externalId === 'hero:vazifa:501')!.done).toBe(true);
     expect(tasks).toHaveLength(5);
   });
@@ -255,5 +311,15 @@ describe('analyzeStudy', () => {
     expect(text).toContain('2 ta muddat');
     expect(text).toContain('darssiz');
     expect(a.weekMinutes).toBe(160);
+  });
+
+  test('jurnal tahlili: ruxsat yo‘q, qoldirish chegarasi, past RD', () => {
+    const gb = mapGradebook(GRADEBOOK, '2026-12-16');
+    const sem = mapSemesters(SEMESTERS)[1];
+    const text = analyzeStudy([], [], '2026-12-16', { semester: sem, subjects: gb.subjects }).insights.map((i) => i.text).join('\n');
+    expect(text).toContain('Imtihonga ruxsat yo‘q: Xorijiy til');
+    expect(text).toContain('Statistika: 5 ta qoldirilgan dars');
+    expect(text).toContain('Yana faqat 1 ta qoldirish mumkin');
+    expect(text).toContain('Xorijiy til — 45');
   });
 });
