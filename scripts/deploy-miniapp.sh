@@ -10,7 +10,10 @@ set -eu
 REPO="${MINIAPP_REPO:-mvbemp/PersonalStudyOS-MiniApp}"
 BASE="/${REPO#*/}"
 # Bot serveri (bot/ — Cloudflare Worker). Bo'sh bo'lsa, botdan jadval olish o'chiq bo'ladi.
-export EXPO_PUBLIC_BOT_API="${BOT_API:-$(cat "$(dirname "$0")/../bot/.url" 2>/dev/null || true)}"
+URL_FILE="$(dirname "$0")/../bot/.url"
+DEFAULT_BOT_API=""
+[ -f "$URL_FILE" ] && DEFAULT_BOT_API="$(cat "$URL_FILE")"
+export EXPO_PUBLIC_BOT_API="${BOT_API:-$DEFAULT_BOT_API}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(mktemp -d)"
 cd "$ROOT"
@@ -19,7 +22,7 @@ cp app.json "$OUT/app.json.bak"
 restore() { cp "$OUT/app.json.bak" "$ROOT/app.json"; }
 trap restore EXIT
 
-echo "1/3 Veb versiyani yig'ish ($BASE, bot: ${EXPO_PUBLIC_BOT_API:-yo'q})..."
+echo "1/3 Veb versiyani yig'ish ($BASE, bot: ${EXPO_PUBLIC_BOT_API:-yoq})..."
 node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync("app.json","utf8"));j.expo.experiments={...j.expo.experiments,baseUrl:process.argv[1]};fs.writeFileSync("app.json",JSON.stringify(j,null,2)+"\n")' "$BASE"
 rm -rf dist
 npx expo export --platform web
