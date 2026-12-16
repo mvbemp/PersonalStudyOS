@@ -12,6 +12,7 @@ import { FLOATING_BUTTON_SPACE, FloatingButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LessonCard } from '@/features/schedule/components/LessonCard';
 import { useScheduleStore } from '@/features/schedule/store';
+import { useHeroStore } from '@/features/hero/store';
 import { getDayName, getLessonsForDay, WEEK_DAYS } from '@/features/schedule/utils';
 import { saveAutoSnapshot } from '@/lib/backup';
 import { confirmAction } from '@/lib/confirm';
@@ -26,6 +27,7 @@ export function ScheduleView() {
 
   const lessons = useScheduleStore((s) => s.lessons);
   const clearAll = useScheduleStore((s) => s.clearAll);
+  const heroConnected = useHeroStore((s) => s.connected);
 
   // Boshida bugungi kun tanlangan bo'ladi
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDay());
@@ -51,6 +53,22 @@ export function ScheduleView() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: FLOATING_BUTTON_SPACE }]}>
+        <Pressable
+          onPress={() => router.push('/universitet/hero')}
+          style={({ pressed }) => [styles.photoCard, pressed && { opacity: 0.8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Universitet tizimidan avtomatik yangilash"
+        >
+          <View style={styles.photoIcon}>
+            <Ionicons name="sync-outline" size={20} color={colors.blue} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.photoTitle}>{heroConnected ? 'Hero bilan ulangan' : 'Universitetdan avtomatik (Hero)'}</Text>
+            <Text style={styles.photoText}>{heroConnected ? 'Jadval, imtihon va vazifalar o‘zi yangilanadi' : 'Bir marta kiring — jadval har hafta o‘zi keladi'}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
+
         <Pressable
           onPress={() => router.push('/dars-jadvali/rasmdan')}
           style={({ pressed }) => [styles.photoCard, pressed && { opacity: 0.8 }]}

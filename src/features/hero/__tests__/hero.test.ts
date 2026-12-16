@@ -1,0 +1,227 @@
+// HERO INTEGRATSIYASI TESTLARI: xaritalash, sinxron (soxta server), qayta kirish, xavfsizlik, tahlil.
+
+import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+
+const mockMem = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async (k: string) => mockMem.get(k) ?? null),
+  setItemAsync: jest.fn(async (k: string, v: string) => void mockMem.set(k, v)),
+  deleteItemAsync: jest.fn(async (k: string) => void mockMem.delete(k)),
+}));
+jest.mock('@/lib/backup', () => ({ saveAutoSnapshot: jest.fn(async () => undefined) }));
+jest.mock('@/features/ai/request', () => ({ aiJson: jest.fn() }));
+
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { mapExams, mapHomework, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
+const { connectHero, syncHero, autoSyncHero, shape } = require('@/features/hero/sync') as typeof import('@/features/hero/sync');
+const { loadCredentials } = require('@/features/hero/credentials') as typeof import('@/features/hero/credentials');
+const { useHeroStore } = require('@/features/hero/store') as typeof import('@/features/hero/store');
+const { analyzeStudy } = require('@/features/hero/analysis') as typeof import('@/features/hero/analysis');
+const { useScheduleStore } = require('@/features/schedule/store') as typeof import('@/features/schedule/store');
+const { useStudyStore } = require('@/features/study/store') as typeof import('@/features/study/store');
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+const unix = (y: number, m: number, d: number, h: number, min: number) => Math.floor(new Date(y, m - 1, d, h, min).getTime() / 1000);
+const person = { sur_name_kz: 'Siddiqova', first_name_kz: 'Farangizxon', last_name_kz: 'Ravshanjon Qizi', sur_name_ru: 'Сиддикова' };
+
+// Foydalanuvchi skrinshotidagi darslar, Hero formatida
+const SCHEDULE = [
+  { day: String(unix(2026, 12, 17, 0, 0)), holiday: null, events: [
+    { begin_time: unix(2026, 12, 17, 9, 55), end_time: unix(2026, 12, 17, 11, 15), subject: { name: 'Sanoat iqtisodiyoti' }, subjectType: { name: 'Seminar' }, auditorium: { aud_num: 'B-302', campus: { num: 'B bino' } }, employee: { person } },
+    { begin_time: unix(2026, 12, 17, 12, 45), end_time: unix(2026, 12, 17, 14, 5), subject: { name: 'Statistika' }, subjectType: { name: 'Maruza' }, auditorium: { aud_num: 'D-310' }, employee: { person: { sur_name_kz: 'YUSUPOV', first_name_kz: 'ABBOSXON', last_name_kz: 'ALIYEVICH' } } },
+  ] },
+  { day: String(unix(2026, 12, 18, 0, 0)), holiday: null, events: [
+    { begin_time: unix(2026, 12, 18, 9, 55), end_time: unix(2026, 12, 18, 11, 15), subject: { name: 'Xorijiy til' }, subjectType: { name: 'Amaliy mashgulot' }, auditorium: { aud_num: 'A-404' }, employee: {} },
+  ] },
+];
+const QUIZ = { count: 2, data: {
+  a: { schedule_id: '77', schedule_begin_time: String(unix(2026, 12, 22, 10, 0)), schedule_end_time: String(unix(2026, 12, 22, 11, 20)), subject_name: 'Statistika', subject_control_type_name: 'Oraliq nazorat', quiz_name: 'ON-1', lastQuizUserResult: {} },
+  b: { schedule_id: '78', schedule_begin_time: String(unix(2026, 12, 1, 10, 0)), schedule_end_time: String(unix(2026, 12, 1, 11, 0)), subject_name: 'Xorijiy til', subject_control_type_name: 'Oraliq nazorat', quiz_name: 'ON-1', lastQuizUserResult: { status: 1 } },
+} };
+const HOMEWORK = { count_items: 2, data: [
+  { homework_working_id: 501, theme_name: 'Regressiya tahlili', subject: { name: 'Statistika' }, time: String(unix(2026, 12, 19, 23, 59)), status_name: 'Новое', rating: null, homework_learner: {} },
+  { homework_working_id: 502, theme_name: 'Essay', subject: { name: 'Xorijiy til' }, time: String(unix(2026, 12, 10, 23, 59)), status_name: 'Проверено', rating: 85, homework_learner: {} },
+] };
+
+type Route = (url: URL, init?: RequestInit) => { status: number; body: unknown };
+function server(routes: Record<string, Route>) {
+  const calls: { url: string; auth: string | null }[] = [];
+  const fn = (async (input: string, init?: RequestInit) => {
+    const url = new URL(input);
+    const auth = (init?.headers as Record<string, string> | undefined)?.Authorization ?? null;
+    calls.push({ url: input, auth });
+    const key = url.pathname.replace('/v1', '');
+    const r = routes[key]?.(url, init) ?? { status: 404, body: { message: 'Not found' } };
+    return new Response(JSON.stringify(r.body), { status: r.status });
+  }) as unknown as typeof fetch;
+  return { fn, calls };
+}
+const ok = (body: unknown): Route => () => ({ status: 200, body });
+const NOW = new Date(2026, 11, 16, 21, 30); // chorshanba
+
+describe('map', () => {
+  test('toDate: unix soniya, millisekund, ISO; "08:30" — null', () => {
+    expect(toDate(unix(2026, 12, 17, 9, 55))?.getHours()).toBe(9);
+    expect(toDate(String(unix(2026, 12, 17, 9, 55) * 1000))?.getMinutes()).toBe(55);
+    expect(toDate('2026-12-17 09:55:00')?.getDate()).toBe(17);
+    expect(toDate('08:30')).toBeNull();
+  });
+
+  test('o‘qituvchi ismi: Familiya Ism Otasining ismi (kz → ru → en)', () => {
+    expect(personName(person)).toBe('Siddiqova Farangizxon Ravshanjon Qizi');
+    expect(personName({ sur_name_ru: 'Иванов', first_name_ru: 'Иван' })).toBe('Иванов Иван');
+    expect(personName(null)).toBe('');
+  });
+
+  test('darslar: sana, kun, vaqt, xona, o‘qituvchi, tur', () => {
+    const { lessons } = mapScheduleDays(SCHEDULE);
+    expect(lessons).toHaveLength(3);
+    expect(lessons[0]).toMatchObject({ date: '2026-12-17', day: 4, start: '09:55', end: '11:15', subject: 'Sanoat iqtisodiyoti', room: 'B-302 · B bino', teacher: 'Siddiqova Farangizxon Ravshanjon Qizi', type: 'Seminar' });
+    expect(lessons[1].type).toBe('Ma’ruza');
+    expect(lessons[2]).toMatchObject({ day: 5, type: 'Amaliyot', teacher: '' });
+  });
+
+  test('darslar: "HH:MM" vaqtlar va sanasi kun maydonida bo‘lsa ham', () => {
+    const { lessons } = mapScheduleDays([{ day: '2026-12-21', events: [{ begin_time: '08:30', end_time: '09:50', subject: { name: 'X' } }] }]);
+    expect(lessons[0]).toMatchObject({ date: '2026-12-21', day: 1, start: '08:30' });
+  });
+
+  test('imtihonlar: o‘tgan/topshirilgan — bajarilgan, kelajakdagi — ochiq', () => {
+    const e = mapExams(QUIZ, '2026-12-16');
+    const st = e.find((x) => x.subject === 'Statistika')!;
+    expect(st).toMatchObject({ externalId: 'hero:imtihon:77', kind: 'imtihon', title: 'Oraliq nazorat', dueDate: '2026-12-22', done: false });
+    expect(st.note).toContain('10:00–11:20');
+    expect(e.find((x) => x.subject === 'Xorijiy til')!.done).toBe(true);
+  });
+
+  test('uy vazifalari: muddat, baho bilan — bajarilgan', () => {
+    const h = mapHomework(HOMEWORK);
+    expect(h[0]).toMatchObject({ externalId: 'hero:vazifa:501', title: 'Regressiya tahlili', subject: 'Statistika', dueDate: '2026-12-19', done: false });
+    expect(h[1]).toMatchObject({ done: true });
+    expect(h[1].note).toContain('Baho: 85');
+  });
+
+  test('weekRange — 7 kun', () => {
+    const r = weekRange('2026-12-14');
+    expect(r.endTime - r.beginTime).toBe(7 * 86400 - 60);
+  });
+});
+
+describe('sinxron (soxta Hero serveri)', () => {
+  beforeEach(() => {
+    mockMem.clear();
+    useHeroStore.setState({ connected: false, login: '', lastSync: null, lastError: null, diagnostics: null, autoSync: true });
+    useScheduleStore.setState({ lessons: [{ id: 'old', day: 2, start: '08:30', end: '09:50', subject: 'Eski dars', room: '', teacher: '', type: 'Ma’ruza' }] });
+    useStudyStore.setState({ tasks: [{ id: 'mine', title: 'Mening vazifam', kind: 'vazifa', subject: '', dueDate: null, priority: 'orta', note: '', done: false, createdAt: 1, completedAt: null }] });
+  });
+
+  const routes = (): Record<string, Route> => ({
+    '/users/login': (_u, init) => {
+      const b = JSON.parse(String(init?.body));
+      return b.email === 'talaba' && b.pass === 'sir' ? { status: 200, body: { token: 'T1' } } : { status: 422, body: [{ message: 'Введен неверный логин или пароль.' }] };
+    },
+    '/schedule/list': ok(SCHEDULE),
+    '/quiz/schedule-quiz-list': ok(QUIZ),
+    '/homework/list': ok(HOMEWORK),
+  });
+
+  test('ulanish: login/parol saqlanadi, jadval, imtihon va vazifalar keladi, qo‘lda kiritilgan vazifa qoladi', async () => {
+    const { fn, calls } = server(routes());
+    const r = await connectHero('talaba', 'sir', fn);
+    expect(r).toMatchObject({ lessons: 3, exams: 2, homework: 2, scheduleChanged: true, errors: [] });
+    expect(await loadCredentials()).toEqual({ login: 'talaba', password: 'sir' });
+    expect(calls.find((c) => c.url.includes('/schedule/list'))?.auth).toBe('Bearer T1');
+    const subjects = useScheduleStore.getState().lessons.map((l) => l.subject);
+    expect(subjects).not.toContain('Eski dars'); // Hero butun haftani beradi
+    expect(subjects).toContain('Statistika');
+    const tasks = useStudyStore.getState().tasks;
+    expect(tasks.map((t) => t.title)).toEqual(expect.arrayContaining(['Mening vazifam', 'Oraliq nazorat', 'Regressiya tahlili', 'Essay']));
+    expect(useHeroStore.getState().connected).toBe(true);
+    expect(useHeroStore.getState().diagnostics).toContain('schedule/list: [2]');
+    expect(useHeroStore.getState().diagnostics).not.toContain('Statistika'); // diagnostikada qiymatlar yo'q
+  });
+
+  test('qayta sinxron: takrorlanmaydi; foydalanuvchi «bajarildi» deb belgilagani saqlanadi', async () => {
+    const { fn } = server(routes());
+    await connectHero('talaba', 'sir', fn);
+    const hw = useStudyStore.getState().tasks.find((t) => t.externalId === 'hero:vazifa:501')!;
+    useStudyStore.getState().toggleTask(hw.id);
+    await syncHero({ fetchImpl: fn, now: NOW });
+    const tasks = useStudyStore.getState().tasks;
+    expect(tasks.filter((t) => t.externalId === 'hero:vazifa:501')).toHaveLength(1);
+    expect(tasks.find((t) => t.externalId === 'hero:vazifa:501')!.done).toBe(true);
+    expect(tasks).toHaveLength(5);
+  });
+
+  test('noto‘g‘ri parol — tushunarli xato, hech narsa saqlanmaydi', async () => {
+    const { fn } = server(routes());
+    await expect(connectHero('talaba', 'xato', fn)).rejects.toThrow('Login yoki parol noto‘g‘ri');
+    expect(await loadCredentials()).toBeNull();
+    expect(useScheduleStore.getState().lessons[0].subject).toBe('Eski dars');
+  });
+
+  test('token eskirsa — saqlangan parol bilan o‘zi qayta kiradi', async () => {
+    let logins = 0;
+    const r = routes();
+    const { fn } = server({
+      ...r,
+      '/users/login': (u, i) => {
+        logins++;
+        return { status: 200, body: { token: `T${logins}` } };
+      },
+      // eskirgan T1 — ikkala usulda ham (Bearer va ?access-token) rad etiladi
+      '/schedule/list': (u, i) => ((i?.headers as Record<string, string>)?.Authorization === 'Bearer T1' || u.searchParams.get('access-token') === 'T1' ? { status: 401, body: { status: 401 } } : { status: 200, body: SCHEDULE }),
+    });
+    await connectHero('talaba', 'sir', fn); // T1 bilan — 401 → qayta kirish → T2
+    expect(logins).toBe(2);
+    expect(useHeroStore.getState().lastSync?.lessons).toBe(3);
+  });
+
+  test('xavfsizlik: format tanilmasa jadval o‘zgarmaydi; bitta bo‘lim xatosi boshqalarini to‘xtatmaydi', async () => {
+    const { fn } = server({ ...routes(), '/schedule/list': ok([{ day: 'x', events: [{ foo: 1 }, { bar: 2 }] }]), '/homework/list': () => ({ status: 500, body: { message: 'Server error' } }) });
+    const r = await connectHero('talaba', 'sir', fn);
+    expect(useScheduleStore.getState().lessons.map((l) => l.subject)).toEqual(['Eski dars']);
+    expect(r.errors.some((e) => e.includes('formati tanilmadi'))).toBe(true);
+    expect(r.errors.some((e) => e.startsWith('Uy vazifalari'))).toBe(true);
+    expect(r.exams).toBe(2);
+  });
+
+  test('autoSync: yaqinda yangilangan bo‘lsa qayta so‘ramaydi; ulanmagan bo‘lsa hech narsa qilmaydi', async () => {
+    await autoSyncHero(NOW); // ulanmagan
+    const { fn, calls } = server(routes());
+    await connectHero('talaba', 'sir', fn);
+    const n = calls.length;
+    useHeroStore.getState().set({ lastSync: { ...useHeroStore.getState().lastSync!, at: Date.now(), week: '2026-12-14' } });
+    await autoSyncHero(NOW);
+    expect(calls.length).toBe(n);
+  });
+
+  test('shape — faqat tuzilish', () => {
+    expect(shape({ a: [{ name: 'Ali' }], b: 1 })).toBe('{a:[1] {name:string}, b:number}');
+  });
+});
+
+describe('analyzeStudy', () => {
+  test('yaqin imtihon, muddati o‘tgan vazifa va darssiz kun tavsiyalari', () => {
+    const base = { priority: 'orta' as const, note: '', createdAt: 1, completedAt: null, done: false };
+    const tasks = [
+      { ...base, id: '1', kind: 'imtihon' as const, title: 'Oraliq nazorat', subject: 'Statistika', dueDate: '2026-12-18' },
+      { ...base, id: '2', kind: 'vazifa' as const, title: 'Essay', subject: 'Xorijiy til', dueDate: '2026-12-10' },
+      { ...base, id: '3', kind: 'vazifa' as const, title: 'Regressiya', subject: 'Statistika', dueDate: '2026-12-18' },
+    ];
+    const lessons = [
+      { id: 'a', day: 4, start: '12:45', end: '14:05', subject: 'Statistika', room: '', teacher: '', type: 'Ma’ruza' as const },
+      { id: 'b', day: 5, start: '08:30', end: '09:50', subject: 'Statistika', room: '', teacher: '', type: 'Seminar' as const },
+    ];
+    const a = analyzeStudy(tasks, lessons, '2026-12-16');
+    expect(a.upcomingExams.map((e) => e.id)).toEqual(['1']);
+    expect(a.overdue.map((t) => t.id)).toEqual(['2']);
+    const text = a.insights.map((i) => i.text).join('\n');
+    expect(text).toContain('Statistika');
+    expect(text).toContain('2 kundan keyin');
+    expect(text).toContain('muddati o‘tgan');
+    expect(text).toContain('2 ta muddat');
+    expect(text).toContain('darssiz');
+    expect(a.weekMinutes).toBe(160);
+  });
+});

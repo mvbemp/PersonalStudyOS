@@ -1,0 +1,98 @@
+// HERO STUDY SPACE INTEGRATSIYASI: kirish → jadval/imtihon/vazifalar keladi → tahlil → qayta ochilganda
+// login/parol o'zi to'ldiriladi. Soxta Hero serveri (CDP Fetch). Ixtiyoriy: HERO_REAL=1 — haqiqiy serverga
+// noto'g'ri parol bilan bitta so'rov (CORS va xato xabarini tekshirish).
+import { sleep, startBrowser } from './lib.mjs';
+
+const b = await startBrowser('hero', 9399);
+const { ev, go, has, check, clickText, send, type } = b;
+
+const unix = (y, m, d, h, mi) => Math.floor(new Date(y, m - 1, d, h, mi).getTime() / 1000);
+const now = new Date();
+const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) + (now.getDay() === 0 || now.getDay() === 6 ? 7 : 0));
+const at = (offset, h, mi) => unix(mon.getFullYear(), mon.getMonth() + 1, mon.getDate() + offset, h, mi);
+const SCHEDULE = [
+  { day: String(at(3, 0, 0)), events: [
+    { begin_time: at(3, 9, 55), end_time: at(3, 11, 15), subject: { name: 'Sanoat iqtisodiyoti' }, subjectType: { name: 'Seminar' }, auditorium: { aud_num: 'B-302' }, employee: { person: { sur_name_kz: 'Siddiqova', first_name_kz: 'Farangizxon' } } },
+    { begin_time: at(3, 12, 45), end_time: at(3, 14, 5), subject: { name: 'Statistika' }, subjectType: { name: 'Maruza' }, auditorium: { aud_num: 'D-310' }, employee: {} },
+  ] },
+  { day: String(at(4, 0, 0)), events: [{ begin_time: at(4, 8, 30), end_time: at(4, 9, 50), subject: { name: 'Statistika' }, subjectType: { name: 'Seminar' }, auditorium: { aud_num: 'A-305' }, employee: {} }] },
+];
+const inDays = (n, h) => unix(now.getFullYear(), now.getMonth() + 1, now.getDate() + n, h, 0);
+const QUIZ = { count: 1, data: { a: { schedule_id: '77', schedule_begin_time: String(inDays(2, 10)), schedule_end_time: String(inDays(2, 11)), subject_name: 'Statistika', subject_control_type_name: 'Oraliq nazorat', quiz_name: 'ON-1', lastQuizUserResult: {} } } };
+const HOMEWORK = { data: [{ homework_working_id: 501, theme_name: 'Regressiya tahlili', subject: { name: 'Statistika' }, time: String(inDays(3, 23)), status_name: 'Новое', homework_learner: {} }] };
+
+const b64 = (s) => Buffer.from(s).toString('base64');
+const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' }, { name: 'Content-Type', value: 'application/json' }];
+const seen = [];
+b.onFetchPaused(({ requestId, request }) => {
+  if (request.method === 'OPTIONS') return send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: cors });
+  const u = new URL(request.url);
+  seen.push(`${request.method} ${u.pathname} ${request.headers.Authorization || ''}`);
+  let code = 200, body = {};
+  if (u.pathname.endsWith('/users/login')) {
+    const p = JSON.parse(request.postData || '{}');
+    if (p.email === 'talaba' && p.pass === 'sir123') body = { token: 'TOKEN-1' };
+    else { code = 422; body = [{ message: 'Введен неверный логин или пароль.' }]; }
+  } else if (u.pathname.endsWith('/schedule/list')) body = SCHEDULE;
+  else if (u.pathname.endsWith('/quiz/schedule-quiz-list')) body = QUIZ;
+  else if (u.pathname.endsWith('/homework/list')) body = HOMEWORK;
+  send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: cors, body: b64(JSON.stringify(body)) });
+});
+
+if (process.env.HERO_REAL === '1') {
+  console.log('== Haqiqiy Hero serveri (noto‘g‘ri parol, CORS)');
+  await go('/universitet/hero', 5000);
+  await type(`document.querySelector('input[autocomplete="username"]')`, 'pso-test-mavjud-emas');
+  await type(`document.querySelector('input[type="password"]')`, 'notogri-parol');
+  await clickText('Ulanish');
+  for (let i = 0; i < 20 && !(await ev(`window.__alerts.length > 0`)); i++) await sleep(500);
+  await check('Haqiqiy server: brauzerdan javob keldi (CORS ishlaydi), xato tushunarli', ev(`window.__alerts.some(a => a.includes('Login yoki parol noto‘g‘ri'))`));
+}
+
+await send('Fetch.enable', { patterns: [{ urlPattern: '*api.kokand.hero.study*' }] });
+
+console.log('\n== Kirish');
+await go('/', 5000);
+await ev(`localStorage.clear(); true`);
+await go('/profil', 4000);
+await check('Profil’da «Universitet tizimi (Hero)»', has('Universitet tizimi (Hero)'));
+await go('/universitet/hero', 4000);
+await type(`document.querySelector('input[autocomplete="username"]')`, 'talaba');
+await type(`document.querySelector('input[type="password"]')`, 'xato');
+await clickText('Ulanish');
+await sleep(1500);
+await check('Noto‘g‘ri parol — tushunarli xato', ev(`window.__alerts.some(a => a.includes('Login yoki parol noto‘g‘ri'))`));
+await ev(`(() => { const i=document.querySelector('input[type="password"]'); i.focus(); i.select(); return true; })()`);
+await send('Input.insertText', { text: 'sir123' });
+await sleep(300);
+await ev(`window.__alerts=[]; true`);
+await clickText('Ulanish');
+for (let i = 0; i < 20 && !(await has('Ulangan: talaba')); i++) await sleep(500);
+await check('Ulandi', has('Ulangan: talaba'));
+await check('Token bilan so‘raldi (Bearer)', Promise.resolve(seen.some((s) => s.includes('/schedule/list Bearer TOKEN-1'))));
+await check('Natija: 3 dars, 1 imtihon, 1 vazifa', ev(`window.__alerts.some(a => a.includes('3 ta dars') && a.includes('1 ta imtihon') && a.includes('1 ta uy vazifasi'))`));
+const st = await ev(`({ s: JSON.parse(localStorage.getItem('pso.schedule')).state.lessons, t: JSON.parse(localStorage.getItem('pso.study')).state.tasks })`);
+await check('Jadval Hero’dan almashtirildi', st.s.length === 3 && st.s.some((l) => l.subject === 'Sanoat iqtisodiyoti' && l.teacher === 'Siddiqova Farangizxon'));
+await check('Imtihon va vazifa ilovaga qo‘shildi', st.t.some((t) => t.kind === 'imtihon' && t.externalId === 'hero:imtihon:77') && st.t.some((t) => t.externalId === 'hero:vazifa:501'));
+await check('Tahlil: yaqin imtihon va vazifa tavsiyasi', ev(`document.body.innerText.includes('2 kundan keyin') && document.body.innerText.includes('Regressiya tahlili')`));
+await b.shot('hero-ulangan');
+
+console.log('\n== Boshqa bo‘limlarda ishlatiladi');
+await go('/', 5000);
+await check('Bosh sahifa: eng yaqin imtihon Hero’dan', has('Statistika'));
+
+console.log('\n== Qayta kirish: login/parol o‘zi to‘ldiriladi');
+await go('/universitet/hero', 4000);
+await clickText('Hero’dan uzish');
+await sleep(1000);
+await check('Uzildi — kirish formasi', has('Hero’ga kirish'));
+// Uzishda parol o'chadi (login maydonda qoladi); qayta ulanib, keyin ilovani qayta ochamiz
+await check('Uzilgandan keyin parol o‘chirildi', ev(`document.querySelector('input[type="password"]').value === '' && !localStorage.getItem('pso.hero.cred')`));
+await type(`document.querySelector('input[type="password"]')`, 'sir123');
+await clickText('Ulanish');
+for (let i = 0; i < 20 && !(await has('Ulangan: talaba')); i++) await sleep(500);
+await ev(`(() => { const s=JSON.parse(localStorage.getItem('pso.hero')); s.state.connected=false; localStorage.setItem('pso.hero', JSON.stringify(s)); return true; })()`);
+await go('/universitet/hero', 4000);
+await check('Login va parol formaga o‘zi to‘ldirildi', ev(`document.querySelector('input[autocomplete="username"]').value === 'talaba' && document.querySelector('input[type="password"]').value === 'sir123'`));
+
+b.done();

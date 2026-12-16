@@ -40,6 +40,7 @@ export const STORAGE_KEYS = {
   lectures: 'pso.maruzalar',
   life: 'pso.hayot',
   health: 'pso.salomatlik',
+  hero: 'pso.hero',
 } as const;
 
 export const RESCUE_PREFIX = 'pso.xavfsiz-nusxa.';

@@ -14,6 +14,8 @@ import { textSize, useColors, useScheme } from '@/theme';
 import { FONT_ASSETS, fonts } from '@/theme/fonts';
 import { initTelegram, isTelegram, setTelegramBack } from '@/lib/telegram';
 import { syncScheduleFromBot } from '@/features/schedule/botSync';
+import { autoSyncHero } from '@/features/hero/sync';
+import { AppState } from 'react-native';
 
 // Kutilmagan xato bo'lsa — tushunarli o'zbekcha ekran (Expo Router shu nomdagi eksportni ishlatadi)
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
@@ -39,6 +41,19 @@ function TelegramBridge({ background }: { background: string }) {
     const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
     return setTelegramBack(pathname !== '/', back);
   }, [pathname]);
+  return null;
+}
+
+// Hero (universitet tizimi): ilova ochilganda va qaytganda — 3 soatda bir martadan ko'p emas
+function HeroAutoSync() {
+  useEffect(() => {
+    const t = setTimeout(() => void autoSyncHero(), 2500); // ma'lumotlar xotiradan o'qilib bo'lsin
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && void autoSyncHero());
+    return () => {
+      clearTimeout(t);
+      sub.remove();
+    };
+  }, []);
   return null;
 }
 
@@ -69,6 +84,7 @@ export default function RootLayout() {
       <TelegramBridge background={colors.background} />
       <AppLock>
         <NotificationSync />
+        <HeroAutoSync />
         <FinanceSync />
         <Stack
           screenOptions={{
@@ -110,6 +126,7 @@ export default function RootLayout() {
           <Stack.Screen name="mening-oqishim/vazifa" options={{ title: 'Vazifa', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/dars" options={{ title: 'Dars', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/rasmdan" options={{ title: 'Jadval rasmdan' }} />
+          <Stack.Screen name="universitet/hero" options={{ title: 'Universitet tizimi (Hero)' }} />
           <Stack.Screen name="moliya/amal" options={{ title: 'Yozuv', presentation: 'modal' }} />
           <Stack.Screen name="moliya/byudjet" options={{ title: 'Byudjet va limitlar' }} />
           <Stack.Screen name="moliya/jamgarma" options={{ title: 'Jamg‘arma maqsadlari' }} />

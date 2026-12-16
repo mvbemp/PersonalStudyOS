@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import { createId } from '@/lib/id';
 import { persistOptions, type Migrations } from '@/lib/persist';
 import { STORAGE_KEYS } from '@/lib/storage';
-import type { Task, TaskInput } from './types';
+import type { ExternalTaskInput, Task, TaskInput } from './types';
 
 // Vazifalar ma'lumotlari migratsiyalari
 export const STUDY_MIGRATIONS: Migrations = {
@@ -24,11 +24,14 @@ type StudyState = {
   deleteTask: (id: string) => void;
   clearCompleted: () => void;
   clearAll: () => void;
+  // Tashqi manba (Hero) bilan sinxron: prefix bilan boshlanadigan yozuvlar yangilanadi/qo'shiladi;
+  // manbada endi yo'q va bajarilmaganlari o'chiriladi. Qo'lda qo'shilgan vazifalarga tegilmaydi.
+  syncExternal: (prefix: string, items: ExternalTaskInput[]) => { added: number; updated: number; removed: number };
 };
 
 export const useStudyStore = create<StudyState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       tasks: [],
 
       addTask: (input) => {
@@ -52,6 +55,37 @@ export const useStudyStore = create<StudyState>()(
       deleteTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
       clearCompleted: () => set((s) => ({ tasks: s.tasks.filter((t) => !t.done) })),
       clearAll: () => set({ tasks: [] }),
+
+      syncExternal: (prefix, items) => {
+        const incoming = new Map(items.map((i) => [i.externalId, i]));
+        let added = 0, updated = 0, removed = 0;
+        const now = Date.now();
+        const kept: Task[] = [];
+        for (const t of get().tasks) {
+          if (!t.externalId?.startsWith(prefix)) {
+            kept.push(t);
+            continue;
+          }
+          const inc = incoming.get(t.externalId);
+          if (!inc) {
+            if (t.done) kept.push(t); // bajarilganlar tarix uchun qoladi
+            else removed++;
+            continue;
+          }
+          incoming.delete(t.externalId);
+          const done = t.done || Boolean(inc.done); // foydalanuvchi belgilagan "bajarildi" saqlanadi
+          const next: Task = { ...t, title: inc.title, subject: inc.subject, dueDate: inc.dueDate, note: inc.note, kind: inc.kind ?? t.kind, done, completedAt: done ? (t.completedAt ?? now) : null };
+          if (JSON.stringify(next) !== JSON.stringify(t)) updated++;
+          kept.push(next);
+        }
+        for (const inc of incoming.values()) {
+          const { done, ...input } = inc;
+          kept.push({ ...input, kind: input.kind ?? 'vazifa', id: createId(), done: Boolean(done), createdAt: now, completedAt: done ? now : null });
+          added++;
+        }
+        set({ tasks: kept });
+        return { added, updated, removed };
+      },
     }),
     persistOptions<StudyState>({ name: STORAGE_KEYS.study, version: 2, migrations: STUDY_MIGRATIONS }),
   ),

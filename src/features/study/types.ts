@@ -26,6 +26,12 @@ export type Task = {
   done: boolean;
   createdAt: number; // yaratilgan vaqt (millisekund)
   completedAt: number | null;
+  // Tashqi manbadan kelgan yozuv (masalan, "hero:imtihon:123", "hero:vazifa:456") — qayta sinxronda
+  // takrorlanmaydi va yangilanadi. Qo'lda qo'shilgan vazifalarda yo'q.
+  externalId?: string;
 };
+
+// Tashqi manbadan kelgan vazifa/imtihon (sinxron uchun)
+export type ExternalTaskInput = TaskInput & { externalId: string; done?: boolean };
 
 export type TaskInput = Pick<Task, 'title' | 'subject' | 'dueDate' | 'priority' | 'note'> & { kind?: TaskKind };
