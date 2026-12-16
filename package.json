@@ -75,7 +75,8 @@
       "<rootDir>/jest.setup.js"
     ],
     "testMatch": [
-      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
+      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)",
+      "<rootDir>/bot/test/**/*.test.ts"
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|@noble/.*)"

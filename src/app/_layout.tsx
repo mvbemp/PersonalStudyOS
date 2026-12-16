@@ -13,6 +13,7 @@ import { useFonts } from 'expo-font';
 import { textSize, useColors, useScheme } from '@/theme';
 import { FONT_ASSETS, fonts } from '@/theme/fonts';
 import { initTelegram, isTelegram, setTelegramBack } from '@/lib/telegram';
+import { syncScheduleFromBot } from '@/features/schedule/botSync';
 
 // Kutilmagan xato bo'lsa — tushunarli o'zbekcha ekran (Expo Router shu nomdagi eksportni ishlatadi)
 export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
@@ -21,6 +22,18 @@ export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen';
 function TelegramBridge({ background }: { background: string }) {
   const pathname = usePathname();
   useEffect(() => initTelegram(background), [background]);
+  // Botga yuborilgan jadval rasmlari: ochilganda va ilovaga qaytilganda tekshiriladi
+  useEffect(() => {
+    if (!isTelegram()) return;
+    const run = () => void syncScheduleFromBot();
+    const t = setTimeout(run, 1200); // ma'lumotlar xotiradan o'qilib bo'lsin
+    const onVisible = () => document.visibilityState === 'visible' && run();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
   useEffect(() => {
     if (!isTelegram()) return;
     const back = () => (router.canGoBack() ? router.back() : router.replace('/'));

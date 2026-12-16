@@ -12,6 +12,7 @@ import { Linking, Platform } from 'react-native';
 
 type TelegramWebApp = {
   platform?: string;
+  initData?: string; // imzolangan foydalanuvchi ma'lumoti — bot serveri shu bilan kimligingizni tekshiradi
   version?: string;
   ready?: () => void;
   expand?: () => void;
@@ -32,6 +33,10 @@ export function telegramWebApp(): TelegramWebApp | null {
 }
 
 export const isTelegram = () => telegramWebApp() !== null;
+
+export function telegramInitData(): string | null {
+  return telegramWebApp()?.initData || null;
+}
 
 // Telegram'ning telefon ilovalari (Android/iOS) — bu yerda brauzer orqali fayl yuklab olib bo'lmaydi
 export function isTelegramMobile(): boolean {
