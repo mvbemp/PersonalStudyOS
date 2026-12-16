@@ -20,6 +20,7 @@ export function TimeField({ label, value, onChange }: Props) {
   return (
     <TextField
       label={label}
+      containerStyle={{ flex: 1 }}
       value={value}
       onChangeText={(text) => onChange(formatTimeInput(text))}
       placeholder="08:30"

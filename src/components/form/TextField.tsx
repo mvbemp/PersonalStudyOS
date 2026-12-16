@@ -2,20 +2,21 @@ import type { ReactNode } from 'react';
 // Matn kiritish maydoni: tepasida nom (label), pastida kiritish oynasi.
 // Barcha formalarda bir xil ko'rinish uchun shu komponentdan foydalanamiz.
 
-import { type StyleProp, type TextInputProps, type TextStyle, View } from 'react-native';
+import { type StyleProp, type TextInputProps, type TextStyle, View, type ViewStyle } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { makeStyles, radius, spacing, textSize, useColors } from '@/theme';
 
 type Props = TextInputProps & {
   label: string;
   optional?: boolean; // "(ixtiyoriy)" yozuvini ko'rsatish
+  containerStyle?: StyleProp<ViewStyle>; // tashqi quti (masalan, qatorda yonma-yon turish uchun { flex: 1 })
 };
 
-export function TextField({ label, optional, style, ...inputProps }: Props) {
+export function TextField({ label, optional, style, containerStyle, ...inputProps }: Props) {
   const styles = useStyles();
   const colors = useColors();
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, containerStyle]}>
       {label ? (
         <Text style={styles.label}>
           {label}
@@ -39,8 +40,9 @@ export function FieldLabel({ children, style }: { children: ReactNode; style?: S
 }
 
 const useStyles = makeStyles((colors) => ({
+  // flex: 1 bu yerda BO'LMASLIGI kerak: brauzerda (Telegram Mini App) ustun ichida maydonlar
+  // cho'zilib/siqilib, pastdagi elementlar ustiga chiqib qolardi. Qatorda kerak bo'lsa — containerStyle.
   field: {
-    flex: 1,
     marginBottom: spacing.md,
   },
   label: {

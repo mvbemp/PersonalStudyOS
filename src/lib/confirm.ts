@@ -1,8 +1,9 @@
 // "Rostdan ham o'chirasizmi?" kabi tasdiqlash oynasi.
-// Telefonda — tizim oynasi (Alert), brauzerda — window.confirm.
+// Telefonda — tizim oynasi (Alert), brauzerda — window.confirm, Telegram Mini App'da — Telegram oynasi.
 
 import { Alert, Platform } from 'react-native';
 import { haptics } from './haptics';
+import { telegramConfirm } from './telegram';
 
 type Options = {
   title: string;
@@ -19,7 +20,8 @@ export function confirmAction({
 }: Options): Promise<boolean> {
   if (destructive) haptics.warning();
   if (Platform.OS === 'web') {
-    return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+    const text = `${title}\n\n${message}`;
+    return telegramConfirm(text) ?? Promise.resolve(window.confirm(text));
   }
 
   return new Promise((resolve) => {

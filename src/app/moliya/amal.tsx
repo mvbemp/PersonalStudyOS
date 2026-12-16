@@ -171,6 +171,7 @@ export default function TransactionFormScreen() {
         <View style={[styles.amountBox, { borderColor: accent + '66' }]}>
           <TextField
             label=""
+            containerStyle={styles.amountField}
             value={amountText}
             onChangeText={(v) => {
               setAmountText(formatAmountInput(v));
@@ -279,11 +280,14 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.md,
     backgroundColor: colors.surface,
   },
+  amountField: { flex: 1 },
   amountInput: {
     fontSize: textSize.title1,
     fontWeight: '800',
     borderWidth: 0,
     backgroundColor: 'transparent',
+    // brauzerda (Mini App) ramka ichida ikkinchi ko'k ramka chiqmasin — tashqi ramka yetarli
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
   currency: { color: colors.textMuted, fontSize: textSize.body, fontWeight: '600', marginRight: spacing.sm, marginBottom: spacing.md },
   categories: {

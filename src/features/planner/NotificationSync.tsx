@@ -46,6 +46,7 @@ export async function runNotificationSync(): Promise<void> {
       events: usePlannerStore.getState().events,
       briefing: useProductivityStore.getState().briefing,
       life: lifeReminders(),
+      sundaySchedule: useScheduleStore.getState().photo.sundayReminder,
     },
     prefs,
   );
@@ -81,7 +82,7 @@ export function NotificationSync() {
     };
     schedule();
     const unsubs = [
-      useScheduleStore.subscribe((s, p) => s.lessons !== p.lessons && schedule()),
+      useScheduleStore.subscribe((s, p) => (s.lessons !== p.lessons || s.photo.sundayReminder !== p.photo.sundayReminder) && schedule()),
       useStudyStore.subscribe((s, p) => s.tasks !== p.tasks && schedule()),
       usePlannerStore.subscribe((s, p) => s.events !== p.events && schedule()),
       useSettingsStore.subscribe((s, p) => s.reminders !== p.reminders && schedule()),

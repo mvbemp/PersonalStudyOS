@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AiAvatar } from '@/components/AiAvatar';
 import { QuickAddSheet } from '@/components/QuickAddSheet';
 import { TodaySchedule } from '@/features/schedule/components/TodaySchedule';
+import { useScheduleStore } from '@/features/schedule/store';
 import { BriefingCard, HabitsCard } from '@/features/productivity/components/HomeCards';
 import { visibleHomeCards, type HomeCardId } from '@/features/settings/personalization';
 import { useSettingsStore } from '@/features/settings/store';
@@ -19,7 +20,7 @@ import { DailyProgress, NextExam } from '@/features/study/components/HomeInsight
 import { TodayTasks } from '@/features/study/components/TodayTasks';
 import { StudyCenterCard } from '@/features/studyCenter/components/StudyCenterCard';
 import { useNow } from '@/hooks/useNow';
-import { formatUzbekDate, getGreeting } from '@/lib/dates';
+import { formatUzbekDate, getGreeting, toISODate } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, MIN_TOUCH, radius, readableWidth, spacing, typography, useColors } from '@/theme';
 
@@ -51,6 +52,8 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
+        <SundayScheduleBanner now={now} />
+
         {cards.map((id) => (
           <HomeCard key={id} id={id} now={now} aiName={aiName} />
         ))}
@@ -72,6 +75,33 @@ export default function HomeScreen() {
       </Pressable>
       <QuickAddSheet visible={quickAdd} onClose={() => setQuickAdd(false)} />
     </SafeAreaView>
+  );
+}
+
+// YAKSHANBA: "kelasi hafta jadvali rasmini yuboring" — bugun allaqachon yangilangan bo'lsa ko'rinmaydi
+function SundayScheduleBanner({ now }: { now: Date }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const photo = useScheduleStore((s) => s.photo);
+  if (now.getDay() !== 0 || !photo.sundayReminder) return null;
+  if (photo.lastImportAt && toISODate(new Date(photo.lastImportAt)) === toISODate(now)) return null;
+  return (
+    <Pressable
+      onPress={() => router.push('/dars-jadvali/rasmdan')}
+      style={({ pressed }) => [styles.sunday, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+      accessibilityLabel="Kelasi hafta jadvali rasmini yuborish"
+    >
+      <View style={styles.sundayIcon}>
+        <Ionicons name="camera" size={22} color={colors.onAccent} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.sundayTitle}>Yangi hafta jadvali</Text>
+        <Text style={styles.sundayText}>Bugun yakshanba — jadval rasmini yuboring, darslaringiz o‘zi yangilanadi</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={colors.blue} />
+    </Pressable>
   );
 }
 
@@ -117,6 +147,20 @@ function HomeCard({ id, now, aiName }: { id: HomeCardId; now: Date; aiName: stri
 
 const useStyles = makeStyles((colors) => ({
   empty: { ...typography.subhead, color: colors.textMuted, textAlign: 'center', marginVertical: spacing.lg },
+  sunday: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.blue + '55',
+    backgroundColor: colors.blue + '14',
+  },
+  sundayIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
+  sundayTitle: { ...typography.headline, color: colors.text },
+  sundayText: { ...typography.footnote, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
   safe: { flex: 1, backgroundColor: colors.background },
   content: { ...readableWidth, padding: spacing.md, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm, marginBottom: spacing.lg },

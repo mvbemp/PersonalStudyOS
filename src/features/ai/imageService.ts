@@ -53,6 +53,31 @@ export async function pickImage(source: 'camera' | 'library'): Promise<PickResul
   }
 }
 
+// Bir nechta rasm (masalan, jadvalning 2–3 sahifasi). Kamerada — bitta, galereyada — ko'pi bilan `limit` ta.
+export type PickManyResult = { ok: true; images: ChatImage[] } | { ok: false; error?: string };
+
+export async function pickImages(source: 'camera' | 'library', limit = 5): Promise<PickManyResult> {
+  if (source === 'camera') {
+    const one = await pickImage('camera');
+    return one.ok ? { ok: true, images: [one.image] } : one;
+  }
+  try {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 1,
+      allowsMultipleSelection: true,
+      selectionLimit: limit,
+      orderedSelection: true,
+    });
+    if (result.canceled || !result.assets?.length) return { ok: false };
+    const images: ChatImage[] = [];
+    for (const a of result.assets.slice(0, limit)) images.push(await prepareImage(a.uri, a.width, a.height));
+    return { ok: true, images };
+  } catch {
+    return { ok: false, error: 'Rasmlarni ochib bo‘lmadi. Boshqa rasm tanlab ko‘ring.' };
+  }
+}
+
 // Kichraytirish → JPEG ga o'tkazish → saqlash
 async function prepareImage(uri: string, width: number, height: number): Promise<ChatImage> {
   const context = ImageManipulator.manipulate(uri);

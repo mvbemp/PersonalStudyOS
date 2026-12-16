@@ -3,9 +3,13 @@
 
 import { Alert, Platform } from 'react-native';
 import { haptics } from './haptics';
+import { telegramAlert } from './telegram';
 
 function show(title: string, message: string) {
-  if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
+  if (Platform.OS === 'web') {
+    const text = `${title}\n\n${message}`;
+    if (!telegramAlert(text)) window.alert(text);
+  }
   else Alert.alert(title, message, [{ text: 'Tushunarli' }]);
 }
 

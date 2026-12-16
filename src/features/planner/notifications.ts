@@ -50,7 +50,10 @@ type Data = {
   events: PlanEvent[];
   briefing?: { morning: string | null; evening: string | null };
   life?: { water: string[]; dates: { id: string; title: string; date: string; remindDays: number }[] };
+  sundaySchedule?: boolean; // har yakshanba "yangi hafta jadvali rasmini yuboring"
 };
+
+export const SUNDAY_SCHEDULE_TIME = 18 * 60; // 18:00
 
 const hm = (minutes: number) => ({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
 const at = (iso: string, minutes: number) => fromISODate(iso).getTime() + minutes * 60_000;
@@ -181,6 +184,18 @@ export function buildNotificationPlan(data: Data, prefs: ReminderSettings, now: 
         nextAt: when,
       });
     }
+  }
+
+  // Yakshanba: kelasi hafta jadvali rasmini yuborish eslatmasi
+  if (data.sundaySchedule) {
+    out.push({
+      id: `${PLAN_PREFIX}jadval-rasm`,
+      title: 'Yangi hafta jadvali 📷',
+      body: 'Jadval rasmini yuboring — darslaringiz o‘zi yangilanadi',
+      url: '/dars-jadvali/rasmdan',
+      trigger: { kind: 'weekly', weekday: 0, ...hm(SUNDAY_SCHEDULE_TIME) },
+      nextAt: nextWeekly(0, SUNDAY_SCHEDULE_TIME, now),
+    });
   }
 
   // Eng yaqinlari birinchi — limitdan oshganlari keyingi sinxronda qo'shiladi

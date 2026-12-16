@@ -51,6 +51,22 @@ export function ScheduleView() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: FLOATING_BUTTON_SPACE }]}>
+        <Pressable
+          onPress={() => router.push('/dars-jadvali/rasmdan')}
+          style={({ pressed }) => [styles.photoCard, pressed && { opacity: 0.8 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Jadvalni rasmdan yangilash"
+        >
+          <View style={styles.photoIcon}>
+            <Ionicons name="camera-outline" size={20} color={colors.blue} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.photoTitle}>Rasmdan yangilash</Text>
+            <Text style={styles.photoText}>Haftalik jadval rasmini yuboring — AI o‘zi to‘ldiradi</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
+
         <Text style={styles.dayTitle} accessibilityRole="header">
           {getDayName(selectedDay)}
           <Text style={styles.dayCount}>  ·  {dayLessons.length} ta dars</Text>
@@ -102,4 +118,18 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 44,
   },
   clearText: { color: colors.red, fontSize: textSize.footnote, fontWeight: '600' },
+  photoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.blue + '40',
+    backgroundColor: colors.blue + '0F',
+  },
+  photoIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue + '1F' },
+  photoTitle: { ...typography.subhead, fontWeight: '700', color: colors.text },
+  photoText: { ...typography.footnote, color: colors.textMuted, marginTop: 2 },
 }));
