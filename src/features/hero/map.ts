@@ -158,3 +158,62 @@ export function weekRange(monday: string): { beginTime: number; endTime: number 
   const begin = Date.UTC(y, m - 1, d, 0, 0, 0) / 1000;
   return { beginTime: begin, endTime: begin + 7 * 86400 - 60 };
 }
+
+// /users/current javobi → profil (shaxsiy va o'qish ma'lumotlari)
+export type HeroProfile = {
+  fullName: string; // "Familiya Ism Otasining ismi"
+  firstName: string;
+  surName: string;
+  email: string;
+  phone: string;
+  birthDate: string | null; // "YYYY-MM-DD"
+  group: string;
+  course: string; // kurs (study_year)
+  department: string; // fakultet / kafedra
+  specialty: string; // mutaxassislik (learner.qualification.name)
+  studentId: string; // IDU
+  status: string;
+  avatarUrl: string | null;
+};
+
+const LANGS = ['kz', 'ru', 'en'];
+const pick = (o: Obj, base: string) => {
+  for (const l of LANGS) {
+    const v = str(o[`${base}_${l}`]);
+    if (v && v !== 'null') return v;
+  }
+  return '';
+};
+const img = (v: unknown, size: string) => {
+  const s = str(obj(v)[size]);
+  return /^https?:\/\//.test(s) ? s : null;
+};
+
+export function mapProfile(raw: unknown): HeroProfile | null {
+  const u = obj(raw);
+  const p = obj(u.person);
+  const learner = obj(u.learner);
+  const surName = pick(p, 'sur_name') || str(u.sur_name);
+  const firstName = pick(p, 'first_name');
+  const lastName = pick(p, 'last_name') || str(u.last_name);
+  const fullName = [surName, firstName, lastName].filter(Boolean).join(' ');
+  if (!fullName && !str(u.email)) return null;
+  const groups = Array.isArray(u.learner_groups) ? u.learner_groups : u.learner_groups ? [u.learner_groups] : [];
+  const birth = toDate(p.birth_day) ?? (typeof p.birth_day === 'string' && /^\d{4}-\d{2}-\d{2}/.test(p.birth_day) ? toDate(p.birth_day) : null);
+  const status = obj(learner.status);
+  return {
+    fullName,
+    firstName,
+    surName,
+    email: str(u.email),
+    phone: str(u.phone_number),
+    birthDate: birth ? toISODate(birth) : null,
+    group: groups.map((g) => (typeof g === 'object' ? str(obj(g).name) : str(g))).filter(Boolean).join(', '),
+    course: str(u.study_year),
+    department: str(obj(u.department).name),
+    specialty: str(obj(learner.qualification).name),
+    studentId: str(learner.IDU) || str(u.idu),
+    status: typeof learner.status === 'object' ? str(status.name) : str(learner.status),
+    avatarUrl: img(obj(u.imagesUrls).avatar, '290x290') ?? img(obj(obj(p.imagesUrls).image), '400x400'),
+  };
+}

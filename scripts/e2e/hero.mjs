@@ -21,6 +21,7 @@ const inDays = (n, h) => unix(now.getFullYear(), now.getMonth() + 1, now.getDate
 const QUIZ = { count: 1, data: { a: { schedule_id: '77', schedule_begin_time: String(inDays(2, 10)), schedule_end_time: String(inDays(2, 11)), subject_name: 'Statistika', subject_control_type_name: 'Oraliq nazorat', quiz_name: 'ON-1', lastQuizUserResult: {} } } };
 const HOMEWORK = { data: [{ homework_working_id: 501, theme_name: 'Regressiya tahlili', subject: { name: 'Statistika' }, time: String(inDays(3, 23)), status_name: 'Новое', homework_learner: {} }] };
 
+const USER = { email: 'talaba@kokanduni.uz', study_year: '2', person: { sur_name_kz: 'Karimov', first_name_kz: 'Aziz', last_name_kz: 'Botir o‘g‘li', birth_day: '2005-04-12' }, learner: { IDU: '220145', qualification: { name: 'Moliya' } }, department: { name: 'Iqtisodiyot fakulteti' }, learner_groups: [{ name: 'MM-22-01' }] };
 const b64 = (s) => Buffer.from(s).toString('base64');
 const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' }, { name: 'Content-Type', value: 'application/json' }];
 const seen = [];
@@ -36,6 +37,7 @@ b.onFetchPaused(({ requestId, request }) => {
   } else if (u.pathname.endsWith('/schedule/list')) body = SCHEDULE;
   else if (u.pathname.endsWith('/quiz/schedule-quiz-list')) body = QUIZ;
   else if (u.pathname.endsWith('/homework/list')) body = HOMEWORK;
+  else if (u.pathname.endsWith('/users/current')) body = USER;
   send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: cors, body: b64(JSON.stringify(body)) });
 });
 
@@ -67,8 +69,8 @@ await send('Input.insertText', { text: 'sir123' });
 await sleep(300);
 await ev(`window.__alerts=[]; true`);
 await clickText('Ulanish');
-for (let i = 0; i < 20 && !(await has('Ulangan: talaba')); i++) await sleep(500);
-await check('Ulandi', has('Ulangan: talaba'));
+for (let i = 0; i < 20 && !(await has('Ulangan: Karimov')); i++) await sleep(500);
+await check('Ulandi (to‘liq ism Hero’dan)', has('Ulangan: Karimov Aziz'));
 await check('Token bilan so‘raldi (Bearer)', Promise.resolve(seen.some((s) => s.includes('/schedule/list Bearer TOKEN-1'))));
 await check('Natija: 3 dars, 1 imtihon, 1 vazifa', ev(`window.__alerts.some(a => a.includes('3 ta dars') && a.includes('1 ta imtihon') && a.includes('1 ta uy vazifasi'))`));
 const st = await ev(`({ s: JSON.parse(localStorage.getItem('pso.schedule')).state.lessons, t: JSON.parse(localStorage.getItem('pso.study')).state.tasks })`);
@@ -76,6 +78,14 @@ await check('Jadval Hero’dan almashtirildi', st.s.length === 3 && st.s.some((l
 await check('Imtihon va vazifa ilovaga qo‘shildi', st.t.some((t) => t.kind === 'imtihon' && t.externalId === 'hero:imtihon:77') && st.t.some((t) => t.externalId === 'hero:vazifa:501'));
 await check('Tahlil: yaqin imtihon va vazifa tavsiyasi', ev(`document.body.innerText.includes('2 kundan keyin') && document.body.innerText.includes('Regressiya tahlili')`));
 await b.shot('hero-ulangan');
+
+console.log('\n== Profil Hero’dan');
+await go('/profil', 4000);
+await check('Profil: to‘liq ism, guruh, kurs, fakultet', ev(`['Karimov Aziz Botir o‘g‘li','MM-22-01 guruh','2-kurs','Iqtisodiyot fakulteti'].every(t => document.body.innerText.includes(t))`));
+await check('Profil: universitet ma’lumotlari (ID, mutaxassislik, email)', ev(`['220145','Moliya','talaba@kokanduni.uz'].every(t => document.body.innerText.includes(t))`));
+await b.shot('hero-profil');
+await go('/', 4000);
+await check('Bosh sahifa: «…, Aziz» deb salomlashadi', has('Aziz'));
 
 console.log('\n== Boshqa bo‘limlarda ishlatiladi');
 await go('/', 5000);
@@ -90,7 +100,7 @@ await check('Uzildi — kirish formasi', has('Hero’ga kirish'));
 await check('Uzilgandan keyin parol o‘chirildi', ev(`document.querySelector('input[type="password"]').value === '' && !localStorage.getItem('pso.hero.cred')`));
 await type(`document.querySelector('input[type="password"]')`, 'sir123');
 await clickText('Ulanish');
-for (let i = 0; i < 20 && !(await has('Ulangan: talaba')); i++) await sleep(500);
+for (let i = 0; i < 20 && !(await has('Ulangan: Karimov')); i++) await sleep(500);
 await ev(`(() => { const s=JSON.parse(localStorage.getItem('pso.hero')); s.state.connected=false; localStorage.setItem('pso.hero', JSON.stringify(s)); return true; })()`);
 await go('/universitet/hero', 4000);
 await check('Login va parol formaga o‘zi to‘ldirildi', ev(`document.querySelector('input[autocomplete="username"]').value === 'talaba' && document.querySelector('input[type="password"]').value === 'sir123'`));

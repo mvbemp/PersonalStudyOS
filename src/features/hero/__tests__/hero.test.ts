@@ -12,7 +12,8 @@ jest.mock('@/lib/backup', () => ({ saveAutoSnapshot: jest.fn(async () => undefin
 jest.mock('@/features/ai/request', () => ({ aiJson: jest.fn() }));
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { mapExams, mapHomework, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
+const { mapExams, mapHomework, mapProfile, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
+const { useSettingsStore } = require('@/features/settings/store') as typeof import('@/features/settings/store');
 const { connectHero, syncHero, autoSyncHero, shape } = require('@/features/hero/sync') as typeof import('@/features/hero/sync');
 const { loadCredentials } = require('@/features/hero/credentials') as typeof import('@/features/hero/credentials');
 const { useHeroStore } = require('@/features/hero/store') as typeof import('@/features/hero/store');
@@ -42,6 +43,15 @@ const HOMEWORK = { count_items: 2, data: [
   { homework_working_id: 501, theme_name: 'Regressiya tahlili', subject: { name: 'Statistika' }, time: String(unix(2026, 12, 19, 23, 59)), status_name: 'Новое', rating: null, homework_learner: {} },
   { homework_working_id: 502, theme_name: 'Essay', subject: { name: 'Xorijiy til' }, time: String(unix(2026, 12, 10, 23, 59)), status_name: 'Проверено', rating: 85, homework_learner: {} },
 ] };
+
+const USER = {
+  id: 5, email: 'talaba@kokanduni.uz', phone_number: '+998901234567', study_year: '2',
+  person: { sur_name_kz: 'Karimov', first_name_kz: 'Aziz', last_name_kz: 'Botir o‘g‘li', birth_day: '2005-04-12', imagesUrls: { image: { '400x400': 'https://cdn.hero.study/p.jpg' } } },
+  learner: { IDU: '220145', status: { name: 'O‘qimoqda' }, qualification: { name: 'Moliya va moliyaviy texnologiyalar' } },
+  department: { name: 'Iqtisodiyot fakulteti' },
+  learner_groups: [{ name: 'MM-22-01' }],
+  imagesUrls: { avatar: { '290x290': 'https://cdn.hero.study/a.jpg' } },
+};
 
 type Route = (url: URL, init?: RequestInit) => { status: number; body: unknown };
 function server(routes: Record<string, Route>) {
@@ -101,6 +111,17 @@ describe('map', () => {
     expect(h[1].note).toContain('Baho: 85');
   });
 
+  test('profil: ism, guruh, kurs, fakultet, mutaxassislik, ID, rasm', () => {
+    expect(mapProfile(USER)).toEqual({
+      fullName: 'Karimov Aziz Botir o‘g‘li', firstName: 'Aziz', surName: 'Karimov',
+      email: 'talaba@kokanduni.uz', phone: '+998901234567', birthDate: '2005-04-12',
+      group: 'MM-22-01', course: '2', department: 'Iqtisodiyot fakulteti', specialty: 'Moliya va moliyaviy texnologiyalar',
+      studentId: '220145', status: 'O‘qimoqda', avatarUrl: 'https://cdn.hero.study/a.jpg',
+    });
+    expect(mapProfile({})).toBeNull();
+    expect(mapProfile({ email: 'x@y.uz', learner_groups: 'G-1' })?.group).toBe('G-1');
+  });
+
   test('weekRange — 7 kun', () => {
     const r = weekRange('2026-12-14');
     expect(r.endTime - r.beginTime).toBe(7 * 86400 - 60);
@@ -112,6 +133,7 @@ describe('sinxron (soxta Hero serveri)', () => {
     mockMem.clear();
     useHeroStore.setState({ connected: false, login: '', lastSync: null, lastError: null, diagnostics: null, autoSync: true });
     useScheduleStore.setState({ lessons: [{ id: 'old', day: 2, start: '08:30', end: '09:50', subject: 'Eski dars', room: '', teacher: '', type: 'Ma’ruza' }] });
+    useSettingsStore.getState().setName('');
     useStudyStore.setState({ tasks: [{ id: 'mine', title: 'Mening vazifam', kind: 'vazifa', subject: '', dueDate: null, priority: 'orta', note: '', done: false, createdAt: 1, completedAt: null }] });
   });
 
@@ -123,6 +145,7 @@ describe('sinxron (soxta Hero serveri)', () => {
     '/schedule/list': ok(SCHEDULE),
     '/quiz/schedule-quiz-list': ok(QUIZ),
     '/homework/list': ok(HOMEWORK),
+    '/users/current': ok(USER),
   });
 
   test('ulanish: login/parol saqlanadi, jadval, imtihon va vazifalar keladi, qo‘lda kiritilgan vazifa qoladi', async () => {
@@ -137,6 +160,8 @@ describe('sinxron (soxta Hero serveri)', () => {
     const tasks = useStudyStore.getState().tasks;
     expect(tasks.map((t) => t.title)).toEqual(expect.arrayContaining(['Mening vazifam', 'Oraliq nazorat', 'Regressiya tahlili', 'Essay']));
     expect(useHeroStore.getState().connected).toBe(true);
+    expect(useHeroStore.getState().profile?.group).toBe('MM-22-01');
+    expect(useSettingsStore.getState().name).toBe('Aziz'); // salomlashish uchun ism
     expect(useHeroStore.getState().diagnostics).toContain('schedule/list: [2]');
     expect(useHeroStore.getState().diagnostics).not.toContain('Statistika'); // diagnostikada qiymatlar yo'q
   });
@@ -151,6 +176,13 @@ describe('sinxron (soxta Hero serveri)', () => {
     expect(tasks.filter((t) => t.externalId === 'hero:vazifa:501')).toHaveLength(1);
     expect(tasks.find((t) => t.externalId === 'hero:vazifa:501')!.done).toBe(true);
     expect(tasks).toHaveLength(5);
+  });
+
+  test('qo‘lda yozilgan ism saqlanadi, Hero ismi faqat bo‘sh yoki avvalgi Hero ismi bo‘lsa yoziladi', async () => {
+    useSettingsStore.getState().setName('Sardor');
+    const { fn } = server(routes());
+    await connectHero('talaba', 'sir', fn);
+    expect(useSettingsStore.getState().name).toBe('Sardor');
   });
 
   test('noto‘g‘ri parol — tushunarli xato, hech narsa saqlanmaydi', async () => {

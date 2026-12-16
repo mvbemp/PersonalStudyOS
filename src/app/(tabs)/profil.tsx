@@ -1,13 +1,16 @@
 // PROFIL — shaxsiy kartochka, barcha qo'shimcha bo'limlar va sozlamalarga kirish.
 
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ListRow, ListSection } from '@/components/ui/ListRow';
 import { useActionLogStore } from '@/features/ai/actionLog';
 import { useDocumentsStore } from '@/features/documents/store';
+import { useHeroStore } from '@/features/hero/store';
+import { formatShortDate } from '@/lib/dates';
 import { useScheduleStore } from '@/features/schedule/store';
 import { THEME_MODES, useSettingsStore } from '@/features/settings/store';
 import { useStudyStore } from '@/features/study/store';
@@ -30,23 +33,52 @@ export default function ProfileScreen() {
   const aiActions = useActionLogStore((s) => s.entries.length);
 
   const active = useMemo(() => tasks.filter((t) => !t.done).length, [tasks]);
-  const initial = name ? name[0].toUpperCase() : '?';
+  // Hero'dan kelgan profil (ulangan bo'lsa): to'liq ism, rasm, guruh, kurs, fakultet
+  const hero = useHeroStore((s) => (s.connected ? s.profile : null));
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const displayName = hero?.fullName || name;
+  const initial = displayName ? displayName[0].toUpperCase() : '?';
+  const caption = hero ? [hero.group && `${hero.group} guruh`, hero.course && `${hero.course}-kurs`, hero.department].filter(Boolean).join(' · ') : '';
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Shaxsiy kartochka */}
-      <View style={styles.hero} accessible accessibilityLabel={`${name || 'Ism kiritilmagan'}. ${lessonCount} ta dars, ${active} ta faol vazifa, ${notes} ta konspekt`}>
+      <View style={styles.hero} accessible accessibilityLabel={`${displayName || 'Ism kiritilmagan'}. ${caption ? caption + '. ' : ''}${lessonCount} ta dars, ${active} ta faol vazifa, ${notes} ta konspekt`}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
+          {hero?.avatarUrl && !avatarFailed ? (
+            <Image source={{ uri: hero.avatarUrl }} style={styles.avatarImage} contentFit="cover" onError={() => setAvatarFailed(true)} accessibilityIgnoresInvertColors />
+          ) : (
+            <Text style={styles.avatarText}>{initial}</Text>
+          )}
         </View>
-        <Text style={styles.name}>{name || 'Ismingizni kiriting'}</Text>
-        <Text style={styles.caption}>Personal Study OS</Text>
+        <Text style={[styles.name, { textAlign: 'center' }]}>{displayName || 'Ismingizni kiriting'}</Text>
+        <Text style={[styles.caption, { textAlign: 'center' }]}>{caption || 'Personal Study OS'}</Text>
         <View style={styles.stats}>
           <Stat value={lessonCount} label="dars" />
           <Stat value={active} label="faol vazifa" />
           <Stat value={notes} label="konspekt" />
         </View>
       </View>
+
+      {hero ? (
+        <ListSection title="Universitet ma’lumotlari (Hero)">
+          {[
+            { icon: 'id-card-outline', title: 'Talaba ID', value: hero.studentId },
+            { icon: 'people-outline', title: 'Guruh', value: hero.group },
+            { icon: 'school-outline', title: 'Kurs', value: hero.course && `${hero.course}-kurs` },
+            { icon: 'business-outline', title: 'Fakultet / kafedra', value: hero.department },
+            { icon: 'ribbon-outline', title: 'Mutaxassislik', value: hero.specialty },
+            { icon: 'checkmark-circle-outline', title: 'Holat', value: hero.status },
+            { icon: 'mail-outline', title: 'Email', value: hero.email },
+            { icon: 'call-outline', title: 'Telefon', value: hero.phone },
+            { icon: 'gift-outline', title: 'Tug‘ilgan sana', value: hero.birthDate && formatShortDate(hero.birthDate) },
+          ]
+            .filter((r) => r.value)
+            .map((r, i, arr) => (
+              <ListRow key={r.title} icon={r.icon as 'id-card-outline'} tone="blue" title={r.title} subtitle={String(r.value)} last={i === arr.length - 1} />
+            ))}
+        </ListSection>
+      ) : null}
 
       <ListSection title="Bo‘limlar">
         <ListRow
@@ -137,8 +169,10 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
+    overflow: 'hidden',
   },
   avatarText: { color: colors.onAccent, fontSize: textSize.largeTitle, fontWeight: '800' },
+  avatarImage: { width: 76, height: 76, borderRadius: radius.full },
   name: { ...typography.title2, color: colors.text },
   caption: { ...typography.footnote, color: colors.textMuted, marginTop: 2 },
   stats: { flexDirection: 'row', marginTop: spacing.lg, alignSelf: 'stretch' },

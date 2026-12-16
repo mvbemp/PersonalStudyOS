@@ -4,10 +4,12 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistOptions } from '@/lib/persist';
 import { STORAGE_KEYS } from '@/lib/storage';
+import type { HeroProfile } from './map';
 
 export type HeroSyncReport = {
   at: number;
   week: string; // dushanba sanasi
+  profile?: boolean; // profil olindimi
   lessons: number | null; // null — bu bo'lim olinmadi
   exams: number | null;
   homework: number | null;
@@ -23,6 +25,7 @@ type HeroState = {
   lastSync: HeroSyncReport | null;
   lastError: string | null;
   diagnostics: string | null; // javoblarning tuzilishi (qiymatlarsiz) — xato bo'lsa dasturchiga yuborish uchun
+  profile: HeroProfile | null; // Hero'dagi shaxsiy va o'qish ma'lumotlari (faqat shu qurilmada)
   set: (patch: Partial<Omit<HeroState, 'set'>>) => void;
 };
 
@@ -36,6 +39,7 @@ export const useHeroStore = create<HeroState>()(
       lastSync: null,
       lastError: null,
       diagnostics: null,
+      profile: null,
       set: (patch) => set(patch),
     }),
     persistOptions<HeroState>({ name: STORAGE_KEYS.hero, version: 1 }),

@@ -82,7 +82,7 @@ export default function HeroScreen() {
     const ok = await confirmAction({ title: 'Hero’dan uzish', message: 'Avtomatik yangilanish to‘xtaydi va saqlangan login/parol o‘chiriladi. Jadval va vazifalaringiz qoladi.', confirmText: 'Uzish' });
     if (!ok) return;
     await forgetAll();
-    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null });
+    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null, profile: null });
     setPassword('');
   };
 
@@ -111,7 +111,10 @@ export default function HeroScreen() {
           <Card>
             <View style={b.between}>
               <View style={b.flex}>
-                <Text style={b.title}>✅ Ulangan: {hero.login}</Text>
+                <Text style={b.title}>✅ Ulangan: {hero.profile?.fullName || hero.login}</Text>
+                {hero.profile && (hero.profile.group || hero.profile.course) ? (
+                  <Text style={b.muted}>{[hero.profile.group && `${hero.profile.group} guruh`, hero.profile.course && `${hero.profile.course}-kurs`, hero.profile.department].filter(Boolean).join(' · ')}</Text>
+                ) : null}
                 <Text style={b.muted}>
                   {hero.lastSync ? `Oxirgi yangilanish: ${syncTime(hero.lastSync.at)} · hafta ${formatShortDate(hero.lastSync.week)}` : 'Hali yangilanmagan'}
                 </Text>

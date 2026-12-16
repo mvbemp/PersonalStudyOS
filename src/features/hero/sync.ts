@@ -11,7 +11,8 @@ import { useStudyStore } from '@/features/study/store';
 import { saveAutoSnapshot } from '@/lib/backup';
 import { heroGet, heroLogin, HeroError, HERO_UNIVERSITIES, type HeroUniversity } from './api';
 import { loadCredentials, loadToken, saveCredentials, saveToken } from './credentials';
-import { mapExams, mapHomework, mapScheduleDays, weekRange } from './map';
+import { mapExams, mapHomework, mapProfile, mapScheduleDays, weekRange } from './map';
+import { useSettingsStore } from '@/features/settings/store';
 import { useHeroStore, type HeroSyncReport } from './store';
 
 type Fetch = typeof fetch;
@@ -77,6 +78,24 @@ async function doSync({ fetchImpl = fetch, now = new Date() }: { fetchImpl?: Fet
     if (e instanceof HeroError && e.auth) throw e; // login muammosi — butun sinxron to'xtaydi
     report.errors.push(`${what}: ${e instanceof Error ? e.message : 'xato'}`);
   };
+
+  // 0) Profil — ism, guruh, kurs, fakultet, rasm
+  try {
+    const raw = await get('/users/current', {});
+    diag.push(`users/current: ${shape(raw)}`);
+    const profile = mapProfile(raw);
+    if (profile) {
+      const prevHeroName = useHeroStore.getState().profile?.firstName ?? '';
+      useHeroStore.getState().set({ profile });
+      // Salomlashishdagi ism: bo'sh bo'lsa yoki avval Hero'dan olingan bo'lsa — yangilanadi (qo'lda yozilgani saqlanadi)
+      const settings = useSettingsStore.getState();
+      const current = settings.name.trim();
+      if (profile.firstName && (!current || current === prevHeroName)) settings.setName(profile.firstName);
+      report.profile = true;
+    } else report.errors.push('Profil: javob formati tanilmadi');
+  } catch (e) {
+    fail('Profil', e);
+  }
 
   // 1) Darslar
   try {
