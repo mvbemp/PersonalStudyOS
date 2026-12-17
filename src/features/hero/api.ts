@@ -66,3 +66,25 @@ export async function heroGet(uni: HeroUniversity, token: string, path: string, 
   if (!r.ok) throw new HeroError(errorText(body, `Hero xatosi (${r.status})`), r.status);
   return body;
 }
+
+// Material faylini yuklab olish (token bilan). Hero fayl manzillarida ba'zan ortiqcha "/v1" bo'ladi —
+// avval berilgan manzil, 404 bo'lsa "/v1" siz variant sinaladi.
+export function absoluteUrl(uni: HeroUniversity, url: string): string {
+  if (/^https?:\/\//.test(url)) return url;
+  const origin = uni.api.replace(/\/v1\/?$/, '');
+  return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+export async function heroDownload(uni: HeroUniversity, token: string, url: string, fetchImpl: Fetch = fetch): Promise<Uint8Array> {
+  const first = absoluteUrl(uni, url);
+  const candidates = [first, first.replace(/\/v1(?=\/)/, '')].filter((u, i, a) => a.indexOf(u) === i);
+  let last = 0;
+  for (const u of candidates) {
+    let r = await request(fetchImpl, u, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 401) r = await request(fetchImpl, `${u}${u.includes('?') ? '&' : '?'}access-token=${encodeURIComponent(token)}`);
+    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+    last = r.status;
+    if (r.status === 401) throw new HeroError('Sessiya tugagan', 401, true);
+  }
+  throw new HeroError(`Faylni yuklab bo‘lmadi (${last})`, last);
+}

@@ -127,6 +127,8 @@ export default function RootLayout() {
           <Stack.Screen name="dars-jadvali/dars" options={{ title: 'Dars', presentation: 'modal' }} />
           <Stack.Screen name="dars-jadvali/rasmdan" options={{ title: 'Jadval rasmdan' }} />
           <Stack.Screen name="universitet/hero" options={{ title: 'Universitet tizimi (Hero)' }} />
+          <Stack.Screen name="universitet/kurslar" options={{ title: 'Kurslar va materiallar' }} />
+          <Stack.Screen name="universitet/kurs" options={{ title: 'Fan' }} />
           <Stack.Screen name="moliya/amal" options={{ title: 'Yozuv', presentation: 'modal' }} />
           <Stack.Screen name="moliya/byudjet" options={{ title: 'Byudjet va limitlar' }} />
           <Stack.Screen name="moliya/jamgarma" options={{ title: 'Jamg‘arma maqsadlari' }} />

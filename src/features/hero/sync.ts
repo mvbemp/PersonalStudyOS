@@ -9,9 +9,9 @@ import { diffWeeks, targetWeek } from '@/features/schedule/photoImport';
 import { useScheduleStore } from '@/features/schedule/store';
 import { useStudyStore } from '@/features/study/store';
 import { saveAutoSnapshot } from '@/lib/backup';
-import { heroGet, heroLogin, HeroError, HERO_UNIVERSITIES, type HeroUniversity } from './api';
+import { heroDownload, heroGet, heroLogin, HeroError, HERO_UNIVERSITIES, type HeroUniversity } from './api';
 import { loadCredentials, loadToken, saveCredentials, saveToken } from './credentials';
-import { mapExams, mapGradebook, mapHomework, mapProfile, mapScheduleDays, mapSemesters, pickSemester, weekRange } from './map';
+import { mapCourseDetail, mapCourses, mapExams, mapGradebook, mapHomework, mapProfile, mapScheduleDays, mapSemesters, pickSemester, weekRange } from './map';
 import { useAcademicStore } from '@/features/studyCenter/stores';
 import { useSettingsStore } from '@/features/settings/store';
 import { useHeroStore, type HeroSyncReport } from './store';
@@ -168,6 +168,19 @@ async function doSync({ fetchImpl = fetch, now = new Date() }: { fetchImpl?: Fet
     fail('Baholar va davomat', e);
   }
 
+  // 5) Kurslar (fanlar) — kredit GPA uchun Akademik bo'limga ham yoziladi
+  try {
+    const raw = await get('/subject/my-list', {});
+    diag.push(`subject/my-list: ${shape(raw)}`);
+    const courses = mapCourses(raw);
+    useHeroStore.getState().set({ courses });
+    const ac = useAcademicStore.getState();
+    for (const c of courses) if (c.credits > 0 && ac.credits[c.name] !== c.credits) ac.setCredits(c.name, c.credits);
+    report.courses = courses.length;
+  } catch (e) {
+    fail('Kurslar', e);
+  }
+
   useHeroStore.getState().set({ lastSync: report, lastError: report.errors[0] ?? null, diagnostics: diag.join('\n') });
   return report;
 }
@@ -183,4 +196,39 @@ export async function autoSyncHero(now = new Date()): Promise<void> {
   } catch (e) {
     useHeroStore.getState().set({ lastError: e instanceof Error ? e.message : 'Hero bilan sinxron bo‘lmadi' });
   }
+}
+
+// ---------- Token bilan ishlash (fan sahifasi va materiallar uchun) ----------
+
+async function withToken<T>(fn: (uni: HeroUniversity, token: string) => Promise<T>): Promise<T> {
+  const uni = heroUniversity();
+  const creds = await loadCredentials();
+  if (!creds) throw new HeroError('Hero’ga ulanmagan', 0, true);
+  let token = await loadToken();
+  if (!token) {
+    token = await heroLogin(uni, creds.login, creds.password);
+    await saveToken(token);
+  }
+  try {
+    return await fn(uni, token);
+  } catch (e) {
+    if (!(e instanceof HeroError && e.status === 401)) throw e;
+    token = await heroLogin(uni, creds.login, creds.password);
+    await saveToken(token);
+    return fn(uni, token);
+  }
+}
+
+// Fan sahifasi: tavsif, hujjatlar, haftalar bo'yicha darslar va materiallar (keshlanadi, 6 soat)
+export async function loadCourseDetail(courseId: string, force = false) {
+  const cached = useHeroStore.getState().courseDetails[courseId];
+  if (cached && !force && Date.now() - cached.at < 6 * 3600_000) return cached.detail;
+  const raw = await withToken((uni, token) => heroGet(uni, token, '/subject/get-by-id', { id: courseId }));
+  const detail = mapCourseDetail(raw);
+  useHeroStore.getState().set({ courseDetails: { ...useHeroStore.getState().courseDetails, [courseId]: { at: Date.now(), detail } } });
+  return detail;
+}
+
+export function downloadHeroFile(url: string): Promise<Uint8Array> {
+  return withToken((uni, token) => heroDownload(uni, token, url));
 }

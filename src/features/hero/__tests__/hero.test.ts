@@ -12,15 +12,16 @@ jest.mock('@/lib/backup', () => ({ saveAutoSnapshot: jest.fn(async () => undefin
 jest.mock('@/features/ai/request', () => ({ aiJson: jest.fn() }));
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { mapGradebook, mapSemesters, pickSemester, mapExams, mapHomework, mapProfile, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
+const { htmlToText, mapCourseDetail, mapCourses, mapGradebook, mapSemesters, pickSemester, mapExams, mapHomework, mapProfile, mapScheduleDays, personName, toDate, weekRange } = require('@/features/hero/map') as typeof import('@/features/hero/map');
 const { useSettingsStore } = require('@/features/settings/store') as typeof import('@/features/settings/store');
-const { connectHero, syncHero, autoSyncHero, shape } = require('@/features/hero/sync') as typeof import('@/features/hero/sync');
+const { connectHero, syncHero, autoSyncHero, shape, loadCourseDetail } = require('@/features/hero/sync') as typeof import('@/features/hero/sync');
 const { loadCredentials } = require('@/features/hero/credentials') as typeof import('@/features/hero/credentials');
 const { useHeroStore } = require('@/features/hero/store') as typeof import('@/features/hero/store');
 const { analyzeStudy } = require('@/features/hero/analysis') as typeof import('@/features/hero/analysis');
 const { useScheduleStore } = require('@/features/schedule/store') as typeof import('@/features/schedule/store');
 const { useStudyStore } = require('@/features/study/store') as typeof import('@/features/study/store');
 const { useAcademicStore } = require('@/features/studyCenter/stores') as typeof import('@/features/studyCenter/stores');
+const { heroDownload, HERO_UNIVERSITIES } = require('@/features/hero/api') as typeof import('@/features/hero/api');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const unix = (y: number, m: number, d: number, h: number, min: number) => Math.floor(new Date(y, m - 1, d, h, min).getTime() / 1000);
@@ -75,6 +76,18 @@ const GRADEBOOK = { settings: {}, resultSubjects: {
     events: [lesson(6, 2, 1, '90'), lesson(7, 9, 1, '75')],
   },
 } };
+
+const MY_LIST = { currentSubject: [
+  { id: 41, name: 'Statistika', code: 'STAT-201', credit_count: '6', ects: '6', controlType: { name: 'Imtihon' }, lecture_count: 30, practice_count: 30, employee: [{ person: { sur_name_kz: 'Yusupov', first_name_kz: 'Abbos' } }] },
+  { id: 42, name: 'Xorijiy til', code: 'ENG-101', credit_count: '4', controlType: { name: 'Sinov' }, practice_count: 60, employee: [] },
+], semesters: {} };
+const COURSE_41 = { 0: {
+  id: 41, name: 'Statistika', description: '<p>Fan <b>statistik</b> usullarni o&#39;rgatadi.</p><ul><li>Tavsifiy</li><li>Regressiya</li></ul>',
+  lessons: [
+    { id: 901, name: 'Kirish', week_number: 1, lessonType: { name: 'Lekciya', type: 0 }, description: '<p>Statistika predmeti va usullari haqida batafsil.</p>', lessonMaterials: [{ id: 1, name: 'Ma’ruza 1', file_extension: 'pdf', fileFullUrl: 'https://api.kokand.hero.study/v1/storage/a.pdf', fileSize: '1.2 MB', deleted: 0 }, { id: 2, name: 'eski', file_extension: 'pdf', fileFullUrl: 'x', deleted: 1 }], links: [{ name: 'Video dars', url: 'https://youtu.be/x' }, { name: 'yomon', url: 'javascript:1' }], books: [{ name: 'Statistika asoslari' }], lessonVideoMaterials: [] },
+    { id: 902, name: null, week_number: 2, lessonType: { name: '', type: 1 }, lessonNumber: 1, lessonMaterials: [], links: [], books: [] },
+  ],
+}, subjectMaterial: [{ id: 7, name: 'Sillabus', file_extension: 'docx', fileFullUrl: '/storage/s.docx', deleted: 0 }] };
 
 type Route = (url: URL, init?: RequestInit) => { status: number; body: unknown };
 function server(routes: Record<string, Route>) {
@@ -166,6 +179,32 @@ describe('map', () => {
     expect(gb.subjects.find((x) => x.subject === 'Xorijiy til')!.admitted).toBe(false);
   });
 
+  test('htmlToText', () => {
+    expect(htmlToText('<p>Fan <b>statistik</b> usullarni o&#39;rgatadi.</p><ul><li>A</li><li>B</li></ul>')).toBe("Fan statistik usullarni o'rgatadi.\n• A\n• B");
+  });
+
+  test('kurslar: kod, kredit, ECTS, nazorat, o‘qituvchi, soatlar', () => {
+    const c = mapCourses(MY_LIST);
+    expect(c.map((x) => x.name)).toEqual(['Statistika', 'Xorijiy til']);
+    expect(c[0]).toMatchObject({ id: '41', code: 'STAT-201', credits: 6, ects: 6, control: 'Imtihon', teachers: ['Yusupov Abbos'], lectures: 30, practices: 30, labs: 0 });
+  });
+
+  test('fan sahifasi: tavsif, hujjatlar, haftalar, materiallar (o‘chirilgan va xavfli havola tashlanadi)', () => {
+    const d = mapCourseDetail(COURSE_41);
+    expect(d.description).toContain('statistik usullarni');
+    expect(d.documents).toEqual([{ id: '7', name: 'Sillabus.docx', ext: 'docx', url: '/storage/s.docx', size: '' }]);
+    expect(d.lessons[0]).toMatchObject({ id: '901', name: 'Kirish', week: 1, type: 'Lekciya', books: ['Statistika asoslari'] });
+    expect(d.lessons[0].files.map((f) => f.name)).toEqual(['Ma’ruza 1.pdf']);
+    expect(d.lessons[0].links).toEqual([{ name: 'Video dars', url: 'https://youtu.be/x' }]);
+    expect(d.lessons[1]).toMatchObject({ name: 'Amaliyot 1', type: 'Amaliyot', week: 2 });
+    // JSON orqali o'tganda ham (server javobi aynan shunday keladi)
+    const viaJson = mapCourseDetail(JSON.parse(JSON.stringify(COURSE_41)));
+    expect(viaJson.documents).toHaveLength(1);
+    expect(viaJson.lessons).toHaveLength(2);
+    // Massiv ko'rinishi ham qabul qilinadi
+    expect(mapCourseDetail([COURSE_41[0]]).lessons).toHaveLength(2);
+  });
+
   test('weekRange — 7 kun', () => {
     const r = weekRange('2026-12-14');
     expect(r.endTime - r.beginTime).toBe(7 * 86400 - 60);
@@ -192,6 +231,8 @@ describe('sinxron (soxta Hero serveri)', () => {
     '/homework/list': ok(HOMEWORK),
     '/users/current': ok(USER),
     '/gradebook/semesters-list': ok(SEMESTERS),
+    '/subject/my-list': ok(MY_LIST),
+    '/subject/get-by-id': (u) => (u.searchParams.get('id') === '41' ? { status: 200, body: COURSE_41 } : { status: 404, body: { message: 'yo‘q' } }),
     '/gradebook/gradebook-data': (u) => (u.searchParams.get('semester_id') === '12' ? { status: 200, body: GRADEBOOK } : { status: 200, body: { resultSubjects: {} } }),
   });
 
@@ -217,6 +258,9 @@ describe('sinxron (soxta Hero serveri)', () => {
     expect(ac.attendance.filter((a) => a.semesterId === 'hero:12')).toHaveLength(6);
     expect(ac.grades.find((g) => g.id === 'mine-grade')?.title).toBe('Qo‘lda');
     expect(useHeroStore.getState().gradebook?.subjects).toHaveLength(2);
+    // Kurslar va kreditlar (GPA uchun)
+    expect(useHeroStore.getState().courses.map((c) => c.code)).toEqual(['STAT-201', 'ENG-101']);
+    expect(useAcademicStore.getState().credits).toMatchObject({ Statistika: 6, 'Xorijiy til': 4 });
     expect(useHeroStore.getState().diagnostics).toContain('schedule/list: [2]');
     expect(useHeroStore.getState().diagnostics).not.toContain('Statistika'); // diagnostikada qiymatlar yo'q
   });
@@ -239,6 +283,38 @@ describe('sinxron (soxta Hero serveri)', () => {
     const { fn } = server(routes());
     await connectHero('talaba', 'sir', fn);
     expect(useSettingsStore.getState().name).toBe('Sardor');
+  });
+
+  test('fan sahifasi: token bilan yuklanadi va keshlanadi', async () => {
+    const { fn, calls } = server(routes());
+    await connectHero('talaba', 'sir', fn);
+    const realFetch = global.fetch;
+    global.fetch = fn;
+    try {
+      const d = await loadCourseDetail('41');
+      expect(d.lessons).toHaveLength(2);
+      const n = calls.filter((c) => c.url.includes('/subject/get-by-id')).length;
+      await loadCourseDetail('41');
+      expect(calls.filter((c) => c.url.includes('/subject/get-by-id')).length).toBe(n); // keshdan
+      await loadCourseDetail('41', true);
+      expect(calls.filter((c) => c.url.includes('/subject/get-by-id')).length).toBe(n + 1);
+    } finally {
+      global.fetch = realFetch;
+    }
+  });
+
+  test('heroDownload: nisbiy manzil, 404 bo‘lsa «/v1» siz variant', async () => {
+    const seen: string[] = [];
+    const f = (async (u: string) => {
+      seen.push(u);
+      return u.includes('/v1/storage') ? new Response('', { status: 404 }) : new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    }) as unknown as typeof fetch;
+    const bytes = await heroDownload(HERO_UNIVERSITIES[0], 'T', 'https://api.kokand.hero.study/v1/storage/a.pdf', f);
+    expect([...bytes]).toEqual([1, 2, 3]);
+    expect(seen).toEqual(['https://api.kokand.hero.study/v1/storage/a.pdf', 'https://api.kokand.hero.study/storage/a.pdf']);
+    seen.length = 0;
+    await heroDownload(HERO_UNIVERSITIES[0], 'T', '/storage/s.docx', f);
+    expect(seen[0]).toBe('https://api.kokand.hero.study/storage/s.docx');
   });
 
   test('noto‘g‘ri parol — tushunarli xato, hech narsa saqlanmaydi', async () => {

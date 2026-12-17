@@ -342,3 +342,113 @@ export function mapGradebook(raw: unknown, today = toISODate(new Date())): { gra
   subjects.sort((a, b) => a.subject.localeCompare(b.subject));
   return { grades, attendance, subjects };
 }
+
+// ---------- Kurslar va materiallar (/subject/my-list, /subject/get-by-id) ----------
+
+// HTML tavsif → oddiy matn (teglar olib tashlanadi, &nbsp; va h.k. ochiladi)
+export function htmlToText(html: unknown): string {
+  return str(html)
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h\d)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n+/g, '\n')
+    .trim();
+}
+
+export type HeroCourse = {
+  id: string;
+  name: string;
+  code: string;
+  credits: number;
+  ects: number;
+  teachers: string[];
+  control: string; // nazorat turi (imtihon, sinov ...)
+  lectures: number;
+  practices: number;
+  labs: number;
+};
+
+const textHtml = (v: unknown) => (typeof v === 'object' && v ? '' : str(v));
+
+export function mapCourse(raw: unknown): HeroCourse | null {
+  const c = obj(raw);
+  const name = textHtml(c.name).replace(/&amp;/g, '&');
+  if (!name || c.id == null) return null;
+  const teachers = [...(Array.isArray(c.employee) ? c.employee : []), ...(Array.isArray(c.pps) ? c.pps : [])].map((e) => personName(obj(e).person ?? e)).filter(Boolean);
+  return {
+    id: str(c.id),
+    name,
+    code: str(c.code),
+    credits: Number(c.credit_count) || 0,
+    ects: Number(c.ects) || 0,
+    teachers: [...new Set(teachers)],
+    control: str(obj(c.controlType).name),
+    lectures: Number(c.lecture_count) || 0,
+    practices: Number(c.practice_count) || 0,
+    labs: Number(c.laboratory_count) || 0,
+  };
+}
+
+// /subject/my-list → { currentSubject: [...], semesters: { …: { subjects: [...] } } }
+export function mapCourses(raw: unknown): HeroCourse[] {
+  const r = obj(raw);
+  const current = Array.isArray(r.currentSubject) ? r.currentSubject : Array.isArray(raw) ? (raw as unknown[]) : [];
+  const out = new Map<string, HeroCourse>();
+  for (const x of current) {
+    const c = mapCourse(x);
+    if (c) out.set(c.id, c);
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export type HeroFile = { id: string; name: string; ext: string; url: string; size: string };
+export type HeroLink = { name: string; url: string };
+export type HeroCourseLesson = { id: string; name: string; week: number; type: string; description: string; files: HeroFile[]; links: HeroLink[]; videos: HeroFile[]; books: string[] };
+export type HeroCourseDetail = { description: string; documents: HeroFile[]; lessons: HeroCourseLesson[] };
+
+const LESSON_TYPE_NAMES: Record<number, string> = { 0: 'Ma’ruza', 1: 'Amaliyot', 2: 'Laboratoriya', 3: 'Test' };
+
+function mapFile(raw: unknown): HeroFile | null {
+  const f = obj(raw);
+  if (Number(f.deleted) === 1) return null;
+  const url = str(f.fileFullUrl ?? f.link ?? f.url);
+  const ext = (str(f.file_extension ?? f.fileExtension) || url.split('?')[0].split('.').pop() || '').replace(/^\./, '').toLowerCase();
+  const name = str(f.name) || `fayl.${ext}`;
+  if (!url) return null;
+  return { id: str(f.id) || url, name: /\.\w{2,5}$/.test(name) || !ext ? name : `${name}.${ext}`, ext, url, size: str(f.fileSize ?? f.file_size) };
+}
+
+export function mapCourseDetail(raw: unknown): HeroCourseDetail {
+  // Hero ilovasi javobni d[0] (fan) va d.subjectMaterial (hujjatlar) deb o'qiydi — JSON'da bu
+  // {"0": {...}, "subjectMaterial": [...]} obyekti. Ehtiyot uchun massiv va to'g'ridan-to'g'ri obyekt ham.
+  const root = obj(raw);
+  const r = Array.isArray(raw) ? obj(raw[0]) : root['0'] && typeof root['0'] === 'object' ? obj(root['0']) : root;
+  const docsRaw = root.subjectMaterial ?? r.subjectMaterial;
+  const list = (v: unknown) => (Array.isArray(v) ? v : []);
+  const lessons: HeroCourseLesson[] = list(r.lessons).map((lRaw, i) => {
+    const l = obj(lRaw);
+    const lt = obj(l.lessonType);
+    const typeNum = Number(lt.type);
+    return {
+      id: str(l.id) || String(i),
+      name: str(l.name) || `${str(lt.name) || LESSON_TYPE_NAMES[typeNum] || 'Dars'} ${Number(l.lessonNumber) || i + 1}`,
+      week: Number(l.week_number) || 0,
+      type: str(lt.name) || LESSON_TYPE_NAMES[typeNum] || '',
+      description: htmlToText(l.description),
+      files: list(l.lessonMaterials).map(mapFile).filter((x): x is HeroFile => !!x),
+      links: list(l.links).map((x) => ({ name: str(obj(x).name) || str(obj(x).url), url: str(obj(x).url) })).filter((x) => /^https?:\/\//.test(x.url)),
+      videos: list(l.lessonVideoMaterials).map(mapFile).filter((x): x is HeroFile => !!x),
+      books: [...list(l.books), ...list(l.booksRecommended)].map((b) => str(obj(b).name)).filter(Boolean),
+    };
+  });
+  lessons.sort((a, b) => a.week - b.week);
+  return { description: htmlToText(r.description), documents: list(docsRaw).map(mapFile).filter((x): x is HeroFile => !!x), lessons };
+}

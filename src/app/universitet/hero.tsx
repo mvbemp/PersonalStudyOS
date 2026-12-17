@@ -82,7 +82,7 @@ export default function HeroScreen() {
     const ok = await confirmAction({ title: 'Hero’dan uzish', message: 'Avtomatik yangilanish to‘xtaydi va saqlangan login/parol o‘chiriladi. Jadval va vazifalaringiz qoladi.', confirmText: 'Uzish' });
     if (!ok) return;
     await forgetAll();
-    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null, profile: null, gradebook: null });
+    hero.set({ connected: false, lastSync: null, lastError: null, diagnostics: null, profile: null, gradebook: null, courses: [], courseDetails: {} });
     setPassword('');
   };
 
@@ -125,6 +125,7 @@ export default function HeroScreen() {
               <Text style={b.text}>
                 📅 {count(hero.lastSync.lessons, 'dars')} · 🎓 {count(hero.lastSync.exams, 'imtihon/nazorat')} · 📝 {count(hero.lastSync.homework, 'uy vazifasi')}
                 {hero.lastSync.grades != null ? ` · ⭐ ${hero.lastSync.grades} ta baho · ✅ ${hero.lastSync.attendance ?? 0} ta davomat` : ''}
+                {hero.lastSync.courses != null ? ` · 📚 ${hero.lastSync.courses} ta fan` : ''}
               </Text>
             )}
             {hero.lastError && (
@@ -136,6 +137,7 @@ export default function HeroScreen() {
               <Button title="Hozir yangilash" icon="refresh" onPress={refresh} disabled={busy} style={b.flex} />
               <Button title="Jadval" icon="calendar-outline" variant="secondary" onPress={() => router.push('/reja?view=jadval')} style={b.flex} />
             </View>
+            <Button title={`Kurslar va materiallar${hero.courses.length ? ` (${hero.courses.length})` : ''}`} icon="library-outline" variant="secondary" onPress={() => router.push('/universitet/kurslar')} />
             <View style={b.between}>
               <Text style={[b.text, b.flex]}>Avtomatik yangilash (ilova ochilganda)</Text>
               <Switch value={hero.autoSync} onValueChange={(v) => hero.set({ autoSync: v })} trackColor={{ true: colors.blue, false: colors.border }} accessibilityLabel="Avtomatik yangilash" />
@@ -257,12 +259,13 @@ const syncTime = (ms: number) => {
 
 const count = (n: number | null, word: string) => (n === null ? `${word}: —` : `${n} ta ${word}`);
 
-function summary(r: { lessons: number | null; exams: number | null; homework: number | null; scheduleChanged: boolean; grades?: number | null; attendance?: number | null }) {
+function summary(r: { lessons: number | null; exams: number | null; homework: number | null; scheduleChanged: boolean; grades?: number | null; attendance?: number | null; courses?: number | null }) {
   return [
     r.lessons !== null ? `📅 ${r.lessons} ta dars${r.scheduleChanged ? ' — jadval yangilandi' : ' (o‘zgarish yo‘q)'}` : '',
     r.exams !== null ? `🎓 ${r.exams} ta imtihon/nazorat` : '',
     r.homework !== null ? `📝 ${r.homework} ta uy vazifasi` : '',
     r.grades != null ? `⭐ ${r.grades} ta baho, ${r.attendance ?? 0} ta davomat yozuvi` : '',
+    r.courses != null ? `📚 ${r.courses} ta fan (kurslar va materiallar)` : '',
   ]
     .filter(Boolean)
     .join('\n');

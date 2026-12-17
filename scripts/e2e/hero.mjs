@@ -1,7 +1,10 @@
 // HERO STUDY SPACE INTEGRATSIYASI: kirish → jadval/imtihon/vazifalar keladi → tahlil → qayta ochilganda
 // login/parol o'zi to'ldiriladi. Soxta Hero serveri (CDP Fetch). Ixtiyoriy: HERO_REAL=1 — haqiqiy serverga
 // noto'g'ri parol bilan bitta so'rov (CORS va xato xabarini tekshirish).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { sleep, startBrowser } from './lib.mjs';
+const DOCX = readFileSync(fileURLToPath(new URL('./fixtures/sillabus.docx', import.meta.url)));
 
 const b = await startBrowser('hero', 9399);
 const { ev, go, has, check, clickText, send, type } = b;
@@ -28,6 +31,10 @@ const GRADEBOOK = { resultSubjects: {
   a: { admit: { subject_id: '301', lessons_count: '30', absence_count_all: '5', allPercent: '16.7', avaibale_count_all: '1', admit: '1' }, subject: { name: 'Statistika', employee: { 1: 'Yusupov A.' } }, rating: [{ mark: '78' }, { mark: '84' }], rk: [{ mark: '70' }], rd: { mark: '79' }, events: [gbEv(1, 10, 1, '80'), gbEv(2, 3, 3, null)] },
   b: { admit: { subject_id: '302', lessons_count: '20', absence_count_all: '0', allPercent: '0', admit: '0' }, subject: { name: 'Xorijiy til' }, rating: [], rk: [], rd: { mark: '45' }, events: [gbEv(3, 5, 1, '90')] },
 } };
+const MY_LIST = { currentSubject: [{ id: 41, name: 'Statistika', code: 'STAT-201', credit_count: '6', ects: '6', controlType: { name: 'Imtihon' }, lecture_count: 30, practice_count: 30, employee: [{ person: { sur_name_kz: 'Yusupov', first_name_kz: 'Abbos' } }] }] };
+const COURSE = { 0: { id: 41, name: 'Statistika', description: '<p>Statistik usullar.</p>', lessons: [
+  { id: 901, name: 'Kirish: statistika predmeti', week_number: 1, lessonType: { name: 'Ma’ruza', type: 0 }, description: '<p>Statistika predmeti, bosh to‘plam va tanlanma, ma’lumot turlari va o‘lchov shkalalari.</p>', lessonMaterials: [{ id: 1, name: 'Ma’ruza 1', file_extension: 'pdf', fileFullUrl: '/storage/a.pdf', deleted: 0 }], links: [{ name: 'Video dars', url: 'https://youtu.be/x' }], books: [{ name: 'Statistika asoslari' }] },
+] }, subjectMaterial: [{ id: 7, name: 'Sillabus', file_extension: 'docx', fileFullUrl: '/storage/sillabus.docx', deleted: 0 }] };
 const b64 = (s) => Buffer.from(s).toString('base64');
 const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' }, { name: 'Content-Type', value: 'application/json' }];
 const seen = [];
@@ -45,6 +52,11 @@ b.onFetchPaused(({ requestId, request }) => {
   else if (u.pathname.endsWith('/homework/list')) body = HOMEWORK;
   else if (u.pathname.endsWith('/users/current')) body = USER;
   else if (u.pathname.endsWith('/gradebook/semesters-list')) body = SEMESTERS;
+  else if (u.pathname.endsWith('/subject/my-list')) body = MY_LIST;
+  else if (u.pathname.endsWith('/subject/get-by-id')) body = COURSE;
+  else if (u.pathname.endsWith('/storage/sillabus.docx')) {
+    return send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [...cors.filter((h) => h.name !== 'Content-Type'), { name: 'Content-Type', value: 'application/octet-stream' }], body: DOCX.toString('base64') });
+  }
   else if (u.pathname.endsWith('/gradebook/gradebook-data')) body = GRADEBOOK;
   send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: cors, body: b64(JSON.stringify(body)) });
 });
@@ -96,6 +108,32 @@ await check('Akademik bo‘limga tushdi: Hero semestri faol, 4 baho, 3 davomat',
 await go('/oquv-markazi/akademik', 4500);
 await check('Akademik ekranida Hero baholari ko‘rinadi', ev(`document.body.innerText.includes('Statistika') && document.body.innerText.includes('Xorijiy til')`));
 await b.shot('hero-akademik');
+
+console.log('\n== Kurslar va materiallar');
+await go('/universitet/kurslar', 4500);
+await check('Kurslar ro‘yxati: kod, kredit, o‘qituvchi', ev(`['Statistika','STAT-201','6 kredit','Yusupov Abbos'].every(t => document.body.innerText.includes(t))`));
+await check('Kredit Akademik bo‘limga yozildi (GPA uchun)', ev(`JSON.parse(localStorage.getItem('pso.akademik')).state.credits['Statistika'] === 6`));
+await clickText('Statistika');
+for (let i = 0; i < 12 && !(await has('Mavzular')); i++) await sleep(500);
+await check('Fan sahifasi: tavsif, sillabus, mavzular', ev(`['Statistik usullar','Sillabus.docx','Kirish: statistika predmeti','1-hafta'].every(t => document.body.innerText.includes(t))`));
+await clickText('Kirish: statistika predmeti');
+await sleep(600);
+await check('Mavzu ochildi: tavsif, fayl, havola, adabiyot', ev(`['bosh to‘plam','Ma’ruza 1.pdf','Video dars','Statistika asoslari'].every(t => document.body.innerText.includes(t))`));
+await b.shot('hero-kurs');
+await clickText('Mavzuni AI O‘quv markaziga');
+for (let i = 0; i < 12 && !(await ev(`location.pathname.endsWith('/oquv-markazi/hujjat')`)); i++) await sleep(500);
+await check('Mavzu O‘quv markaziga qo‘shildi va hujjat ochildi', ev(`location.pathname.endsWith('/oquv-markazi/hujjat') && document.body.innerText.includes('Kirish: statistika predmeti')`));
+await go('/universitet/kurs?id=41', 4500);
+await ev(`(() => { const el=[...document.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')==='Sillabus.docx: AI O‘quv markaziga qo‘shish'); el.click(); return true; })()`);
+for (let i = 0; i < 16 && !(await ev(`location.pathname.endsWith('/oquv-markazi/hujjat')`)); i++) await sleep(500);
+const docs = await ev(`JSON.parse(localStorage.getItem('pso.oquv-hujjatlar')).state.docs`);
+await check('DOCX Hero’dan yuklandi, matni ajratildi (Mini App’da ham)', docs.some((d) => d.title === 'Sillabus' && d.status === 'tayyor' && d.charCount > 100 && d.tags.includes('hero')));
+await go('/universitet/kurs?id=41', 4500);
+await clickText('Kirish: statistika predmeti'); // mavzuni ochamiz
+await sleep(600);
+await ev(`(() => { const el=[...document.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')==='Ma’ruza 1.pdf: AI O‘quv markaziga qo‘shish'); el.click(); return true; })()`);
+await sleep(1200);
+await check('PDF Mini App’da — tushunarli xabar (telefon ilovasida)', ev(`window.__alerts.some(a => a.includes('faqat telefondagi ilovada'))`));
 
 console.log('\n== Profil Hero’dan');
 await go('/profil', 4000);
